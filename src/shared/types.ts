@@ -15,8 +15,17 @@ export interface Listing {
   owned?: boolean;
   requests: number;
 }
-export interface Message { id: number; author: 'me' | 'other' | 'system'; text: string; time: string }
-export interface Proposal { quantity: number; price: number; at: string }
+export interface Message {
+  id: number;
+  author: 'me' | 'other' | 'system';
+  text: string;
+  time: string;
+}
+export interface Proposal {
+  quantity: number;
+  price: number;
+  at: string;
+}
 export interface Negotiation {
   id: number;
   listingId: number;
@@ -28,4 +37,10 @@ export interface Negotiation {
   myProposal?: Proposal;
   theirProposal?: Proposal;
 }
-export interface Notice { id: number; title: string; date: string; important?: boolean; body: string }
+export interface Notice {
+  id: number;
+  title: string;
+  date: string;
+  important?: boolean;
+  body: string;
+}

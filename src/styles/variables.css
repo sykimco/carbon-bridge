@@ -1,0 +1,20 @@
+:root {
+  --color-bg: #fcfbfc;
+  --color-surface: #fcfbfc;
+  --color-surface-white: #fff;
+  --color-surface-subtle: #fafafa;
+  --color-text: #242424;
+  --color-text-strong: #303330;
+  --color-muted: #858585;
+  --color-border: #e2e1e0;
+  --color-border-subtle: #eceeeb;
+  --color-grid: #d4d4d2;
+  --color-income: #4eaa75;
+  --color-expense: #d8777b;
+  --color-tax-federal: #e9bd59;
+  --color-tax-self: #9ccb61;
+  --color-tax-state: #9a8be2;
+  --color-accent: #282b29;
+  --color-accent-soft: #f0f1ef;
+  --shadow-popover: 0 14px 38px rgb(18 24 20 / 11%);
+}
