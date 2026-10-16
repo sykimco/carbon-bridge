@@ -18,7 +18,7 @@ export default function TradeHistoryTable({
   navigate,
 }: TradeHistoryTableProps) {
   return (
-    <div className={styles.tableWrap}>
+    <div className={`${styles.tableWrap} u-scroll-x`}>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -29,7 +29,9 @@ export default function TradeHistoryTable({
             <th>확정 단가</th>
             <th>합의 총액</th>
             <th>상태</th>
-            <th></th>
+            <th>
+              <span className="u-sr-only">거래 상세</span>
+            </th>
           </tr>
         </thead>
         <tbody>
