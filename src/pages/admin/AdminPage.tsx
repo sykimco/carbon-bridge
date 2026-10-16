@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import { ArrowRight, Building2, CircleCheck, FileText, MessageSquareText, ShieldCheck } from 'lucide-react';
+import { usePrototype } from '../../app/PrototypeContext';
+import { Badge, Button, Card, CardHeader, EmptyState, PageHeading } from '../../components/ui/Ui';
+import { amount, won } from '../../shared/mockData';
+import styles from './AdminPage.module.css';
+
+const companies = [
+  { id: 1, name: '탄소브릿지 데모기업', number: '123-45-67890', date: '2026.09.30', status: '승인 완료' },
+  { id: 2, name: '그린에너지 주식회사', number: '234-56-78901', date: '2026.10.01', status: '승인 완료' },
+  { id: 3, name: '한빛제철', number: '345-67-89012', date: '2026.10.02', status: '승인 완료' },
+  { id: 4, name: '에코소재산업', number: '456-78-90123', date: '2026.10.10', status: '심사 대기' },
+  { id: 5, name: '대양물류', number: '567-89-01234', date: '2026.10.12', status: '승인 완료' },
+];
+export default function AdminPage({ path, navigate }: { path: string; navigate: (path: string) => void }) {
+  const { listings, updateListing } = usePrototype();
+  const [approved, setApproved] = useState<number[]>([]);
+  const [hidden, setHidden] = useState<number[]>([]);
+  const [answered, setAnswered] = useState(false);
+  const [newNotice, setNewNotice] = useState('');
+  const [extraNotices, setExtraNotices] = useState<string[]>([]);
+  const section = path.split('/')[2] || 'dashboard';
+  const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
+  const links = [{ path: '/admin/dashboard', label: '대시보드' }, { path: '/admin/companies', label: '기업 관리' }, { path: '/admin/listings', label: '게시물 관리' }, { path: '/admin/inquiries', label: '문의 관리' }, { path: '/admin/notices', label: '공지 관리' }];
+  const selected = companies.find(item => item.id === selectedCompany);
+  return <><PageHeading eyebrow="ADMIN CONSOLE" title="관리자 워크스페이스" description="기업 인증과 거래 게시물, 고객 문의를 관리하는 데모 화면입니다." action={<Button variant="secondary" onClick={() => navigate('/dashboard')}>기업 화면으로 돌아가기 <ArrowRight size={12}/></Button>} /><div className={styles.tabs}>{links.map(item => <button key={item.path} className={path === item.path ? styles.active : ''} onClick={() => navigate(item.path)}>{item.label}</button>)}</div>
+    {section === 'dashboard' && <><div className={styles.stats}><div><Building2 size={15}/><span>전체 기업</span><strong>{companies.length}</strong></div><div><ShieldCheck size={15}/><span>인증 대기</span><strong>{companies.filter(item => item.status === '심사 대기' && !approved.includes(item.id)).length}</strong></div><div><FileText size={15}/><span>등록 게시물</span><strong>{listings.length}</strong></div><div><MessageSquareText size={15}/><span>미답변 문의</span><strong>{answered ? 0 : 1}</strong></div></div><div className={styles.dashboardGrid}><Card><CardHeader title="최근 운영 업무"/><div className={styles.task}><span>기업 인증 심사</span><strong>에코소재산업</strong><Button variant="secondary" onClick={() => { setSelectedCompany(4); navigate('/admin/companies'); }}>검토하기</Button></div><div className={styles.task}><span>고객 문의 답변</span><strong>거래 조건 수정 관련 문의</strong><Button variant="secondary" onClick={() => navigate('/admin/inquiries')}>확인하기</Button></div></Card><Card><CardHeader title="운영 안내"/><p className={styles.adminNote}>이 페이지는 역할과 주요 관리 흐름을 확인하기 위한 프론트엔드 프로토타입입니다. 실제 인증 심사, 권한 관리, 감사 기록은 서버 구현이 필요합니다.</p></Card></div></>}
+    {section === 'companies' && <div className={styles.dashboardGrid}><Card><CardHeader title="전체 기업" subtitle={`${companies.length}개 기업`}/><div className={styles.tableWrap}><table><thead><tr><th>기업명</th><th>사업자등록번호</th><th>가입일</th><th>인증 상태</th><th></th></tr></thead><tbody>{companies.map(item => <tr key={item.id} onClick={() => setSelectedCompany(item.id)}><td><strong>{item.name}</strong></td><td>{item.number}</td><td>{item.date}</td><td><Badge tone={item.status === '승인 완료' || approved.includes(item.id) ? 'green' : 'amber'}>{approved.includes(item.id) ? '승인 완료' : item.status}</Badge></td><td><ArrowRight size={12}/></td></tr>)}</tbody></table></div></Card><Card><CardHeader title="기업 상세·인증 심사"/>{selected ? <div className={styles.selected}><Building2 size={20}/><strong>{selected.name}</strong><p>사업자등록번호 {selected.number}</p><p>가입일 {selected.date}</p><Badge tone={selected.status === '승인 완료' || approved.includes(selected.id) ? 'green' : 'amber'}>{approved.includes(selected.id) ? '승인 완료' : selected.status}</Badge>{selected.status === '심사 대기' && !approved.includes(selected.id) && <Button onClick={() => setApproved([...approved, selected.id])}><CircleCheck size={12}/> 데모 승인</Button>}</div> : <EmptyState title="기업을 선택하세요" text="왼쪽 목록에서 기업을 선택하면 상세 정보가 표시됩니다."/>}</Card></div>}
+    {section === 'listings' && <Card><CardHeader title="전체 거래 게시물" subtitle={`${listings.length}건`}/><div className={styles.tableWrap}><table><thead><tr><th>게시물</th><th>등록 기업</th><th>구분</th><th>수량 / 단가</th><th>상태</th><th>관리</th></tr></thead><tbody>{listings.map(item => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{item.company}</td><td>{item.side}</td><td>{amount(item.quantity)}t / {won(item.price)}</td><td><Badge tone={hidden.includes(item.id) ? 'neutral' : item.status === '모집 중' ? 'green' : 'neutral'}>{hidden.includes(item.id) ? '비공개' : item.status}</Badge></td><td><button className={styles.tableAction} onClick={() => { if (hidden.includes(item.id)) { setHidden(hidden.filter(id => id !== item.id)); updateListing(item.id, { status: '모집 중' }); } else { setHidden([...hidden, item.id]); updateListing(item.id, { status: '모집 종료' }); } }}>{hidden.includes(item.id) ? '복구' : '비공개'}</button></td></tr>)}</tbody></table></div></Card>}
+    {section === 'inquiries' && <Card><CardHeader title="고객 문의 관리"/><div className={styles.task}><span><Badge tone={answered ? 'green' : 'amber'}>{answered ? '답변 완료' : '답변 대기'}</Badge></span><strong>거래 조건 수정 관련 문의</strong><Button variant="secondary" onClick={() => setAnswered(!answered)}>{answered ? '답변 취소' : '데모 답변 완료'}</Button></div></Card>}
+    {section === 'notices' && <Card><CardHeader title="공지사항 관리"/><form className={styles.noticeForm} onSubmit={e => { e.preventDefault(); if (newNotice.trim()) { setExtraNotices([newNotice.trim(), ...extraNotices]); setNewNotice(''); } }}><input value={newNotice} onChange={e => setNewNotice(e.target.value)} placeholder="새 공지 제목" aria-label="새 공지 제목"/><Button type="submit">등록</Button></form>{extraNotices.map((title, index) => <div className={styles.task} key={index}><span>새 공지</span><strong>{title}</strong><button className={styles.tableAction} onClick={() => setExtraNotices(extraNotices.filter((_, i) => i !== index))}>삭제</button></div>)}<div className={styles.task}><span>중요 공지</span><strong>Carbon Bridge 데모 서비스 이용 안내</strong><span>2026.10.16</span></div></Card>}
+  </>;
+}
