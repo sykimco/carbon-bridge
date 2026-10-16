@@ -1,0 +1,123 @@
+.cardHeading {
+  min-height: 37px;
+  border-bottom: 1px solid var(--color-border);
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cardHeading h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.cardHeading p {
+  color: #9b9b9b;
+  font-size: 9px;
+  margin: 3px 0 0;
+}
+.cardHeading > span {
+  color: #999;
+  font-size: 9px;
+}
+.cardHeading button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--color-border);
+  background: white;
+  color: #888;
+  padding: 4px 6px;
+  font-size: 9px;
+}
+.cardHeading button:hover {
+  background: #f4f4f3;
+}
+.chartCard {
+  min-height: 235px;
+}
+.chartWrap {
+  position: relative;
+  height: 198px;
+  padding: 13px 11px 20px 17px;
+}
+.chartWrap svg {
+  display: block;
+  width: calc(100% - 20px);
+  height: 153px;
+  margin-left: 20px;
+  overflow: visible;
+}
+.chartYAxis {
+  position: absolute;
+  left: 11px;
+  top: 25px;
+  bottom: 43px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #a3a3a3;
+  font-size: 9px;
+}
+.verticalGrid {
+  stroke: #c9cbc9;
+  stroke-width: 1.2;
+  stroke-dasharray: 5 6;
+  vector-effect: non-scaling-stroke;
+}
+.focusGrid {
+  stroke: #343434;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 6;
+  vector-effect: non-scaling-stroke;
+}
+.horizontalGrid {
+  stroke: #efefee;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.chartLine {
+  fill: none;
+  stroke: #232323;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.focusHalo {
+  fill: #fff;
+  stroke: #222;
+  stroke-width: 2;
+}
+.focusDot {
+  fill: #222;
+}
+.hitPoint {
+  fill: transparent;
+  cursor: crosshair;
+}
+.chartMonths {
+  position: absolute;
+  left: 50px;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  color: #999;
+  font-size: 9px;
+}
+.chartTip {
+  position: absolute;
+  transform: translate(-27%, -155%);
+  background: #282828;
+  color: white;
+  padding: 6px 9px;
+  min-width: 38px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 10px;
+  pointer-events: none;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 14%);
+}
