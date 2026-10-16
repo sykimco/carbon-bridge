@@ -1,0 +1,27 @@
+.back {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: none;
+  color: #939a93;
+  padding: 3px 0;
+  margin-bottom: 12px;
+  font-size: 10px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  max-width: 720px;
+  padding: 20px;
+}
+.form > div:last-child {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.error {
+  color: #b5585e;
+  font-size: 10px;
+}
