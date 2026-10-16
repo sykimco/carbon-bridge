@@ -10,13 +10,15 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { usePrototype } from '../../app/PrototypeContext';
+import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
 import { ActivityChart } from './ActivityChart';
 import styles from './DashboardPage.module.css';
 
 const periods = ['30일', '90일', '1년'] as const;
-export default function DashboardPage({ navigate }: { navigate: (path: string) => void }) {
+export default function DashboardPage() {
+  const navigate = useNavigate();
   const { listings, negotiations, notifications } = usePrototype();
   const [period, setPeriod] = useState<(typeof periods)[number]>('90일');
   const [point, setPoint] = useState(4);

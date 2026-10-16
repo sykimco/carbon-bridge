@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { Badge, Button, Card, CardHeader, EmptyState } from '../../../components/ui/Ui';
 import { notices } from '../../../shared/mockData';
@@ -6,7 +7,8 @@ import type { Inquiry } from '../supportData';
 import { faqs, guide } from '../supportContent';
 
 import styles from './SupportSections.module.css';
-export function SupportGuide({ navigate }: { navigate: (path: string) => void }) {
+export function SupportGuide() {
+  const navigate = useNavigate();
   return (
     <div className={styles.guideGrid}>
       <Card>
@@ -75,14 +77,10 @@ export function SupportFaq({ query, setQuery, openFaq, setOpenFaq }: SupportFaqP
   );
 }
 
-export function SupportNotices({
-  section,
-  navigate,
-}: {
-  section: string;
-  navigate: (path: string) => void;
-}) {
-  const noticeId = Number(section.split('/')[2]);
+export function SupportNotices() {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const noticeId = Number(id);
   const currentNotice = notices.find((item) => item.id === noticeId);
   return currentNotice ? (
     <Card>
@@ -120,12 +118,13 @@ export function SupportNotices({
 
 interface SupportInquiriesProps {
   section: string;
-  navigate: (path: string) => void;
   inquiries: Inquiry[];
 }
 
-export function SupportInquiries({ section, navigate, inquiries }: SupportInquiriesProps) {
-  const inquiryId = Number(section.split('/')[2]);
+export function SupportInquiries({ section, inquiries }: SupportInquiriesProps) {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const inquiryId = Number(id);
   const currentInquiry = inquiries.find((item) => item.id === inquiryId);
   return (
     <>

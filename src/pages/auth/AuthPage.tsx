@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Field } from '../../components/ui/Ui';
 import styles from './AuthPage.module.css';
 
-export default function AuthPage({
-  mode,
-  navigate,
-}: {
-  mode: 'login' | 'register';
-  navigate: (path: string) => void;
-}) {
+export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
+  const navigate = useNavigate();
   const [company, setCompany] = useState('');
   const [number, setNumber] = useState('');
   const [manager, setManager] = useState('');

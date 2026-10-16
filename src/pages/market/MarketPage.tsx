@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ArrowRight, Filter, Plus, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, EmptyState, PageHeading } from '../../components/ui/Ui';
@@ -7,20 +8,24 @@ import { amount, won } from '../../shared/mockData';
 import type { ListingSide } from '../../shared/types';
 
 import styles from './MarketPage.module.css';
-export function MarketPage({ navigate }: { navigate: (path: string) => void }) {
+export function MarketPage() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { listings } = usePrototype();
-  const [side, setSide] = useState<'전체' | ListingSide>('전체');
-  const [year, setYear] = useState('전체 연도');
-  const [sort, setSort] = useState('최신순');
-  const [query, setQuery] = useState(
-    () => new URLSearchParams(window.location.search).get('q') || '',
-  );
-  const [minQuantity, setMinQuantity] = useState('');
-  useEffect(() => {
-    const onSearch = (event: Event) => setQuery((event as CustomEvent<string>).detail);
-    window.addEventListener('carbonbridge-search', onSearch);
-    return () => window.removeEventListener('carbonbridge-search', onSearch);
-  }, []);
+  const sideParam = searchParams.get('side');
+  const side: '전체' | ListingSide =
+    sideParam === '매도' || sideParam === '매수' ? sideParam : '전체';
+  const year = searchParams.get('year') ?? '전체 연도';
+  const sort = searchParams.get('sort') ?? '최신순';
+  const query = searchParams.get('q') ?? '';
+  const minQuantity = searchParams.get('minQuantity') ?? '';
+
+  const updateFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
   const filtered = useMemo(() => {
     const items = listings.filter(
       (item) =>
@@ -94,7 +99,7 @@ export function MarketPage({ navigate }: { navigate: (path: string) => void }) {
               <button
                 key={value}
                 className={side === value ? styles.selected : ''}
-                onClick={() => setSide(value)}
+                onClick={() => updateFilter('side', value === '전체' ? '' : value)}
               >
                 {value}
               </button>
@@ -105,12 +110,18 @@ export function MarketPage({ navigate }: { navigate: (path: string) => void }) {
               <Search size={13} />
               <input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => updateFilter('q', e.target.value)}
                 placeholder="기업명, 게시물 검색"
                 aria-label="매물 검색"
               />
             </div>
-            <select value={year} onChange={(e) => setYear(e.target.value)} aria-label="대상 연도">
+            <select
+              value={year}
+              onChange={(e) =>
+                updateFilter('year', e.target.value === '전체 연도' ? '' : e.target.value)
+              }
+              aria-label="대상 연도"
+            >
               <option>전체 연도</option>
               <option>2026</option>
               <option>2025</option>
@@ -118,14 +129,20 @@ export function MarketPage({ navigate }: { navigate: (path: string) => void }) {
             </select>
             <select
               value={minQuantity}
-              onChange={(e) => setMinQuantity(e.target.value)}
+              onChange={(e) => updateFilter('minQuantity', e.target.value)}
               aria-label="최소 수량"
             >
               <option value="">전체 수량</option>
               <option value="5000">5,000t 이상</option>
               <option value="10000">10,000t 이상</option>
             </select>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="정렬">
+            <select
+              value={sort}
+              onChange={(e) =>
+                updateFilter('sort', e.target.value === '최신순' ? '' : e.target.value)
+              }
+              aria-label="정렬"
+            >
               <option>최신순</option>
               <option>낮은 가격순</option>
               <option>많은 수량순</option>

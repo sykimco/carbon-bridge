@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 import { Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
@@ -7,13 +8,10 @@ import { won } from '../../shared/mockData';
 import type { ListingSide } from '../../shared/types';
 
 import styles from './ListingFormPage.module.css';
-export function ListingFormPage({
-  id,
-  navigate,
-}: {
-  id?: number;
-  navigate: (path: string) => void;
-}) {
+export function ListingFormPage() {
+  const navigate = useNavigate();
+  const { id: listingId } = useParams<{ id: string }>();
+  const id = listingId ? Number(listingId) : undefined;
   const { listings, createListing, updateListing } = usePrototype();
   const current = listings.find((item) => item.id === id && item.owned);
   const [side, setSide] = useState<ListingSide>(current?.side || '매도');

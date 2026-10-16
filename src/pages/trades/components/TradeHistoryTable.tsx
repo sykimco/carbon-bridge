@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { Badge } from '../../../components/ui/Ui';
 import { amount, won } from '../../../shared/mockData';
@@ -9,14 +10,10 @@ import styles from './TradeHistoryTable.module.css';
 interface TradeHistoryTableProps {
   negotiations: Negotiation[];
   listings: Listing[];
-  navigate: (path: string) => void;
 }
 
-export default function TradeHistoryTable({
-  negotiations,
-  listings,
-  navigate,
-}: TradeHistoryTableProps) {
+export default function TradeHistoryTable({ negotiations, listings }: TradeHistoryTableProps) {
+  const navigate = useNavigate();
   return (
     <div className={`${styles.tableWrap} u-scroll-x`}>
       <table className={styles.table}>

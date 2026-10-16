@@ -1,4 +1,5 @@
 import { Building2, FileText, MessageSquareText, ShieldCheck } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { Button, Card, CardHeader } from '../../../components/ui/Ui';
 import type { Listing } from '../../../shared/types';
@@ -11,16 +12,10 @@ interface Props {
   approved: number[];
   answered: boolean;
   setSelectedCompany: (id: number) => void;
-  navigate: (path: string) => void;
 }
 
-export function AdminDashboardSection({
-  listings,
-  approved,
-  answered,
-  setSelectedCompany,
-  navigate,
-}: Props) {
+export function AdminDashboardSection({ listings, approved, answered, setSelectedCompany }: Props) {
+  const navigate = useNavigate();
   return (
     <>
       <div className={styles.stats}>

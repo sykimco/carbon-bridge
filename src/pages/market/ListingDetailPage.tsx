@@ -1,17 +1,15 @@
 import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeading } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
 
 import styles from './ListingDetailPage.module.css';
-export function ListingDetailPage({
-  id,
-  navigate,
-}: {
-  id: number;
-  navigate: (path: string) => void;
-}) {
+export function ListingDetailPage() {
+  const navigate = useNavigate();
+  const { id: listingId } = useParams<{ id: string }>();
+  const id = Number(listingId);
   const { listings, requestNegotiation, updateListing, deleteListing } = usePrototype();
   const listing = listings.find((item) => item.id === id);
   if (!listing)

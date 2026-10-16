@@ -1,4 +1,5 @@
 import { FileText } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 import { Button, Card, CardHeader, EmptyState, PageHeading } from '../../components/ui/Ui';
@@ -6,11 +7,8 @@ import TradeHistoryTable from './components/TradeHistoryTable';
 
 import styles from './TradesPage.module.css';
 
-interface TradesPageProps {
-  navigate: (path: string) => void;
-}
-
-export function TradesPage({ navigate }: TradesPageProps) {
+export function TradesPage() {
+  const navigate = useNavigate();
   const { negotiations, listings } = usePrototype();
   const completedNegotiations = negotiations.filter(
     (negotiation) => negotiation.status === '합의 완료',
@@ -35,11 +33,7 @@ export function TradesPage({ navigate }: TradesPageProps) {
       <Card>
         <CardHeader title="조건 합의 내역" subtitle={`총 ${completedNegotiations.length}건`} />
         {completedNegotiations.length > 0 ? (
-          <TradeHistoryTable
-            negotiations={completedNegotiations}
-            listings={listings}
-            navigate={navigate}
-          />
+          <TradeHistoryTable negotiations={completedNegotiations} listings={listings} />
         ) : (
           <EmptyState
             title="아직 합의된 거래가 없습니다"

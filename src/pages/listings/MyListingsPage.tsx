@@ -1,10 +1,12 @@
 import { Plus, ArrowRight, MoreHorizontal } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, EmptyState, PageHeading } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
 import styles from './MyListingsPage.module.css';
 
-export default function MyListingsPage({ navigate }: { navigate: (path: string) => void }) {
+export default function MyListingsPage() {
+  const navigate = useNavigate();
   const { listings } = usePrototype();
   const mine = listings.filter((item) => item.owned);
   return (

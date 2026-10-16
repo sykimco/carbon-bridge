@@ -1,17 +1,12 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { Outlet } from 'react-router-dom';
 
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 
 import styles from './AppShell.module.css';
 
-interface AppShellProps {
-  path: string;
-  navigate: (path: string) => void;
-  children: ReactNode;
-}
-
-export function AppShell({ path, navigate, children }: AppShellProps) {
+export function AppShell() {
   const [viewport, setViewport] = useState(() => ({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -32,15 +27,12 @@ export function AppShell({ path, navigate, children }: AppShellProps) {
 
   return (
     <div className={styles.shell} style={shellStyle}>
-      <Sidebar
-        path={path}
-        navigate={navigate}
-        mobileOpen={mobileOpen}
-        onCloseMenu={() => setMobileOpen(false)}
-      />
+      <Sidebar mobileOpen={mobileOpen} onCloseMenu={() => setMobileOpen(false)} />
       <div className={styles.mainArea}>
-        <TopBar path={path} navigate={navigate} onOpenMenu={() => setMobileOpen(true)} />
-        <main className={styles.content}>{children}</main>
+        <TopBar onOpenMenu={() => setMobileOpen(true)} />
+        <main className={styles.content}>
+          <Outlet />
+        </main>
         <footer className={styles.footer}>
           <span>© 2026 Carbon Bridge · 서비스 프로토타입</span>
           <span>조건 합의는 실제 계약·배출권 이전·대금 지급을 의미하지 않습니다.</span>

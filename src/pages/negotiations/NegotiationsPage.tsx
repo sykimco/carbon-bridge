@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, EmptyState, PageHeading } from '../../components/ui/Ui';
 import type { Negotiation } from '../../shared/types';
@@ -13,7 +14,8 @@ const tone = (status: Negotiation['status']) =>
       : status === '요청 대기'
         ? 'amber'
         : 'neutral';
-export function NegotiationsPage({ navigate }: { navigate: (path: string) => void }) {
+export function NegotiationsPage() {
+  const navigate = useNavigate();
   const { negotiations, listings } = usePrototype();
   const [tab, setTab] = useState('전체');
   const [query, setQuery] = useState('');

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   SquareChartGantt,
 } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import styles from './Sidebar.module.css';
 const navGroups = [
@@ -34,13 +35,13 @@ const navGroups = [
 ];
 
 interface SidebarProps {
-  path: string;
-  navigate: (path: string) => void;
   mobileOpen: boolean;
   onCloseMenu: () => void;
 }
 
-export function Sidebar({ path, navigate, mobileOpen, onCloseMenu }: SidebarProps) {
+export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
+  const { pathname: path } = useLocation();
+  const navigate = useNavigate();
   const select = (next: string) => {
     navigate(next);
     onCloseMenu();

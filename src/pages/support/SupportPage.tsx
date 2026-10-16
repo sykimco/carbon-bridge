@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { Button, PageHeading } from '../../components/ui/Ui';
 import {
@@ -19,12 +20,9 @@ const tabs = [
   { path: '/support/inquiries', label: '내 문의' },
 ];
 
-interface SupportPageProps {
-  section: string;
-  navigate: (path: string) => void;
-}
-
-export function SupportPage({ section, navigate }: SupportPageProps) {
+export function SupportPage() {
+  const { pathname: section } = useLocation();
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [inquiries] = useState(loadInquiries);
@@ -54,15 +52,13 @@ export function SupportPage({ section, navigate }: SupportPageProps) {
           </button>
         ))}
       </div>
-      {section === '/support/guide' && <SupportGuide navigate={navigate} />}
+      {section === '/support/guide' && <SupportGuide />}
       {section === '/support/faq' && (
         <SupportFaq query={query} setQuery={setQuery} openFaq={openFaq} setOpenFaq={setOpenFaq} />
       )}
-      {section.startsWith('/support/notices') && (
-        <SupportNotices section={section} navigate={navigate} />
-      )}
+      {section.startsWith('/support/notices') && <SupportNotices />}
       {section.startsWith('/support/inquiries') && (
-        <SupportInquiries section={section} navigate={navigate} inquiries={inquiries} />
+        <SupportInquiries section={section} inquiries={inquiries} />
       )}
     </>
   );

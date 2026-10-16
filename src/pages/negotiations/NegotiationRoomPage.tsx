@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
 import { Button, EmptyState } from '../../components/ui/Ui';
 import { NegotiationCompanyCard } from './NegotiationCompanyCard';
@@ -20,13 +21,10 @@ const myCompany = '탄소브릿지 데모기업';
 const timeNow = () =>
   new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
 
-export function NegotiationRoomPage({
-  id,
-  navigate,
-}: {
-  id: number;
-  navigate: (path: string) => void;
-}) {
+export function NegotiationRoomPage() {
+  const navigate = useNavigate();
+  const { id: roomId } = useParams<{ id: string }>();
+  const id = Number(roomId);
   const { negotiations, listings, updateNegotiation, sendMessage, sendProposal } = usePrototype();
   const room = negotiations.find((item) => item.id === id);
   const listing = listings.find((item) => item.id === room?.listingId);

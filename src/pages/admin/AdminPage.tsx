@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 import { Button, PageHeading } from '../../components/ui/Ui';
@@ -19,12 +20,9 @@ const navigationItems = [
   { path: '/admin/notices', label: '공지 관리' },
 ];
 
-interface AdminPageProps {
-  path: string;
-  navigate: (path: string) => void;
-}
-
-export default function AdminPage({ path, navigate }: AdminPageProps) {
+export default function AdminPage() {
+  const { pathname: path } = useLocation();
+  const navigate = useNavigate();
   const { listings, updateListing } = usePrototype();
   const [approved, setApproved] = useState<number[]>([]);
   const [hidden, setHidden] = useState<number[]>([]);
@@ -64,7 +62,6 @@ export default function AdminPage({ path, navigate }: AdminPageProps) {
           approved={approved}
           answered={answered}
           setSelectedCompany={setSelectedCompany}
-          navigate={navigate}
         />
       )}
       {section === 'companies' && (

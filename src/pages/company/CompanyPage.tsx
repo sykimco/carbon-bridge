@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { Badge, Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
 
 import styles from './CompanyPage.module.css';
-export function CompanyPage({ navigate }: { navigate: (path: string) => void }) {
+export function CompanyPage() {
+  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [contact, setContact] = useState(
     () => localStorage.getItem('cb-contact') || '02-1234-5678',

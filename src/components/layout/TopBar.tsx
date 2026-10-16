@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Bell, ChevronDown, ListFilter, Search, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 
 import styles from './TopBar.module.css';
 
 interface TopBarProps {
-  path: string;
-  navigate: (path: string) => void;
   onOpenMenu: () => void;
 }
 
-export function TopBar({ path, navigate, onOpenMenu }: TopBarProps) {
+export function TopBar({ onOpenMenu }: TopBarProps) {
+  const { pathname: path } = useLocation();
+  const navigate = useNavigate();
   const { notifications, clearNotifications } = usePrototype();
   const [showNotifications, setShowNotifications] = useState(false);
   const [search, setSearch] = useState('');
@@ -48,7 +49,6 @@ export function TopBar({ path, navigate, onOpenMenu }: TopBarProps) {
           onSubmit={(e) => {
             e.preventDefault();
             navigate(`/market?q=${encodeURIComponent(search)}`);
-            window.dispatchEvent(new CustomEvent('carbonbridge-search', { detail: search }));
           }}
         >
           <Search size={13} />

@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
 import { loadInquiries, type Inquiry } from './supportData';
 
 import styles from './InquiryFormPage.module.css';
-export function InquiryFormPage({ navigate }: { navigate: (path: string) => void }) {
+export function InquiryFormPage() {
+  const navigate = useNavigate();
   const [type, setType] = useState('거래 협의');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');

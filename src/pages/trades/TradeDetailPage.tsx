@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, FileText } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeading } from '../../components/ui/Ui';
@@ -6,12 +7,10 @@ import { amount, won } from '../../shared/mockData';
 
 import styles from './TradeDetailPage.module.css';
 
-interface TradeDetailPageProps {
-  id: number;
-  navigate: (path: string) => void;
-}
-
-export function TradeDetailPage({ id, navigate }: TradeDetailPageProps) {
+export function TradeDetailPage() {
+  const navigate = useNavigate();
+  const { id: tradeId } = useParams<{ id: string }>();
+  const id = Number(tradeId);
   const { negotiations, listings } = usePrototype();
   const negotiation = negotiations.find((item) => item.id === id && item.status === '합의 완료');
   const listing = listings.find((item) => item.id === negotiation?.listingId);
