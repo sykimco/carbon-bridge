@@ -1,0 +1,175 @@
+.chartCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeading {
+  min-height: 45px;
+  border-bottom: 1px solid var(--color-border);
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardHeading h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cardHeading p {
+  color: #9b9b9b;
+  font-size: 9px;
+  margin: 3px 0 0;
+}
+
+.cardHeading select {
+  flex-shrink: 0;
+  max-width: 156px;
+  min-height: 25px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-white);
+  color: #555;
+  font-size: 9px;
+  padding: 3px 5px;
+}
+
+.summary {
+  padding: 10px 11px 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.priceSummary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.priceSummary span {
+  font-size: 9px;
+  color: #999;
+}
+
+.priceSummary strong {
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+
+.priceSummary small {
+  font-size: 9px;
+}
+
+.up {
+  color: #4eaa75;
+}
+
+.down {
+  color: #d8777b;
+}
+
+.periods {
+  display: flex;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  padding: 2px;
+  background: var(--color-surface-white);
+}
+
+.periods button {
+  border: 0;
+  background: var(--color-surface-white);
+  color: #9a9a9a;
+  min-width: 34px;
+  min-height: 23px;
+  padding: 2px 5px;
+  font-size: 9px;
+}
+
+.periods button.periodActive {
+  color: #333;
+  background: #e8e8e7;
+}
+
+.chartArea {
+  position: relative;
+  min-width: 0;
+  padding: 0 11px 8px;
+}
+
+.chartLegend {
+  min-height: 29px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: #777;
+  font-size: 9px;
+}
+
+.chartLegend strong {
+  color: #333;
+  font-size: 11px;
+}
+
+.chartCanvas {
+  width: 100%;
+  height: 295px;
+}
+
+.emptyCanvas {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.volumeLabel {
+  position: absolute;
+  bottom: 28px;
+  left: 16px;
+  color: #999;
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.source {
+  margin-top: auto;
+  padding: 8px 11px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  font-size: 9px;
+  color: #999;
+}
+
+.source strong {
+  color: #777;
+}
+
+.source a {
+  color: #536b5f;
+  text-decoration: underline;
+}
+
+@media (max-width: 650px) {
+  .cardHeading,
+  .summary {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .chartCanvas {
+    height: 295px;
+  }
+}
