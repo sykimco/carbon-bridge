@@ -1,0 +1,69 @@
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { initialListings, initialNegotiations } from '../shared/mockData';
+import type { Listing, Message, Negotiation, Proposal } from '../shared/types';
+
+interface PrototypeState {
+  listings: Listing[];
+  negotiations: Negotiation[];
+  notifications: string[];
+  createListing: (value: Omit<Listing, 'id' | 'date' | 'company' | 'verified' | 'owned' | 'requests' | 'status'>) => number;
+  updateListing: (id: number, patch: Partial<Listing>) => void;
+  deleteListing: (id: number) => void;
+  requestNegotiation: (listing: Listing) => number;
+  updateNegotiation: (id: number, patch: Partial<Negotiation>) => void;
+  sendMessage: (id: number, text: string) => void;
+  sendProposal: (id: number, proposal: Proposal) => void;
+  clearNotifications: () => void;
+}
+const Context = createContext<PrototypeState | null>(null);
+const getStored = <T,>(key: string, fallback: T): T => {
+  try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
+};
+const now = () => new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+export function PrototypeProvider({ children }: { children: ReactNode }) {
+  const [listings, setListings] = useState<Listing[]>(() => getStored('cb-listings', initialListings));
+  const [negotiations, setNegotiations] = useState<Negotiation[]>(() => getStored('cb-negotiations', initialNegotiations));
+  const [notifications, setNotifications] = useState<string[]>(['한빛제철에서 새로운 메시지를 보냈습니다.', '그린에너지 주식회사 협의 요청이 접수되었습니다.']);
+  const saveListings = (next: Listing[]) => { setListings(next); localStorage.setItem('cb-listings', JSON.stringify(next)); };
+  const saveNegotiations = (next: Negotiation[]) => { setNegotiations(next); localStorage.setItem('cb-negotiations', JSON.stringify(next)); };
+  const createListing: PrototypeState['createListing'] = value => {
+    const id = Math.max(...listings.map(item => item.id), 1048) + 1;
+    saveListings([{ ...value, id, date: new Date().toLocaleDateString('ko-KR').replaceAll(' ', ''), company: '탄소브릿지 데모기업', verified: true, owned: true, requests: 0, status: '모집 중' }, ...listings]);
+    setNotifications(prev => ['새 거래 게시물이 등록되었습니다.', ...prev]);
+    return id;
+  };
+  const updateListing = (id: number, patch: Partial<Listing>) => saveListings(listings.map(item => item.id === id ? { ...item, ...patch } : item));
+  const deleteListing = (id: number) => saveListings(listings.filter(item => item.id !== id));
+  const requestNegotiation = (listing: Listing) => {
+    const found = negotiations.find(item => item.listingId === listing.id && item.status !== '종료');
+    if (found) return found.id;
+    const id = Math.max(...negotiations.map(item => item.id), 303) + 1;
+    saveNegotiations([{ id, listingId: listing.id, company: listing.company, status: '요청 대기', unread: 0, updated: '방금 전', messages: [{ id: 1, author: 'system', text: `${listing.company}에 협의를 요청했습니다.`, time: now() }] }, ...negotiations]);
+    setNotifications(prev => [`${listing.company}에 협의를 요청했습니다.`, ...prev]);
+    return id;
+  };
+  const updateNegotiation = (id: number, patch: Partial<Negotiation>) => saveNegotiations(negotiations.map(item => item.id === id ? { ...item, ...patch } : item));
+  const sendMessage = (id: number, text: string) => saveNegotiations(negotiations.map(item => {
+    if (item.id !== id) return item;
+    const message: Message = { id: Date.now(), author: 'me', text, time: now() };
+    return { ...item, messages: [...item.messages, message], updated: '방금 전' };
+  }));
+  const sendProposal = (id: number, proposal: Proposal) => {
+    const target = negotiations.find(item => item.id === id);
+    if (!target || target.status !== '협의 중') return;
+    const matched = target.theirProposal?.quantity === proposal.quantity && target.theirProposal?.price === proposal.price;
+    const alreadyAgreed = negotiations.some(item => item.listingId === target.listingId && item.id !== id && item.status === '합의 완료');
+    const agreed = matched && !alreadyAgreed;
+    if (agreed) saveListings(listings.map(item => item.id === target.listingId ? { ...item, status: '모집 종료' } : item));
+    saveNegotiations(negotiations.map(item => {
+      if (item.id !== id && agreed && item.listingId === target.listingId && item.status !== '합의 완료') return { ...item, status: '종료' };
+      if (item.id !== id) return item;
+      const message: Message = { id: Date.now(), author: 'system', text: alreadyAgreed ? '이 게시물은 다른 협의실에서 이미 합의되었습니다.' : agreed ? '양측의 최신 제안 조건이 일치했습니다. 데모에서 조건 합의 완료로 표시합니다.' : `새 거래 조건을 제안했습니다 · ${proposal.quantity.toLocaleString()}t / ${proposal.price.toLocaleString()}원`, time: now() };
+      return { ...item, myProposal: proposal, status: agreed ? '합의 완료' : alreadyAgreed ? '종료' : '협의 중', messages: [...item.messages, message], updated: '방금 전' };
+    }));
+  };
+  const value = useMemo(() => ({ listings, negotiations, notifications, createListing, updateListing, deleteListing, requestNegotiation, updateNegotiation, sendMessage, sendProposal, clearNotifications: () => setNotifications([]) }), [listings, negotiations, notifications]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+export function usePrototype() { const value = useContext(Context); if (!value) throw new Error('PrototypeProvider missing'); return value; }
