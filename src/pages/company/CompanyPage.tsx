@@ -1,0 +1,18 @@
+import { useState } from 'react';
+import { Check, FileCheck2, ShieldCheck, Upload } from 'lucide-react';
+import { Badge, Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
+import styles from './CompanyPage.module.css';
+
+export function CompanyPage({ navigate }: { navigate: (path: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [contact, setContact] = useState(() => localStorage.getItem('cb-contact') || '02-1234-5678');
+  const [manager, setManager] = useState(() => localStorage.getItem('cb-manager') || '김민준');
+  const save = () => { localStorage.setItem('cb-contact', contact); localStorage.setItem('cb-manager', manager); setEditing(false); };
+  return <><PageHeading eyebrow="COMPANY" title="기업 정보" description="기업과 거래 담당자 정보를 확인하세요." action={<Button variant="secondary" onClick={() => editing ? save() : setEditing(true)}>{editing ? '변경 저장' : '정보 수정'}</Button>} /><div className={styles.grid}><Card><CardHeader title="기업 기본 정보" action={<Badge tone="green"><ShieldCheck size={11}/> 인증 완료</Badge>} /><div className={styles.facts}><div><span>기업명</span><strong>탄소브릿지 데모기업</strong></div><div><span>사업자등록번호</span><strong>123-45-67890</strong></div><div><span>대표자명</span><strong>김태원</strong></div><div><span>업종</span><strong>제조업</strong></div><div><span>기업 주소</span><strong>서울특별시 중구 세종대로 00</strong></div><div><span>기업 인증 상태</span><strong>승인 완료</strong></div></div></Card><Card><CardHeader title="거래 담당자" /><div className={styles.manager}>{editing ? <><Field label="담당자명"><input value={manager} onChange={e => setManager(e.target.value)}/></Field><Field label="연락처"><input value={contact} onChange={e => setContact(e.target.value)}/></Field></> : <><div><span>담당자</span><strong>{manager}</strong></div><div><span>연락처</span><strong>{contact}</strong></div><div><span>이메일</span><strong>minjun@carbonbridge-demo.kr</strong></div></>}</div></Card></div><Card><CardHeader title="인증 및 증빙" /><div className={styles.verificationLink}><div><ShieldCheck size={18}/><span><strong>기업 신원 인증 완료</strong><small>기업 신원과 거래 자격 확인 상태를 관리합니다.</small></span></div><Button variant="secondary" onClick={() => navigate('/company/verification')}>인증 관리 보기</Button></div></Card></>;
+}
+
+export function VerificationPage() {
+  const [fileName, setFileName] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  return <><PageHeading eyebrow="VERIFICATION" title="인증·증빙 관리" description="기업 신원 인증과 배출권 보유 증빙 상태를 구분해 확인하세요." /><div className={styles.grid}><Card><CardHeader title="기업 신원 인증" action={<Badge tone="green">승인 완료</Badge>} /><div className={styles.verificationBody}><span className={styles.statusIcon}><Check size={18}/></span><strong>기업 신원 인증 완료</strong><p>사업자 정보와 제출 자료를 운영자가 검토했습니다.</p><div className={styles.statusRow}><span>인증 신청</span><strong>2026.09.30</strong></div><div className={styles.statusRow}><span>최종 승인</span><strong>2026.10.02</strong></div></div></Card><Card><CardHeader title="배출권 보유 증빙" action={<Badge tone={submitted ? 'amber' : 'neutral'}>{submitted ? '제출됨 · 미검토' : '미제출'}</Badge>} /><div className={styles.verificationBody}><span className={styles.documentIcon}><FileCheck2 size={18}/></span><strong>{submitted ? fileName : '선택 제출 항목'}</strong><p>매도 게시물 등록 시 필수 제출 항목은 아닙니다. 증빙 검토가 현재 보유량의 실시간 정부 인증을 의미하지는 않습니다.</p><label className={styles.upload}><Upload size={13}/> 증빙 파일 선택<input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={e => { const file = e.target.files?.[0]; if (file) { setFileName(file.name); setSubmitted(true); } }}/></label>{submitted && <small>데모 표시만 갱신됩니다. 파일은 서버에 업로드되지 않습니다.</small>}</div></Card></div><div className={styles.infoBar}>기업 신원 인증 완료 · 보유 증빙 제출 · 보유 증빙 검토 완료는 서로 다른 상태입니다.</div></>;
+}
