@@ -1,0 +1,17 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e3e7df;
+  background: #f6f9f5;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  color: #6c796d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.banner svg {
+  flex-shrink: 0;
+  color: #6e9975;
+}
