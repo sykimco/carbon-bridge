@@ -91,32 +91,35 @@ export function AllowancePriceChart({ dataset }: AllowancePriceChartProps) {
 
     const chart = createChart(container, {
       width: container.clientWidth,
-      height: 295,
+      height: 380,
       layout: {
         background: { type: ColorType.Solid, color: '#ffffff' },
-        textColor: '#888f8b',
+        textColor: '#69746d',
         fontFamily: 'inherit',
-        fontSize: 10,
-        attributionLogo: true,
+        fontSize: 11,
+        attributionLogo: false,
         panes: {
-          separatorColor: '#e4e9e6',
-          separatorHoverColor: '#d7e1db',
+          separatorColor: '#e8ede9',
+          separatorHoverColor: '#dce5df',
           enableResize: false,
         },
       },
       grid: {
-        vertLines: { color: '#edf1ee' },
-        horzLines: { color: '#edf1ee' },
+        vertLines: { visible: false },
+        horzLines: { color: '#f0f3f0' },
       },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: '#dce2de' },
-      timeScale: { borderColor: '#dce2de', rightOffset: 2, fixLeftEdge: true },
+      rightPriceScale: {
+        borderColor: '#e2e9e4',
+        scaleMargins: { top: 0.12, bottom: 0.12 },
+      },
+      timeScale: { borderColor: '#e2e9e4', rightOffset: 2, fixLeftEdge: true },
       handleScroll: { mouseWheel: false, pressedMouseMove: true },
       handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
       localization: { locale: 'ko-KR' },
     });
     const price = chart.addSeries(LineSeries, {
-      color: '#4c9479',
+      color: '#438b6e',
       lineWidth: 2,
       priceFormat: {
         type: 'custom',
@@ -129,7 +132,7 @@ export function AllowancePriceChart({ dataset }: AllowancePriceChartProps) {
     const volume = chart.addSeries(
       HistogramSeries,
       {
-        color: '#a8c7b8',
+        color: '#d6e4dc',
         priceFormat: {
           type: 'custom',
           formatter: (value: number) => `${amount(Math.round(value))}t`,
@@ -140,7 +143,8 @@ export function AllowancePriceChart({ dataset }: AllowancePriceChartProps) {
       },
       1,
     );
-    chart.panes()[0].setStretchFactor(3);
+    volume.priceScale().applyOptions({ scaleMargins: { top: 0.15, bottom: 0.02 } });
+    chart.panes()[0].setStretchFactor(3.6);
     chart.panes()[1].setStretchFactor(1);
     chartRef.current = { chart, price, volume };
 
@@ -175,8 +179,8 @@ export function AllowancePriceChart({ dataset }: AllowancePriceChartProps) {
         value: volume,
         color:
           index > 0 && points[index].closingPrice < points[index - 1].closingPrice
-            ? '#c7d1cc'
-            : '#9bc9b2',
+            ? '#e2e7e3'
+            : '#cbded1',
       })),
     );
     series.chart.timeScale().fitContent();
@@ -208,9 +212,13 @@ export function AllowancePriceChart({ dataset }: AllowancePriceChartProps) {
           <span>최근 예시 종가</span>
           <strong>{latest ? `${amount(latest.closingPrice)}원` : '—'}</strong>
           {latestChange !== null && latestPercent !== null && (
-            <small className={latestChange >= 0 ? styles.up : styles.down}>
-              전일 대비 {latestChange >= 0 ? '+' : ''}
-              {amount(latestChange)}원 ({latestPercent >= 0 ? '+' : ''}
+            <small
+              className={
+                latestChange > 0 ? styles.up : latestChange < 0 ? styles.down : styles.flat
+              }
+            >
+              전 거래일 대비 {latestChange > 0 ? '+' : ''}
+              {amount(latestChange)}원 ({latestPercent > 0 ? '+' : ''}
               {latestPercent.toFixed(2)}%)
             </small>
           )}
@@ -230,17 +238,25 @@ export function AllowancePriceChart({ dataset }: AllowancePriceChartProps) {
       </div>
 
       <div className={styles.chartArea}>
-        {points.length ? (
+        {points.length > 0 && hovered && displayed ? (
           <div className={styles.chartLegend} aria-live="polite">
-            <span>{displayed?.date ?? '—'}</span>
-            <strong>{displayed ? `${amount(displayed.closingPrice)}원` : '—'}</strong>
-            <span>거래량 {displayed ? `${amount(displayed.volume)}t` : '—'}</span>
+            <span>{displayed.date}</span>
+            <strong>{amount(displayed.closingPrice)}원</strong>
+            <span>거래량 {amount(displayed.volume)}t</span>
             {displayedChange !== null && (
-              <span className={displayedChange >= 0 ? styles.up : styles.down}>
-                전 거래일 {displayedChange >= 0 ? '+' : ''}
+              <span
+                className={
+                  displayedChange > 0 ? styles.up : displayedChange < 0 ? styles.down : styles.flat
+                }
+              >
+                전 거래일 {displayedChange > 0 ? '+' : ''}
                 {amount(displayedChange)}원
               </span>
             )}
+          </div>
+        ) : points.length ? (
+          <div className={styles.chartLegend}>
+            <span>차트에 마우스를 올려 날짜별 종가와 거래량을 확인하세요</span>
           </div>
         ) : (
           <EmptyState
@@ -253,7 +269,7 @@ export function AllowancePriceChart({ dataset }: AllowancePriceChartProps) {
           ref={containerRef}
           aria-label={`${productCode} 가격 및 거래량 차트`}
         />
-        {points.length > 0 && <span className={styles.volumeLabel}>거래량 (t)</span>}
+        {points.length > 0 && <span className={styles.volumeLabel}>거래량</span>}
       </div>
 
       <div className={styles.source}>
