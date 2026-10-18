@@ -17,26 +17,55 @@ const PERIOD_DAYS: Record<AllowancePeriod, number> = {
   '1년': 365,
 };
 
+function seededRandom(seed: number) {
+  let state = seed >>> 0;
+
+  return () => {
+    state += 0x6d2b79f5;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Fixed-seed fictional samples for UI development, not market data or a forecast.
 function createSamplePrices(
   productCode: AllowanceProductCode,
   basePrice: number,
-  drift: number,
+  seed: number,
+  volatility: number,
 ): AllowancePrice[] {
   const prices: AllowancePrice[] = [];
+  const random = seededRandom(seed);
+  let previousClose = basePrice;
+  let trend = 0;
+  let targetTrend = 0;
+  let nextTrendChange = 0;
 
   for (let day = 0; day < SAMPLE_CALENDAR_DAYS; day += 1) {
     const date = new Date(REFERENCE_DATE - (SAMPLE_CALENDAR_DAYS - 1 - day) * DAY_IN_MS);
     if (date.getUTCDay() === 0 || date.getUTCDay() === 6) continue;
 
     const session = prices.length;
-    const wave = Math.sin(session / 13) * 210 + Math.sin(session / 37) * 340;
-    const dailyVariation = (((session * 37) % 19) - 9) * 28;
+    if (session >= nextTrendChange) {
+      targetTrend = (random() - 0.5) * 28;
+      nextTrendChange = session + 18 + Math.floor(random() * 34);
+    }
+
+    trend += (targetTrend - trend) * 0.07;
+    const shortTermMove = (random() + random() + random() - 1.5) * volatility;
+    const change = trend + shortTermMove;
+    const closingPrice = Math.max(1000, Math.round((previousClose + change) / 10) * 10);
+    const volume = Math.round(260 + random() * 540 + Math.abs(change) * 2);
+
     prices.push({
       date: date.toISOString().slice(0, 10),
       productCode,
-      closingPrice: Math.round((basePrice + session * drift + wave + dailyVariation) / 10) * 10,
-      volume: 450 + ((session * 179 + basePrice) % 1450),
+      closingPrice,
+      volume,
     });
+    previousClose = closingPrice;
   }
 
   return prices;
@@ -46,9 +75,9 @@ export const mockAllowancePrices: AllowancePriceDataset = {
   source: '개발용 Mock 데이터',
   asOf: '2026-10-16',
   prices: [
-    ...createSamplePrices('KAU24', 12500, 1.5),
-    ...createSamplePrices('KAU25', 13300, 1.8),
-    ...createSamplePrices('KAU26', 14000, 2.1),
+    ...createSamplePrices('KAU24', 12500, 24024, 68),
+    ...createSamplePrices('KAU25', 13300, 25025, 76),
+    ...createSamplePrices('KAU26', 14000, 26026, 84),
   ],
 };
 
