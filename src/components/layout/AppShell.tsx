@@ -1,5 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+
+import { usePrototype } from '../../app/PrototypeContext';
+import { DEMO_COMPANY } from '../../shared/negotiationParticipants';
 
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -7,6 +10,8 @@ import { TopBar } from './TopBar';
 import styles from './AppShell.module.css';
 
 export function AppShell() {
+  const { pathname } = useLocation();
+  const { setPreviewCompany } = usePrototype();
   const [viewport, setViewport] = useState(() => ({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -18,6 +23,10 @@ export function AppShell() {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  useEffect(() => {
+    if (!pathname.startsWith('/negotiations')) setPreviewCompany(DEMO_COMPANY);
+  }, [pathname]);
 
   const scale = viewport.width < 1067 ? 1 : Math.min(viewport.width / 1067, 1.75);
   const shellStyle = {
