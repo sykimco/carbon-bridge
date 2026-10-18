@@ -2,12 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+import { usePrototype } from '../../app/PrototypeContext';
 import { Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
-import { loadInquiries, type Inquiry } from './supportData';
 
 import styles from './InquiryFormPage.module.css';
 export function InquiryFormPage() {
   const navigate = useNavigate();
+  const { createInquiry } = usePrototype();
   const [type, setType] = useState('거래 협의');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -18,18 +19,7 @@ export function InquiryFormPage() {
       setError('제목과 내용을 입력하세요.');
       return;
     }
-    const next: Inquiry[] = [
-      {
-        id: Date.now(),
-        type,
-        title: title.trim(),
-        body: body.trim(),
-        date: new Date().toLocaleDateString('ko-KR'),
-        status: '답변 대기',
-      },
-      ...loadInquiries(),
-    ];
-    localStorage.setItem('cb-inquiries', JSON.stringify(next));
+    createInquiry({ type, title: title.trim(), body: body.trim() });
     navigate('/support/inquiries');
   };
   return (
