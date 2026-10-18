@@ -5,6 +5,7 @@ import { AdminLayout } from '../components/layout/AdminLayout';
 import { AppShell } from '../components/layout/AppShell';
 import { Button, EmptyState } from '../components/ui/Ui';
 import AdminPage from '../pages/admin/AdminPage';
+import { AdminListingDetailPage } from '../pages/admin/AdminListingDetailPage';
 import { AdminNoticeDetailPage } from '../pages/admin/AdminNoticeDetailPage';
 import { AdminNoticeFormPage } from '../pages/admin/AdminNoticeFormPage';
 import AuthPage from '../pages/auth/AuthPage';
@@ -93,6 +94,7 @@ export const router = createBrowserRouter([
               { path: 'dashboard', element: <AdminPage /> },
               { path: 'companies', element: <AdminPage /> },
               { path: 'listings', element: <AdminPage /> },
+              { path: 'listings/:id', element: <AdminListingDetailPage /> },
               { path: 'inquiries', element: <AdminPage /> },
               { path: 'notices', element: <AdminPage /> },
               { path: 'notices/new', element: <AdminNoticeFormPage /> },
