@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-import { Button, PageHeading } from '../../components/ui/Ui';
+import { PageHeading } from '../../components/ui/Ui';
 import { AdminCompaniesSection } from './components/AdminCompaniesSection';
 import { AdminDashboardSection } from './components/AdminDashboardSection';
 import { AdminInquiriesSection } from './components/AdminInquiriesSection';
@@ -38,11 +37,6 @@ export default function AdminPage() {
         eyebrow="ADMIN CONSOLE"
         title="관리자 워크스페이스"
         description="기업 인증과 거래 게시물, 고객 문의를 관리하는 데모 화면입니다."
-        action={
-          <Button variant="secondary" onClick={() => navigate('/dashboard')}>
-            기업 화면으로 돌아가기 <ArrowRight size={12} />
-          </Button>
-        }
       />
       <div className={styles.tabs}>
         {navigationItems.map((item) => (
