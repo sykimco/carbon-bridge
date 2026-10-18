@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -5,13 +6,18 @@ import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeading } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
 import { isListingVisible } from '../../shared/listingVisibility';
+import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
+import { NegotiationRequestModal } from './NegotiationRequestModal';
 
 import styles from './ListingDetailPage.module.css';
 export function ListingDetailPage() {
   const navigate = useNavigate();
   const { id: listingId } = useParams<{ id: string }>();
   const id = Number(listingId);
-  const { listings, requestNegotiation, updateListing, deleteListing } = usePrototype();
+  const { listings, negotiations, requestNegotiation, updateListing, deleteListing } =
+    usePrototype();
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [requestSent, setRequestSent] = useState(false);
   const listing = listings.find((item) => item.id === id);
   if (!listing || (!listing.owned && !isListingVisible(listing)))
     return (
@@ -22,9 +28,17 @@ export function ListingDetailPage() {
       />
     );
   const request = () => {
-    const roomId = requestNegotiation(listing);
-    navigate(`/negotiations/${roomId}`);
+    requestNegotiation(listing);
+    setShowRequestModal(false);
+    setRequestSent(true);
   };
+  const existingRequest = negotiations.find(
+    (item) =>
+      item.listingId === listing.id &&
+      item.status !== '종료' &&
+      item.status !== '거절됨' &&
+      getNegotiationParticipants(item, listing).requester === DEMO_COMPANY,
+  );
   const close = () => {
     if (window.confirm('이 게시물의 모집을 종료할까요?'))
       updateListing(id, { status: '모집 종료' });
@@ -61,6 +75,12 @@ export function ListingDetailPage() {
           <strong>관리자 비공개 게시물</strong>
           <p>현재 거래 마켓에 표시되지 않습니다.</p>
           <p>사유: {listing.moderationReason ?? '사유가 기록되지 않았습니다.'}</p>
+        </div>
+      )}
+      {requestSent && (
+        <div className={styles.requestNotice} role="status">
+          협의 요청을 보냈습니다. 상대 기업의 수락 여부는 협의 목록에서 확인할 수 있습니다.
+          <button onClick={() => navigate('/negotiations')}>협의 목록 보기</button>
         </div>
       )}
       <div className={styles.detailGrid}>
@@ -144,8 +164,13 @@ export function ListingDetailPage() {
                   </Button>
                 </>
               ) : (
-                <Button disabled={listing.status !== '모집 중'} onClick={request}>
-                  거래 협의 요청 <ArrowRight size={12} />
+                <Button
+                  disabled={listing.status !== '모집 중'}
+                  onClick={() =>
+                    existingRequest ? navigate('/negotiations') : setShowRequestModal(true)
+                  }
+                >
+                  {existingRequest ? '협의 현황 보기' : '거래 협의 요청'} <ArrowRight size={12} />
                 </Button>
               )}
             </div>
@@ -155,6 +180,13 @@ export function ListingDetailPage() {
       <p className={styles.footnote}>
         조건 합의 완료는 실제 계약 체결·배출권 이전·대금 지급을 의미하지 않습니다.
       </p>
+      {showRequestModal && (
+        <NegotiationRequestModal
+          listing={listing}
+          onClose={() => setShowRequestModal(false)}
+          onConfirm={request}
+        />
+      )}
     </>
   );
 }

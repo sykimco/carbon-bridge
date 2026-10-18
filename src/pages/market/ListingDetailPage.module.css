@@ -24,6 +24,27 @@
   margin: 6px 0 0;
   line-height: 1.5;
 }
+.requestNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 13px 16px;
+  border: 1px solid #c8dccc;
+  background: #f5faf6;
+  color: #3b7056;
+  font-size: 11px;
+}
+.requestNotice button {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .detailGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(240px, 0.7fr);
