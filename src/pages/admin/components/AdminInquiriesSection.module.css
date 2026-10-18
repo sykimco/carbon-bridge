@@ -1,0 +1,164 @@
+.item {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.itemToggle {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border: 0;
+  background: white;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.itemToggle:hover {
+  background: var(--color-surface-subtle);
+}
+
+.itemTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.itemMeta {
+  color: var(--color-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.itemToggle > svg {
+  flex: none;
+  color: var(--color-muted);
+}
+
+.detail {
+  padding: 0 18px 20px;
+  background: #fafbf9;
+}
+
+.question,
+.replies,
+.replyForm {
+  padding: 18px 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.question strong,
+.replies h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.question p,
+.reply p {
+  margin: 10px 0 0;
+  color: #58615a;
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reply {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  background: white;
+}
+
+.replyHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.replyHeading strong {
+  font-size: 11px;
+}
+
+.replyHeading span,
+.emptyReply {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.replyActions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.replyActions button {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 10px;
+}
+
+.replyActions button:last-child {
+  color: #ad5b62;
+}
+
+.editReply,
+.replyForm {
+  display: grid;
+  gap: 12px;
+}
+
+.editReply {
+  margin-top: 12px;
+}
+
+.buttonRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.deleteConfirmation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px;
+  background: #fffafa;
+  color: #9a4c52;
+  font-size: 10px;
+}
+
+@media (max-width: 640px) {
+  .itemToggle {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .itemTitle {
+    flex-basis: calc(100% - 110px);
+  }
+
+  .itemMeta {
+    margin-left: auto;
+  }
+
+  .detail {
+    padding: 0 12px 16px;
+  }
+
+  .deleteConfirmation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

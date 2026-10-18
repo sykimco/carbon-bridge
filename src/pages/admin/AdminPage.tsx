@@ -11,10 +11,9 @@ import { AdminNoticesSection } from './components/AdminNoticesSection';
 
 export default function AdminPage() {
   const { pathname: path } = useLocation();
-  const { listings, updateListing } = usePrototype();
+  const { listings, inquiries, updateListing } = usePrototype();
   const [approved, setApproved] = useState<number[]>([]);
   const [hidden, setHidden] = useState<number[]>([]);
-  const [answered, setAnswered] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
   const section = path.split('/')[2] || 'dashboard';
 
@@ -29,7 +28,7 @@ export default function AdminPage() {
         <AdminDashboardSection
           listings={listings}
           approved={approved}
-          answered={answered}
+          inquiries={inquiries}
           setSelectedCompany={setSelectedCompany}
         />
       )}
@@ -49,9 +48,7 @@ export default function AdminPage() {
           updateListing={updateListing}
         />
       )}
-      {section === 'inquiries' && (
-        <AdminInquiriesSection answered={answered} setAnswered={setAnswered} />
-      )}
+      {section === 'inquiries' && <AdminInquiriesSection />}
       {section === 'notices' && <AdminNoticesSection />}
     </>
   );

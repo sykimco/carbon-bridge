@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { Button, Card, CardHeader } from '../../../components/ui/Ui';
 import type { Listing } from '../../../shared/types';
+import type { Inquiry } from '../../support/supportData';
 import { companies } from '../adminData';
 
 import styles from './AdminSections.module.css';
@@ -10,12 +11,19 @@ import styles from './AdminSections.module.css';
 interface Props {
   listings: Listing[];
   approved: number[];
-  answered: boolean;
+  inquiries: Inquiry[];
   setSelectedCompany: (id: number) => void;
 }
 
-export function AdminDashboardSection({ listings, approved, answered, setSelectedCompany }: Props) {
+export function AdminDashboardSection({
+  listings,
+  approved,
+  inquiries,
+  setSelectedCompany,
+}: Props) {
   const navigate = useNavigate();
+  const pendingInquiries = inquiries.filter((inquiry) => inquiry.status === '답변 대기');
+  const recentInquiry = pendingInquiries[0] ?? inquiries[0];
   return (
     <>
       <div className={styles.stats}>
@@ -42,7 +50,7 @@ export function AdminDashboardSection({ listings, approved, answered, setSelecte
         <div>
           <MessageSquareText size={15} />
           <span>미답변 문의</span>
-          <strong>{answered ? 0 : 1}</strong>
+          <strong>{pendingInquiries.length}</strong>
         </div>
       </div>
       <div className={styles.dashboardGrid}>
@@ -61,13 +69,15 @@ export function AdminDashboardSection({ listings, approved, answered, setSelecte
               검토하기
             </Button>
           </div>
-          <div className={styles.task}>
-            <span>고객 문의 답변</span>
-            <strong>거래 조건 수정 관련 문의</strong>
-            <Button variant="secondary" onClick={() => navigate('/admin/inquiries')}>
-              확인하기
-            </Button>
-          </div>
+          {recentInquiry && (
+            <div className={styles.task}>
+              <span>고객 문의 {recentInquiry.status === '답변 대기' ? '답변' : '관리'}</span>
+              <strong>{recentInquiry.title}</strong>
+              <Button variant="secondary" onClick={() => navigate('/admin/inquiries')}>
+                확인하기
+              </Button>
+            </div>
+          )}
         </Card>
         <Card>
           <CardHeader title="운영 안내" />
