@@ -59,7 +59,7 @@ export function AdminSidebar({ mobileOpen, onCloseMenu }: AdminSidebarProps) {
             {adminNavigation.map((item) => (
               <button
                 key={item.path}
-                className={`${baseStyles.navItem} ${pathname === item.path ? baseStyles.active : ''}`}
+                className={`${baseStyles.navItem} ${pathname === item.path || pathname.startsWith(`${item.path}/`) ? baseStyles.active : ''}`}
                 onClick={() => select(item.path)}
               >
                 <item.icon size={15} strokeWidth={1.7} />
