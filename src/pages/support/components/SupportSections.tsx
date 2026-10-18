@@ -181,15 +181,12 @@ export function SupportInquiries({ section, inquiries }: SupportInquiriesProps) 
             }
           />
           <p className={styles.noticeBody}>{currentInquiry.body}</p>
-          {currentInquiry.status === '답변 완료' && (
-            <div className={styles.answer}>
-              <strong>Carbon Bridge 운영팀 답변</strong>
-              <p>
-                안녕하세요. 제안 조건은 협의실에서 새 제안을 제출하여 갱신할 수 있습니다.
-                감사합니다.
-              </p>
+          {(currentInquiry.replies ?? []).map((reply) => (
+            <div className={styles.answer} key={reply.id}>
+              <strong>Carbon Bridge 운영팀 답변 · {reply.date}</strong>
+              <p>{reply.body}</p>
             </div>
-          )}
+          ))}
           <div className={styles.detailFooter}>
             <Button variant="secondary" onClick={() => navigate('/support/inquiries')}>
               목록으로
