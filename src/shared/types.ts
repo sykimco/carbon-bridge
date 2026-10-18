@@ -39,7 +39,10 @@ export interface Negotiation {
   id: number;
   listingId: number;
   company: string;
-  status: '요청 대기' | '협의 중' | '합의 완료' | '종료';
+  status: '요청 대기' | '협의 중' | '합의 완료' | '거절됨' | '종료';
+  requesterCompany?: string;
+  recipientCompany?: string;
+  rejectionReason?: string;
   unread: number;
   updated: string;
   messages: Message[];
