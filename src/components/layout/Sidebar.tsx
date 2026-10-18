@@ -3,14 +3,16 @@ import {
   CircleHelp,
   CircleUserRound,
   LayoutDashboard,
+  LogOut,
   MessagesSquare,
   ReceiptText,
   Search,
-  Settings2,
   ShieldCheck,
   SquareChartGantt,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+
+import { useAuth } from '../../app/AuthContext';
 
 import styles from './Sidebar.module.css';
 const navGroups = [
@@ -42,6 +44,7 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
   const { pathname: path } = useLocation();
   const navigate = useNavigate();
+  const { previewRole, signOut } = useAuth();
   const select = (next: string) => {
     navigate(next);
     onCloseMenu();
@@ -92,13 +95,15 @@ export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
           ))}
         </nav>
         <div className={styles.sidebarBottom}>
-          <button className={styles.navItem} onClick={() => select('/admin/dashboard')}>
-            <Settings2 size={15} strokeWidth={1.7} />
-            <span>관리자 화면</span>
-          </button>
-          <button className={styles.navItem} onClick={() => select('/login')}>
-            <CircleUserRound size={15} strokeWidth={1.7} />
-            <span>로그인 화면</span>
+          <button
+            className={styles.navItem}
+            onClick={() => {
+              signOut();
+              select('/login');
+            }}
+          >
+            <LogOut size={15} strokeWidth={1.7} />
+            <span>{previewRole === 'COMPANY' ? '미리보기 종료' : '로그아웃'}</span>
           </button>
           <div className={styles.demoNote}>
             INTERACTIVE PROTOTYPE <span>v0.1</span>
