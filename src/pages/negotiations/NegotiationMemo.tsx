@@ -27,7 +27,7 @@ export function NegotiationMemo({
       <div className={styles.memoHeader}>
         <MessageSquareText size={17} />
         <div>
-          <h2>협의 메모</h2>
+          <h2>채팅방</h2>
           <span>{room.company}와의 대화</span>
         </div>
       </div>
