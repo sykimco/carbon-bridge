@@ -1,8 +1,8 @@
 import { ArrowRight, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { usePrototype } from '../../../app/PrototypeContext';
 import { Badge, Button, Card, CardHeader, EmptyState } from '../../../components/ui/Ui';
-import { notices } from '../../../shared/mockData';
 import type { Inquiry } from '../supportData';
 import { faqs, guide } from '../supportContent';
 
@@ -79,9 +79,22 @@ export function SupportFaq({ query, setQuery, openFaq, setOpenFaq }: SupportFaqP
 
 export function SupportNotices() {
   const navigate = useNavigate();
+  const { notices } = usePrototype();
   const { id } = useParams<{ id: string }>();
   const noticeId = Number(id);
   const currentNotice = notices.find((item) => item.id === noticeId);
+  if (id && !currentNotice) {
+    return (
+      <Card>
+        <EmptyState
+          title="공지를 찾을 수 없습니다"
+          text="삭제되었거나 존재하지 않는 공지입니다."
+          action={<Button onClick={() => navigate('/support/notices')}>목록으로</Button>}
+        />
+      </Card>
+    );
+  }
+
   return currentNotice ? (
     <Card>
       <CardHeader
@@ -112,6 +125,9 @@ export function SupportNotices() {
           <ArrowRight size={13} />
         </button>
       ))}
+      {!notices.length && (
+        <EmptyState title="등록된 공지가 없습니다" text="새 공지가 등록되면 이곳에 표시됩니다." />
+      )}
     </Card>
   );
 }
