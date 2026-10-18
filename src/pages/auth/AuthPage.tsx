@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { routeForRole, useAuth } from '../../app/AuthContext';
@@ -57,26 +57,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <strong>Carbon Bridge</strong>
         </div>
         <div className={styles.leftContent}>
-          <div className={styles.eyebrow}>B2B CARBON MARKETPLACE</div>
           <h1>
-            기업 간 배출권 거래,
+            기업 간 탄소 배출권거래
             <br />
-            협의부터 합의까지
+            배출권 매물을 등록하고
             <br />
-            하나의 공간에서.
+            거래 조건을 협의할 수 있습니다.
           </h1>
           <p>거래 상대를 찾고, 조건을 제안하고, 협의 이력을 관리하세요.</p>
-          <div className={styles.steps}>
-            <span>
-              <Check size={12} /> 기업 인증
-            </span>
-            <span>
-              <Check size={12} /> 거래 상대 탐색
-            </span>
-            <span>
-              <Check size={12} /> 1:1 조건 협의
-            </span>
-          </div>
         </div>
         <small>© 2026 Carbon Bridge · 서비스 프로토타입</small>
       </div>
