@@ -6,10 +6,13 @@ import {
 } from '../shared/mockData';
 import type { Listing, Message, Negotiation, Notice, Proposal } from '../shared/types';
 import { loadInquiries, type Inquiry, type InquiryReply } from '../pages/support/supportData';
+import { DEMO_COMPANY, getNegotiationParticipants } from '../shared/negotiationParticipants';
 
 interface PrototypeState {
   listings: Listing[];
   negotiations: Negotiation[];
+  previewCompany: string;
+  setPreviewCompany: (company: string) => void;
   notices: Notice[];
   inquiries: Inquiry[];
   notifications: string[];
@@ -28,6 +31,7 @@ interface PrototypeState {
   updateInquiryReply: (inquiryId: number, replyId: number, body: string) => void;
   deleteInquiryReply: (inquiryId: number, replyId: number) => void;
   requestNegotiation: (listing: Listing) => number;
+  respondToNegotiation: (id: number, decision: 'accept' | 'reject', reason?: string) => void;
   updateNegotiation: (id: number, patch: Partial<Negotiation>) => void;
   sendMessage: (id: number, text: string) => void;
   sendProposal: (id: number, proposal: Proposal) => void;
@@ -59,6 +63,10 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const [negotiations, setNegotiations] = useState<Negotiation[]>(() =>
     getStored('cb-negotiations', initialNegotiations),
   );
+  const [previewCompany, setPreviewCompanyState] = useState(DEMO_COMPANY);
+  const setPreviewCompany = (company: string) => {
+    if (import.meta.env.DEV) setPreviewCompanyState(company);
+  };
   const [notices, setNotices] = useState<Notice[]>(() => getStored('cb-notices', initialNotices));
   const [inquiries, setInquiries] = useState<Inquiry[]>(loadInquiries);
   const [notifications, setNotifications] = useState<string[]>([
@@ -211,7 +219,11 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   };
   const requestNegotiation = (listing: Listing) => {
     const found = negotiations.find(
-      (item) => item.listingId === listing.id && item.status !== '종료',
+      (item) =>
+        item.listingId === listing.id &&
+        item.status !== '종료' &&
+        item.status !== '거절됨' &&
+        getNegotiationParticipants(item, listing).requester === DEMO_COMPANY,
     );
     if (found) return found.id;
     const id = Math.max(...negotiations.map((item) => item.id), 303) + 1;
@@ -220,39 +232,83 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         id,
         listingId: listing.id,
         company: listing.company,
+        requesterCompany: DEMO_COMPANY,
+        recipientCompany: listing.company,
         status: '요청 대기',
         unread: 0,
         updated: '방금 전',
-        messages: [
-          {
-            id: 1,
-            author: 'system',
-            text: `${listing.company}에 협의를 요청했습니다.`,
-            time: now(),
-          },
-        ],
+        messages: [],
       },
       ...negotiations,
     ]);
+    saveListings(
+      listings.map((item) =>
+        item.id === listing.id ? { ...item, requests: item.requests + 1 } : item,
+      ),
+    );
     setNotifications((prev) => [`${listing.company}에 협의를 요청했습니다.`, ...prev]);
     return id;
+  };
+  const respondToNegotiation: PrototypeState['respondToNegotiation'] = (id, decision, reason) => {
+    const room = negotiations.find((item) => item.id === id);
+    const listing = listings.find((item) => item.id === room?.listingId);
+    if (!room || !listing || room.status !== '요청 대기') return;
+    if (getNegotiationParticipants(room, listing).recipient !== previewCompany) return;
+    const accepted = decision === 'accept';
+    saveNegotiations(
+      negotiations.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              status: accepted ? '협의 중' : '거절됨',
+              rejectionReason: accepted ? undefined : reason?.trim() || undefined,
+              updated: '방금 전',
+              messages: accepted
+                ? [
+                    ...item.messages,
+                    {
+                      id: Date.now(),
+                      author: 'system' as const,
+                      text: '협의 요청이 수락되었습니다. 채팅과 조건 제안을 시작할 수 있습니다.',
+                      time: now(),
+                    },
+                  ]
+                : item.messages,
+            }
+          : item,
+      ),
+    );
   };
   const updateNegotiation = (id: number, patch: Partial<Negotiation>) =>
     saveNegotiations(negotiations.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   const sendMessage = (id: number, text: string) =>
     saveNegotiations(
       negotiations.map((item) => {
-        if (item.id !== id) return item;
-        const message: Message = { id: Date.now(), author: 'me', text, time: now() };
+        if (item.id !== id || item.status !== '협의 중' || !text.trim()) return item;
+        const listing = listings.find((entry) => entry.id === item.listingId);
+        if (!listing) return item;
+        const { requester, recipient } = getNegotiationParticipants(item, listing);
+        if (previewCompany !== requester && previewCompany !== recipient) return item;
+        const message: Message = {
+          id: Date.now(),
+          author: previewCompany === DEMO_COMPANY ? 'me' : 'other',
+          text: text.trim(),
+          time: now(),
+        };
         return { ...item, messages: [...item.messages, message], updated: '방금 전' };
       }),
     );
   const sendProposal = (id: number, proposal: Proposal) => {
     const target = negotiations.find((item) => item.id === id);
     if (!target || target.status !== '협의 중') return;
+    const listing = listings.find((item) => item.id === target.listingId);
+    if (!listing) return;
+    const { requester, recipient } = getNegotiationParticipants(target, listing);
+    if (previewCompany !== requester && previewCompany !== recipient) return;
+    const isDemoCompany = previewCompany === DEMO_COMPANY;
     const matched =
-      target.theirProposal?.quantity === proposal.quantity &&
-      target.theirProposal?.price === proposal.price;
+      (isDemoCompany ? target.theirProposal : target.myProposal)?.quantity === proposal.quantity &&
+      (isDemoCompany ? target.theirProposal : target.myProposal)?.price === proposal.price;
     const alreadyAgreed = negotiations.some(
       (item) =>
         item.listingId === target.listingId && item.id !== id && item.status === '합의 완료',
@@ -286,7 +342,8 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         };
         return {
           ...item,
-          myProposal: proposal,
+          myProposal: isDemoCompany ? proposal : item.myProposal,
+          theirProposal: isDemoCompany ? item.theirProposal : proposal,
           status: agreed ? '합의 완료' : alreadyAgreed ? '종료' : '협의 중',
           messages: [...item.messages, message],
           updated: '방금 전',
@@ -298,6 +355,8 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     () => ({
       listings,
       negotiations,
+      previewCompany,
+      setPreviewCompany,
       notices,
       inquiries,
       notifications,
@@ -314,12 +373,13 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       updateInquiryReply,
       deleteInquiryReply,
       requestNegotiation,
+      respondToNegotiation,
       updateNegotiation,
       sendMessage,
       sendProposal,
       clearNotifications: () => setNotifications([]),
     }),
-    [listings, negotiations, notices, inquiries, notifications],
+    [listings, negotiations, notices, inquiries, notifications, previewCompany],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
