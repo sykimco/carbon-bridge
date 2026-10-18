@@ -1,0 +1,57 @@
+.backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(25 32 27 / 42%);
+}
+.modal {
+  width: min(100%, 430px);
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  background: white;
+  box-shadow: 0 18px 50px rgb(20 30 20 / 15%);
+}
+.eyebrow {
+  color: var(--color-accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.modal h2 {
+  margin: 8px 0 10px;
+  font-size: 18px;
+}
+.modal p {
+  margin: 0;
+  color: #747c74;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.modal dl {
+  margin: 18px 0;
+  border-top: 1px solid var(--color-border);
+}
+.modal dl div {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 11px;
+}
+.modal dt {
+  flex: 0 0 72px;
+  color: var(--color-muted);
+}
+.modal dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
