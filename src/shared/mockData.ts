@@ -105,6 +105,17 @@ export const initialListings: Listing[] = [
 
 export const initialNegotiations: Negotiation[] = [
   {
+    id: 304,
+    listingId: 1044,
+    company: '에코소재산업',
+    requesterCompany: '에코소재산업',
+    recipientCompany: '탄소브릿지 데모기업',
+    status: '요청 대기',
+    unread: 0,
+    updated: '오늘 09:10',
+    messages: [],
+  },
+  {
     id: 301,
     listingId: 1044,
     company: '한빛제철',
