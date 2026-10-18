@@ -113,16 +113,56 @@
   color: var(--color-accent);
 }
 .noticeForm {
-  display: flex;
-  gap: 8px;
-  padding: 16px;
+  display: grid;
+  gap: 18px;
+  padding: 20px 18px;
   border-bottom: 1px solid var(--color-border);
 }
-.noticeForm input {
+.noticeForm textarea {
+  min-height: 170px;
+}
+.noticeFormActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.noticeFormActions span {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+.noticeList h3 {
+  margin: 0;
+  padding: 17px 18px 10px;
+  color: var(--color-text-strong);
+  font-size: 12px;
+}
+.noticeItem {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.noticeItemHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  font-size: 10px;
+}
+.noticeItemHeading span {
+  color: #989f98;
+}
+.noticeItemHeading strong {
   flex: 1;
-  border: 1px solid var(--color-border);
-  padding: 7px 10px;
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+.noticeItem p {
+  margin: 0;
+  padding: 0 18px 16px 77px;
+  color: #6f7770;
   font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 900px) {
   .dashboardGrid {
@@ -138,5 +178,12 @@
   }
   .task strong {
     min-width: 60%;
+  }
+  .noticeFormActions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .noticeItem p {
+    padding-left: 18px;
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
 import { PageHeading } from '../../components/ui/Ui';
@@ -7,27 +7,17 @@ import { AdminCompaniesSection } from './components/AdminCompaniesSection';
 import { AdminDashboardSection } from './components/AdminDashboardSection';
 import { AdminInquiriesSection } from './components/AdminInquiriesSection';
 import { AdminListingsSection } from './components/AdminListingsSection';
-import { AdminNoticesSection } from './components/AdminNoticesSection';
-
-import styles from './AdminPage.module.css';
-
-const navigationItems = [
-  { path: '/admin/dashboard', label: '대시보드' },
-  { path: '/admin/companies', label: '기업 관리' },
-  { path: '/admin/listings', label: '게시물 관리' },
-  { path: '/admin/inquiries', label: '문의 관리' },
-  { path: '/admin/notices', label: '공지 관리' },
-];
+import { AdminNoticesSection, type Notice } from './components/AdminNoticesSection';
 
 export default function AdminPage() {
   const { pathname: path } = useLocation();
-  const navigate = useNavigate();
   const { listings, updateListing } = usePrototype();
   const [approved, setApproved] = useState<number[]>([]);
   const [hidden, setHidden] = useState<number[]>([]);
   const [answered, setAnswered] = useState(false);
-  const [newNotice, setNewNotice] = useState('');
-  const [extraNotices, setExtraNotices] = useState<string[]>([]);
+  const [newNoticeTitle, setNewNoticeTitle] = useState('');
+  const [newNoticeContent, setNewNoticeContent] = useState('');
+  const [extraNotices, setExtraNotices] = useState<Notice[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
   const section = path.split('/')[2] || 'dashboard';
 
@@ -38,18 +28,6 @@ export default function AdminPage() {
         title="관리자 워크스페이스"
         description="기업 인증과 거래 게시물, 고객 문의를 관리하는 데모 화면입니다."
       />
-      <div className={styles.tabs}>
-        {navigationItems.map((item) => (
-          <button
-            key={item.path}
-            className={path === item.path ? styles.active : ''}
-            onClick={() => navigate(item.path)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
       {section === 'dashboard' && (
         <AdminDashboardSection
           listings={listings}
@@ -79,8 +57,10 @@ export default function AdminPage() {
       )}
       {section === 'notices' && (
         <AdminNoticesSection
-          newNotice={newNotice}
-          setNewNotice={setNewNotice}
+          newNoticeTitle={newNoticeTitle}
+          setNewNoticeTitle={setNewNoticeTitle}
+          newNoticeContent={newNoticeContent}
+          setNewNoticeContent={setNewNoticeContent}
           extraNotices={extraNotices}
           setExtraNotices={setExtraNotices}
         />
