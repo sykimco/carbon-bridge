@@ -1,16 +1,24 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { initialListings, initialNegotiations } from '../shared/mockData';
-import type { Listing, Message, Negotiation, Proposal } from '../shared/types';
+import {
+  initialListings,
+  initialNegotiations,
+  notices as initialNotices,
+} from '../shared/mockData';
+import type { Listing, Message, Negotiation, Notice, Proposal } from '../shared/types';
 
 interface PrototypeState {
   listings: Listing[];
   negotiations: Negotiation[];
+  notices: Notice[];
   notifications: string[];
   createListing: (
     value: Omit<Listing, 'id' | 'date' | 'company' | 'verified' | 'owned' | 'requests' | 'status'>,
   ) => number;
   updateListing: (id: number, patch: Partial<Listing>) => void;
   deleteListing: (id: number) => void;
+  createNotice: (value: Pick<Notice, 'title' | 'body' | 'important'>) => number;
+  updateNotice: (id: number, value: Pick<Notice, 'title' | 'body' | 'important'>) => void;
+  deleteNotice: (id: number) => void;
   requestNegotiation: (listing: Listing) => number;
   updateNegotiation: (id: number, patch: Partial<Negotiation>) => void;
   sendMessage: (id: number, text: string) => void;
@@ -35,6 +43,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const [negotiations, setNegotiations] = useState<Negotiation[]>(() =>
     getStored('cb-negotiations', initialNegotiations),
   );
+  const [notices, setNotices] = useState<Notice[]>(() => getStored('cb-notices', initialNotices));
   const [notifications, setNotifications] = useState<string[]>([
     '한빛제철에서 새로운 메시지를 보냈습니다.',
     '그린에너지 주식회사 협의 요청이 접수되었습니다.',
@@ -46,6 +55,10 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const saveNegotiations = (next: Negotiation[]) => {
     setNegotiations(next);
     localStorage.setItem('cb-negotiations', JSON.stringify(next));
+  };
+  const saveNotices = (next: Notice[]) => {
+    setNotices(next);
+    localStorage.setItem('cb-notices', JSON.stringify(next));
   };
   const createListing: PrototypeState['createListing'] = (value) => {
     const id = Math.max(...listings.map((item) => item.id), 1048) + 1;
@@ -68,6 +81,28 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const updateListing = (id: number, patch: Partial<Listing>) =>
     saveListings(listings.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   const deleteListing = (id: number) => saveListings(listings.filter((item) => item.id !== id));
+  const createNotice: PrototypeState['createNotice'] = (value) => {
+    const id = Math.max(0, ...notices.map((item) => item.id)) + 1;
+    const today = new Date();
+    const date = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0'),
+    ].join('.');
+    saveNotices([
+      {
+        ...value,
+        id,
+        date,
+      },
+      ...notices,
+    ]);
+    return id;
+  };
+  const updateNotice: PrototypeState['updateNotice'] = (id, value) =>
+    saveNotices(notices.map((item) => (item.id === id ? { ...item, ...value } : item)));
+  const deleteNotice: PrototypeState['deleteNotice'] = (id) =>
+    saveNotices(notices.filter((item) => item.id !== id));
   const requestNegotiation = (listing: Listing) => {
     const found = negotiations.find(
       (item) => item.listingId === listing.id && item.status !== '종료',
@@ -157,17 +192,21 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     () => ({
       listings,
       negotiations,
+      notices,
       notifications,
       createListing,
       updateListing,
       deleteListing,
+      createNotice,
+      updateNotice,
+      deleteNotice,
       requestNegotiation,
       updateNegotiation,
       sendMessage,
       sendProposal,
       clearNotifications: () => setNotifications([]),
     }),
-    [listings, negotiations, notifications],
+    [listings, negotiations, notices, notifications],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
