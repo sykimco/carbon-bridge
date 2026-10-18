@@ -1,93 +1,49 @@
-import { Button, Card, CardHeader, Field } from '../../../components/ui/Ui';
+import { ArrowRight, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+
+import { usePrototype } from '../../../app/PrototypeContext';
+import { Badge, Button, Card, CardHeader, EmptyState } from '../../../components/ui/Ui';
 
 import styles from './AdminSections.module.css';
 
-export interface Notice {
-  title: string;
-  content: string;
-}
+export function AdminNoticesSection() {
+  const navigate = useNavigate();
+  const { notices } = usePrototype();
 
-interface Props {
-  newNoticeTitle: string;
-  setNewNoticeTitle: (value: string) => void;
-  newNoticeContent: string;
-  setNewNoticeContent: (value: string) => void;
-  extraNotices: Notice[];
-  setExtraNotices: (values: Notice[]) => void;
-}
-
-export function AdminNoticesSection({
-  newNoticeTitle,
-  setNewNoticeTitle,
-  newNoticeContent,
-  setNewNoticeContent,
-  extraNotices,
-  setExtraNotices,
-}: Props) {
   return (
     <Card>
-      <CardHeader title="공지사항 관리" subtitle="공지 제목과 내용을 작성해 등록하세요." />
-      <form
-        className={styles.noticeForm}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const title = newNoticeTitle.trim();
-          const content = newNoticeContent.trim();
-          if (!title || !content) return;
-
-          setExtraNotices([{ title, content }, ...extraNotices]);
-          setNewNoticeTitle('');
-          setNewNoticeContent('');
-        }}
-      >
-        <Field label="제목 *">
-          <input
-            value={newNoticeTitle}
-            onChange={(event) => setNewNoticeTitle(event.target.value)}
-            placeholder="공지 제목을 입력하세요"
-            maxLength={120}
-            required
-          />
-        </Field>
-        <Field label="내용 *">
-          <textarea
-            value={newNoticeContent}
-            onChange={(event) => setNewNoticeContent(event.target.value)}
-            placeholder="공지 내용을 입력하세요"
-            rows={8}
-            required
-          />
-        </Field>
-        <div className={styles.noticeFormActions}>
-          <span>등록한 공지는 현재 화면에서만 확인할 수 있습니다.</span>
-          <Button type="submit">공지 등록</Button>
+      <CardHeader
+        title="공지사항 관리"
+        subtitle="제목을 선택해 공지 내용을 확인하고 수정하세요."
+        action={
+          <Button onClick={() => navigate('/admin/notices/new')}>
+            <Plus size={13} /> 공지 작성
+          </Button>
+        }
+      />
+      {notices.length ? (
+        <div className={styles.noticeList}>
+          {notices.map((notice) => (
+            <button
+              className={styles.noticeRow}
+              key={notice.id}
+              onClick={() => navigate(`/admin/notices/${notice.id}`)}
+            >
+              <span className={styles.noticeRowTitle}>
+                {notice.important && <Badge tone="amber">중요</Badge>}
+                <strong>{notice.title}</strong>
+              </span>
+              <span className={styles.noticeRowDate}>{notice.date}</span>
+              <ArrowRight size={13} aria-hidden="true" />
+            </button>
+          ))}
         </div>
-      </form>
-      <div className={styles.noticeList}>
-        <h3>등록된 공지</h3>
-        {extraNotices.map((notice, index) => (
-          <article className={styles.noticeItem} key={index}>
-            <div className={styles.noticeItemHeading}>
-              <span>새 공지</span>
-              <strong>{notice.title}</strong>
-              <button
-                className={styles.tableAction}
-                onClick={() =>
-                  setExtraNotices(extraNotices.filter((_, itemIndex) => itemIndex !== index))
-                }
-              >
-                삭제
-              </button>
-            </div>
-            <p>{notice.content}</p>
-          </article>
-        ))}
-        <div className={styles.noticeItemHeading}>
-          <span>중요 공지</span>
-          <strong>Carbon Bridge 데모 서비스 이용 안내</strong>
-          <span>2026.10.16</span>
-        </div>
-      </div>
+      ) : (
+        <EmptyState
+          title="등록된 공지가 없습니다"
+          text="새 공지를 작성해 기업 사용자에게 안내하세요."
+        />
+      )}
     </Card>
   );
 }
