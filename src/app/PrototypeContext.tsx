@@ -5,11 +5,13 @@ import {
   notices as initialNotices,
 } from '../shared/mockData';
 import type { Listing, Message, Negotiation, Notice, Proposal } from '../shared/types';
+import { loadInquiries, type Inquiry, type InquiryReply } from '../pages/support/supportData';
 
 interface PrototypeState {
   listings: Listing[];
   negotiations: Negotiation[];
   notices: Notice[];
+  inquiries: Inquiry[];
   notifications: string[];
   createListing: (
     value: Omit<Listing, 'id' | 'date' | 'company' | 'verified' | 'owned' | 'requests' | 'status'>,
@@ -19,6 +21,10 @@ interface PrototypeState {
   createNotice: (value: Pick<Notice, 'title' | 'body' | 'important'>) => number;
   updateNotice: (id: number, value: Pick<Notice, 'title' | 'body' | 'important'>) => void;
   deleteNotice: (id: number) => void;
+  createInquiry: (value: Pick<Inquiry, 'type' | 'title' | 'body'>) => number;
+  addInquiryReply: (inquiryId: number, body: string) => void;
+  updateInquiryReply: (inquiryId: number, replyId: number, body: string) => void;
+  deleteInquiryReply: (inquiryId: number, replyId: number) => void;
   requestNegotiation: (listing: Listing) => number;
   updateNegotiation: (id: number, patch: Partial<Negotiation>) => void;
   sendMessage: (id: number, text: string) => void;
@@ -35,6 +41,14 @@ const getStored = <T,>(key: string, fallback: T): T => {
   }
 };
 const now = () => new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+const today = () => {
+  const date = new Date();
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('.');
+};
 
 export function PrototypeProvider({ children }: { children: ReactNode }) {
   const [listings, setListings] = useState<Listing[]>(() =>
@@ -44,6 +58,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     getStored('cb-negotiations', initialNegotiations),
   );
   const [notices, setNotices] = useState<Notice[]>(() => getStored('cb-notices', initialNotices));
+  const [inquiries, setInquiries] = useState<Inquiry[]>(loadInquiries);
   const [notifications, setNotifications] = useState<string[]>([
     '한빛제철에서 새로운 메시지를 보냈습니다.',
     '그린에너지 주식회사 협의 요청이 접수되었습니다.',
@@ -59,6 +74,10 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const saveNotices = (next: Notice[]) => {
     setNotices(next);
     localStorage.setItem('cb-notices', JSON.stringify(next));
+  };
+  const saveInquiries = (next: Inquiry[]) => {
+    setInquiries(next);
+    localStorage.setItem('cb-inquiries', JSON.stringify(next));
   };
   const createListing: PrototypeState['createListing'] = (value) => {
     const id = Math.max(...listings.map((item) => item.id), 1048) + 1;
@@ -83,17 +102,11 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const deleteListing = (id: number) => saveListings(listings.filter((item) => item.id !== id));
   const createNotice: PrototypeState['createNotice'] = (value) => {
     const id = Math.max(0, ...notices.map((item) => item.id)) + 1;
-    const today = new Date();
-    const date = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, '0'),
-      String(today.getDate()).padStart(2, '0'),
-    ].join('.');
     saveNotices([
       {
         ...value,
         id,
-        date,
+        date: today(),
       },
       ...notices,
     ]);
@@ -103,6 +116,61 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     saveNotices(notices.map((item) => (item.id === id ? { ...item, ...value } : item)));
   const deleteNotice: PrototypeState['deleteNotice'] = (id) =>
     saveNotices(notices.filter((item) => item.id !== id));
+  const createInquiry: PrototypeState['createInquiry'] = (value) => {
+    const id = Math.max(Date.now(), ...inquiries.map((item) => item.id + 1));
+    saveInquiries([
+      {
+        ...value,
+        id,
+        date: today(),
+        status: '답변 대기',
+        replies: [],
+      },
+      ...inquiries,
+    ]);
+    return id;
+  };
+  const addInquiryReply: PrototypeState['addInquiryReply'] = (inquiryId, body) => {
+    const inquiry = inquiries.find((item) => item.id === inquiryId);
+    if (!inquiry || !body.trim()) return;
+    const replies = inquiry.replies ?? [];
+    const reply: InquiryReply = {
+      id: Math.max(Date.now(), ...replies.map((item) => item.id + 1)),
+      body: body.trim(),
+      date: `${today()} ${now()}`,
+    };
+    saveInquiries(
+      inquiries.map((item) =>
+        item.id === inquiryId
+          ? { ...item, replies: [...replies, reply], status: '답변 완료' }
+          : item,
+      ),
+    );
+  };
+  const updateInquiryReply: PrototypeState['updateInquiryReply'] = (inquiryId, replyId, body) => {
+    if (!body.trim()) return;
+    saveInquiries(
+      inquiries.map((item) =>
+        item.id === inquiryId
+          ? {
+              ...item,
+              replies: (item.replies ?? []).map((reply) =>
+                reply.id === replyId ? { ...reply, body: body.trim() } : reply,
+              ),
+            }
+          : item,
+      ),
+    );
+  };
+  const deleteInquiryReply: PrototypeState['deleteInquiryReply'] = (inquiryId, replyId) => {
+    saveInquiries(
+      inquiries.map((item) => {
+        if (item.id !== inquiryId) return item;
+        const replies = (item.replies ?? []).filter((reply) => reply.id !== replyId);
+        return { ...item, replies, status: replies.length ? '답변 완료' : '답변 대기' };
+      }),
+    );
+  };
   const requestNegotiation = (listing: Listing) => {
     const found = negotiations.find(
       (item) => item.listingId === listing.id && item.status !== '종료',
@@ -193,6 +261,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       listings,
       negotiations,
       notices,
+      inquiries,
       notifications,
       createListing,
       updateListing,
@@ -200,13 +269,17 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       createNotice,
       updateNotice,
       deleteNotice,
+      createInquiry,
+      addInquiryReply,
+      updateInquiryReply,
+      deleteInquiryReply,
       requestNegotiation,
       updateNegotiation,
       sendMessage,
       sendProposal,
       clearNotifications: () => setNotifications([]),
     }),
-    [listings, negotiations, notices, notifications],
+    [listings, negotiations, notices, inquiries, notifications],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
