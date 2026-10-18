@@ -18,6 +18,8 @@ interface PrototypeState {
   ) => number;
   updateListing: (id: number, patch: Partial<Listing>) => void;
   deleteListing: (id: number) => void;
+  hideListing: (id: number, reason: string) => void;
+  restoreListing: (id: number) => void;
   createNotice: (value: Pick<Notice, 'title' | 'body' | 'important'>) => number;
   updateNotice: (id: number, value: Pick<Notice, 'title' | 'body' | 'important'>) => void;
   deleteNotice: (id: number) => void;
@@ -91,6 +93,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         owned: true,
         requests: 0,
         status: '모집 중',
+        visibility: '공개',
       },
       ...listings,
     ]);
@@ -100,6 +103,41 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const updateListing = (id: number, patch: Partial<Listing>) =>
     saveListings(listings.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   const deleteListing = (id: number) => saveListings(listings.filter((item) => item.id !== id));
+  const hideListing: PrototypeState['hideListing'] = (id, reason) => {
+    const trimmedReason = reason.trim();
+    if (!trimmedReason) return;
+    saveListings(
+      listings.map((item) =>
+        item.id === id && item.visibility !== '비공개'
+          ? {
+              ...item,
+              visibility: '비공개',
+              moderationReason: trimmedReason,
+              moderationHistory: [
+                ...(item.moderationHistory ?? []),
+                { action: '비공개', reason: trimmedReason, at: new Date().toISOString() },
+              ],
+            }
+          : item,
+      ),
+    );
+  };
+  const restoreListing: PrototypeState['restoreListing'] = (id) =>
+    saveListings(
+      listings.map((item) =>
+        item.id === id && item.visibility === '비공개'
+          ? {
+              ...item,
+              visibility: '공개',
+              moderationReason: undefined,
+              moderationHistory: [
+                ...(item.moderationHistory ?? []),
+                { action: '공개', at: new Date().toISOString() },
+              ],
+            }
+          : item,
+      ),
+    );
   const createNotice: PrototypeState['createNotice'] = (value) => {
     const id = Math.max(0, ...notices.map((item) => item.id)) + 1;
     saveNotices([
@@ -266,6 +304,8 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       createListing,
       updateListing,
       deleteListing,
+      hideListing,
+      restoreListing,
       createNotice,
       updateNotice,
       deleteNotice,

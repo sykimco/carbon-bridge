@@ -1,5 +1,11 @@
 export type ListingSide = '매도' | '매수';
 export type ListingStatus = '모집 중' | '모집 종료';
+export type ListingVisibility = '공개' | '비공개';
+export interface ListingModerationAction {
+  action: ListingVisibility;
+  reason?: string;
+  at: string;
+}
 export interface Listing {
   id: number;
   side: ListingSide;
@@ -14,6 +20,9 @@ export interface Listing {
   verified: boolean;
   owned?: boolean;
   requests: number;
+  visibility?: ListingVisibility;
+  moderationReason?: string;
+  moderationHistory?: ListingModerationAction[];
 }
 export interface Message {
   id: number;
