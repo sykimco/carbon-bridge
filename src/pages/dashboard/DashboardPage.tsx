@@ -5,6 +5,7 @@ import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, EmptyState } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
 import { isListingMarketable } from '../../shared/listingVisibility';
+import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
 import { mockAllowancePrices } from '../../shared/allowancePriceMock';
 import { AllowancePriceChart } from './AllowancePriceChart';
 
@@ -16,6 +17,10 @@ export default function DashboardPage() {
   const mine = listings.filter((item) => item.owned);
   const active = negotiations.filter((item) => item.status === '협의 중');
   const pending = negotiations.filter((item) => item.status === '요청 대기');
+  const incomingRequests = pending.filter((item) => {
+    const listing = listings.find((entry) => entry.id === item.listingId);
+    return listing && getNegotiationParticipants(item, listing).recipient === DEMO_COMPANY;
+  });
   const completed = negotiations.filter((item) => item.status === '합의 완료');
   const unreadMessages = negotiations.reduce((sum, item) => sum + item.unread, 0);
   const recentListings = [...listings]
@@ -114,9 +119,9 @@ export default function DashboardPage() {
             <button className={styles.taskRow} onClick={() => navigate('/negotiations')}>
               <span>
                 <strong>새 협의 요청</strong>
-                <small>수신 요청 구분 미지원</small>
+                <small>받은 요청에서 수락 또는 거절</small>
               </span>
-              <b>—</b>
+              <b>{incomingRequests.length}건</b>
             </button>
             <button className={styles.taskRow} onClick={() => navigate('/negotiations')}>
               <span>
@@ -205,7 +210,13 @@ export default function DashboardPage() {
                 <button
                   className={styles.negotiationRow}
                   key={item.id}
-                  onClick={() => navigate(`/negotiations/${item.id}`)}
+                  onClick={() =>
+                    item.status === '요청 대기' || item.status === '거절됨'
+                      ? navigate('/negotiations')
+                      : navigate(`/negotiations/${item.id}`, {
+                          state: { returnTo: '/dashboard' },
+                        })
+                  }
                 >
                   <span className={styles.negotiationMain}>
                     <strong>{item.company}</strong>
