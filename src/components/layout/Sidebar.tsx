@@ -13,6 +13,8 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../app/AuthContext';
+import { usePrototype } from '../../app/PrototypeContext';
+import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
 
 import styles from './Sidebar.module.css';
 const navGroups = [
@@ -45,6 +47,12 @@ export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
   const { pathname: path } = useLocation();
   const navigate = useNavigate();
   const { previewRole, signOut } = useAuth();
+  const { negotiations, listings } = usePrototype();
+  const incomingRequestCount = negotiations.filter((room) => {
+    if (room.status !== '요청 대기') return false;
+    const listing = listings.find((item) => item.id === room.listingId);
+    return listing && getNegotiationParticipants(room, listing).recipient === DEMO_COMPANY;
+  }).length;
   const select = (next: string) => {
     navigate(next);
     onCloseMenu();
@@ -88,7 +96,9 @@ export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
                 >
                   <item.icon size={15} strokeWidth={1.7} />
                   <span>{item.label}</span>
-                  {item.path === '/negotiations' && <i>2</i>}
+                  {item.path === '/negotiations' && incomingRequestCount > 0 && (
+                    <i>{incomingRequestCount}</i>
+                  )}
                 </button>
               ))}
             </div>
