@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import { usePrototype } from '../../app/PrototypeContext';
 import { Button, PageHeading } from '../../components/ui/Ui';
 import {
   SupportFaq,
@@ -9,7 +10,6 @@ import {
   SupportInquiries,
   SupportNotices,
 } from './components/SupportSections';
-import { loadInquiries } from './supportData';
 
 import styles from './SupportPage.module.css';
 
@@ -23,9 +23,9 @@ const tabs = [
 export function SupportPage() {
   const { pathname: section } = useLocation();
   const navigate = useNavigate();
+  const { inquiries } = usePrototype();
   const [query, setQuery] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [inquiries] = useState(loadInquiries);
 
   return (
     <>
