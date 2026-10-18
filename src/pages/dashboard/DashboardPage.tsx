@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, EmptyState } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
+import { isListingMarketable } from '../../shared/listingVisibility';
 import { mockAllowancePrices } from '../../shared/allowancePriceMock';
 import { AllowancePriceChart } from './AllowancePriceChart';
 
@@ -18,6 +19,7 @@ export default function DashboardPage() {
   const completed = negotiations.filter((item) => item.status === '합의 완료');
   const unreadMessages = negotiations.reduce((sum, item) => sum + item.unread, 0);
   const recentListings = [...listings]
+    .filter(isListingMarketable)
     .sort((left, right) => right.date.localeCompare(left.date) || right.id - left.id)
     .slice(0, 5);
   const recentNegotiations = negotiations.slice(0, 4).map((negotiation) => ({

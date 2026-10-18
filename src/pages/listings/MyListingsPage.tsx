@@ -76,6 +76,7 @@ export default function MyListingsPage() {
                       <Badge tone={item.status === '모집 중' ? 'green' : 'neutral'}>
                         {item.status}
                       </Badge>
+                      {item.visibility === '비공개' && <Badge tone="red">비공개</Badge>}
                     </td>
                     <td>{item.requests}건</td>
                     <td>{item.date}</td>

@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeading } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
+import { isListingVisible } from '../../shared/listingVisibility';
 
 import styles from './ListingDetailPage.module.css';
 export function ListingDetailPage() {
@@ -12,7 +13,7 @@ export function ListingDetailPage() {
   const id = Number(listingId);
   const { listings, requestNegotiation, updateListing, deleteListing } = usePrototype();
   const listing = listings.find((item) => item.id === id);
-  if (!listing)
+  if (!listing || (!listing.owned && !isListingVisible(listing)))
     return (
       <EmptyState
         title="게시물을 찾을 수 없습니다"
@@ -47,9 +48,21 @@ export function ListingDetailPage() {
         title={listing.title}
         description={`등록일 ${listing.date} · 조회 가능한 거래 게시물`}
         action={
-          <Badge tone={listing.status === '모집 중' ? 'green' : 'neutral'}>{listing.status}</Badge>
+          <>
+            <Badge tone={listing.status === '모집 중' ? 'green' : 'neutral'}>
+              {listing.status}
+            </Badge>
+            {listing.visibility === '비공개' && <Badge tone="red">비공개</Badge>}
+          </>
         }
       />
+      {listing.owned && listing.visibility === '비공개' && (
+        <div className={styles.moderationNotice}>
+          <strong>관리자 비공개 게시물</strong>
+          <p>현재 거래 마켓에 표시되지 않습니다.</p>
+          <p>사유: {listing.moderationReason ?? '사유가 기록되지 않았습니다.'}</p>
+        </div>
+      )}
       <div className={styles.detailGrid}>
         <div className={styles.detailMain}>
           <Card>

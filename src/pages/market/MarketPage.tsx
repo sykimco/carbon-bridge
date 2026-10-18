@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
 import { Badge, Button, Card, EmptyState, PageHeading } from '../../components/ui/Ui';
 import { amount, won } from '../../shared/mockData';
+import { isListingMarketable } from '../../shared/listingVisibility';
 import type { ListingSide } from '../../shared/types';
 
 import styles from './MarketPage.module.css';
@@ -29,7 +30,7 @@ export function MarketPage() {
   const filtered = useMemo(() => {
     const items = listings.filter(
       (item) =>
-        item.status === '모집 중' &&
+        isListingMarketable(item) &&
         (side === '전체' || item.side === side) &&
         (year === '전체 연도' || item.vintage.toString() === year) &&
         (!minQuantity || item.quantity >= Number(minQuantity)) &&
@@ -43,6 +44,7 @@ export function MarketPage() {
           : b.id - a.id,
     );
   }, [listings, side, year, sort, query, minQuantity]);
+  const marketableListings = listings.filter(isListingMarketable);
   return (
     <>
       <PageHeading
@@ -58,19 +60,14 @@ export function MarketPage() {
       <div className={styles.marketSummary}>
         <div>
           <span>모집 중인 매물</span>
-          <strong>
-            {listings
-              .filter((item) => item.status === '모집 중')
-              .length.toString()
-              .padStart(2, '0')}
-          </strong>
+          <strong>{marketableListings.length.toString().padStart(2, '0')}</strong>
           <small>건</small>
         </div>
         <div>
           <span>매도 매물</span>
           <strong>
-            {listings
-              .filter((item) => item.status === '모집 중' && item.side === '매도')
+            {marketableListings
+              .filter((item) => item.side === '매도')
               .length.toString()
               .padStart(2, '0')}
           </strong>
@@ -79,8 +76,8 @@ export function MarketPage() {
         <div>
           <span>매수 매물</span>
           <strong>
-            {listings
-              .filter((item) => item.status === '모집 중' && item.side === '매수')
+            {marketableListings
+              .filter((item) => item.side === '매수')
               .length.toString()
               .padStart(2, '0')}
           </strong>
