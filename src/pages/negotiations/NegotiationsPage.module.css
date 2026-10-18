@@ -1,3 +1,27 @@
+.previewBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid #d8e4d9;
+  background: #f7faf7;
+  color: #4f7058;
+  font-size: 10px;
+}
+.previewBar select {
+  min-height: 30px;
+  border: 1px solid #cbd9ce;
+  background: white;
+  padding: 0 8px;
+  color: var(--color-text);
+  font-size: 10px;
+}
+.previewBar small {
+  color: #839286;
+  font-size: 9px;
+}
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -54,7 +78,6 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  border: 0;
   border-bottom: 1px solid var(--color-border-subtle);
   background: #fff;
   padding: 15px 18px;
@@ -97,6 +120,10 @@
   font-style: normal;
   border-radius: 50%;
 }
+.roomTitle small {
+  color: #8c948c;
+  font-size: 9px;
+}
 .roomListing,
 .roomMessage {
   display: block;
@@ -121,6 +148,70 @@
   color: #a3a9a3;
   font-size: 9px;
 }
+.requestActions {
+  display: flex;
+  gap: 5px;
+}
+.requestActions button {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 10px;
+}
+.openRoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 10px;
+  cursor: pointer;
+}
+.modalBackdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(25 32 27 / 42%);
+}
+.rejectModal {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: min(100%, 410px);
+  padding: 23px;
+  border: 1px solid var(--color-border);
+  background: white;
+  box-shadow: 0 18px 50px rgb(20 30 20 / 15%);
+}
+.rejectModal h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.rejectModal p {
+  margin: 0;
+  color: #798179;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.rejectModal label {
+  font-size: 11px;
+  font-weight: 600;
+}
+.rejectModal textarea {
+  padding: 9px;
+  border: 1px solid var(--color-border);
+  font: inherit;
+  font-size: 11px;
+  resize: vertical;
+}
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
 .footnote {
   color: #a2a8a2;
   font-size: 9px;
@@ -137,5 +228,18 @@
   }
   .search {
     min-width: 0;
+  }
+  .roomRow {
+    flex-wrap: wrap;
+    padding: 13px;
+  }
+  .roomContent {
+    flex-basis: calc(100% - 50px);
+  }
+  .roomRight {
+    width: 100%;
+    margin-left: 48px;
+    flex-direction: row;
+    align-items: center;
   }
 }
