@@ -5,10 +5,12 @@ import type { Negotiation } from '../../shared/types';
 
 import styles from './NegotiationMemo.module.css';
 
-const myCompany = '탄소브릿지 데모기업';
+const demoCompany = '탄소브릿지 데모기업';
 
 interface NegotiationMemoProps {
   room: Negotiation;
+  currentCompany: string;
+  otherCompany: string;
   message: string;
   setMessage: (message: string) => void;
   isActive: boolean;
@@ -17,6 +19,8 @@ interface NegotiationMemoProps {
 
 export function NegotiationMemo({
   room,
+  currentCompany,
+  otherCompany,
   message,
   setMessage,
   isActive,
@@ -28,7 +32,7 @@ export function NegotiationMemo({
         <MessageSquareText size={17} />
         <div>
           <h2>채팅방</h2>
-          <span>{room.company}와의 대화</span>
+          <span>상대 기업과의 대화 · {otherCompany}</span>
         </div>
       </div>
       <div className={styles.messages}>
@@ -40,12 +44,22 @@ export function NegotiationMemo({
             </div>
           ) : (
             <div
-              className={`${styles.message} ${item.author === 'me' ? styles.myMessage : ''}`}
+              className={`${styles.message} ${
+                (item.author === 'me') === (currentCompany === demoCompany) ? styles.myMessage : ''
+              }`}
               key={item.id}
             >
               <div className={styles.messageAuthor}>
-                <span>{item.author === 'me' ? '나' : room.company.slice(0, 1)}</span>
-                <strong>{item.author === 'me' ? myCompany : room.company}</strong>
+                <span>
+                  {(item.author === 'me') === (currentCompany === demoCompany)
+                    ? '나'
+                    : otherCompany.slice(0, 1)}
+                </span>
+                <strong>
+                  {(item.author === 'me') === (currentCompany === demoCompany)
+                    ? currentCompany
+                    : otherCompany}
+                </strong>
                 <small>{item.time}</small>
               </div>
               <p>{item.text}</p>

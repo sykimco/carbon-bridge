@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
+  ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
   Check,
@@ -10,32 +11,40 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
 import { Button, EmptyState } from '../../components/ui/Ui';
+import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
 import { NegotiationCompanyCard } from './NegotiationCompanyCard';
 import { NegotiationMemo } from './NegotiationMemo';
 import styles from './NegotiationRoomPage.module.css';
 
-const myCompany = '탄소브릿지 데모기업';
 const timeNow = () =>
   new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
 
 export function NegotiationRoomPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id: roomId } = useParams<{ id: string }>();
   const id = Number(roomId);
-  const { negotiations, listings, updateNegotiation, sendMessage, sendProposal } = usePrototype();
+  const { negotiations, listings, previewCompany, updateNegotiation, sendMessage, sendProposal } =
+    usePrototype();
   const room = negotiations.find((item) => item.id === id);
   const listing = listings.find((item) => item.id === room?.listingId);
   const [message, setMessage] = useState('');
+  const currentProposal = previewCompany === DEMO_COMPANY ? room?.myProposal : room?.theirProposal;
+  const otherProposal = previewCompany === DEMO_COMPANY ? room?.theirProposal : room?.myProposal;
   const [quantity, setQuantity] = useState(
-    room?.myProposal?.quantity.toString() || listing?.quantity.toString() || '',
+    currentProposal?.quantity.toString() || listing?.quantity.toString() || '',
   );
   const [price, setPrice] = useState(
-    room?.myProposal?.price.toString() || listing?.price.toString() || '',
+    currentProposal?.price.toString() || listing?.price.toString() || '',
   );
   const [error, setError] = useState('');
+  useEffect(() => {
+    setQuantity(currentProposal?.quantity.toString() || listing?.quantity.toString() || '');
+    setPrice(currentProposal?.price.toString() || listing?.price.toString() || '');
+  }, [id, previewCompany]);
   if (!room || !listing)
     return (
       <EmptyState
@@ -45,13 +54,34 @@ export function NegotiationRoomPage() {
       />
     );
 
+  const { requester, recipient } = getNegotiationParticipants(room, listing);
+  if (previewCompany !== requester && previewCompany !== recipient)
+    return (
+      <EmptyState
+        title="접근할 수 없는 협의입니다"
+        text="이 협의에 참여한 기업 화면에서 확인해 주세요."
+        action={<Button onClick={() => navigate('/negotiations')}>협의 목록으로</Button>}
+      />
+    );
+  if (room.status === '요청 대기' || room.status === '거절됨')
+    return (
+      <EmptyState
+        title={room.status === '요청 대기' ? '협의 요청 대기 중' : '거절된 협의 요청'}
+        text={
+          room.status === '요청 대기'
+            ? '상대 기업이 요청을 수락하면 협의실이 열립니다.'
+            : '거절된 요청은 협의 목록에서 확인할 수 있습니다.'
+        }
+        action={<Button onClick={() => navigate('/negotiations')}>협의 목록으로</Button>}
+      />
+    );
+
   const isActive = room.status === '협의 중';
-  const myRole = listing.owned ? listing.side : listing.side === '매도' ? '매수' : '매도';
-  const seller =
-    listing.side === '매도' ? listing.company : listing.owned ? room.company : myCompany;
-  const buyer =
-    listing.side === '매수' ? listing.company : listing.owned ? room.company : myCompany;
-  const sellerIsMe = myRole === '매도';
+  const counterpartCompany = listing.owned ? room.company : DEMO_COMPANY;
+  const seller = listing.side === '매도' ? listing.company : counterpartCompany;
+  const buyer = listing.side === '매수' ? listing.company : counterpartCompany;
+  const sellerIsMe = previewCompany === seller;
+  const otherCompany = previewCompany === requester ? recipient : requester;
   const submitMessage = (event: FormEvent) => {
     event.preventDefault();
     if (message.trim() && isActive) {
@@ -62,7 +92,12 @@ export function NegotiationRoomPage() {
   const submitProposal = (event?: FormEvent) => {
     event?.preventDefault();
     if (!isActive) return;
-    if (!quantity || !price || Number(quantity) <= 0 || Number(price) < 0) {
+    if (
+      !Number.isInteger(Number(quantity)) ||
+      !Number.isInteger(Number(price)) ||
+      Number(quantity) <= 0 ||
+      Number(price) <= 0
+    ) {
       setError('올바른 수량과 단가를 입력하세요.');
       return;
     }
@@ -70,11 +105,11 @@ export function NegotiationRoomPage() {
     sendProposal(id, { quantity: Number(quantity), price: Number(price), at: timeNow() });
   };
   const agree = () => {
-    if (!isActive || !room.theirProposal) return;
-    setQuantity(String(room.theirProposal.quantity));
-    setPrice(String(room.theirProposal.price));
+    if (!isActive || !otherProposal) return;
+    setQuantity(String(otherProposal.quantity));
+    setPrice(String(otherProposal.price));
     setError('');
-    sendProposal(id, { ...room.theirProposal, at: timeNow() });
+    sendProposal(id, { ...otherProposal, at: timeNow() });
   };
   const terminate = () => {
     if (window.confirm('이 협의를 종료할까요?')) updateNegotiation(id, { status: '종료' });
@@ -83,6 +118,13 @@ export function NegotiationRoomPage() {
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
+        <button
+          className={styles.back}
+          onClick={() => navigate('/negotiations')}
+          aria-label="협의 목록으로 돌아가기"
+        >
+          <ArrowLeft size={17} />
+        </button>
         <div className={styles.headingIcon}>
           <Leaf size={19} />
         </div>
@@ -93,12 +135,20 @@ export function NegotiationRoomPage() {
         </div>
         <button
           className={styles.close}
-          onClick={() => navigate('/negotiations')}
-          aria-label="협의 목록으로 돌아가기"
+          onClick={() => {
+            const returnTo = (location.state as { returnTo?: string } | null)?.returnTo;
+            navigate(returnTo?.startsWith('/') ? returnTo : '/negotiations');
+          }}
+          aria-label="협의 화면 닫기"
         >
           <X size={19} />
         </button>
       </header>
+      {import.meta.env.DEV && previewCompany !== DEMO_COMPANY && (
+        <div className={styles.previewNotice}>
+          {previewCompany} 시연용 화면입니다. 실제 상대 기업 계정으로 로그인한 상태가 아닙니다.
+        </div>
+      )}
       <div className={styles.surface}>
         <div className={styles.productBar}>
           <div>
@@ -110,15 +160,6 @@ export function NegotiationRoomPage() {
             <CircleHelp size={14} /> 거래 게시물 보기 <ArrowRight size={12} />
           </button>
         </div>
-        {room.status === '요청 대기' && (
-          <div className={styles.stateNotice}>
-            <ShieldCheck size={15} />
-            <span>상대 기업의 협의 수락을 기다리고 있습니다.</span>
-            <button onClick={() => updateNegotiation(id, { status: '협의 중' })}>
-              데모 협의 진행
-            </button>
-          </div>
-        )}
         {room.status === '합의 완료' && (
           <div className={styles.stateNotice}>
             <Check size={15} />
@@ -134,7 +175,7 @@ export function NegotiationRoomPage() {
           <NegotiationCompanyCard
             role="매도기업"
             company={seller}
-            proposal={sellerIsMe ? room.myProposal : room.theirProposal}
+            proposal={sellerIsMe ? currentProposal : otherProposal}
             editable={sellerIsMe}
             quantity={quantity}
             price={price}
@@ -157,7 +198,7 @@ export function NegotiationRoomPage() {
             <button
               className={styles.agreeButton}
               onClick={agree}
-              disabled={!isActive || !room.theirProposal}
+              disabled={!isActive || !otherProposal}
             >
               <Check size={15} /> 상대 조건 동의
             </button>
@@ -166,7 +207,7 @@ export function NegotiationRoomPage() {
           <NegotiationCompanyCard
             role="매수기업"
             company={buyer}
-            proposal={sellerIsMe ? room.theirProposal : room.myProposal}
+            proposal={sellerIsMe ? otherProposal : currentProposal}
             editable={!sellerIsMe}
             quantity={quantity}
             price={price}
@@ -176,6 +217,8 @@ export function NegotiationRoomPage() {
           />
           <NegotiationMemo
             room={room}
+            currentCompany={previewCompany}
+            otherCompany={otherCompany}
             message={message}
             setMessage={setMessage}
             isActive={isActive}
@@ -198,21 +241,16 @@ export function NegotiationRoomPage() {
           </span>
         </div>
         <div className={styles.footerActions}>
-          <button onClick={() => navigate('/negotiations')}>취소</button>
           {room.status === '협의 중' ? (
             <>
               <button className={styles.terminate} onClick={terminate}>
                 협의 종료
               </button>
-              <button className={styles.finalButton} onClick={agree} disabled={!room.theirProposal}>
+              <button className={styles.finalButton} onClick={agree} disabled={!otherProposal}>
                 <Handshake size={16} /> 상대 조건으로 합의하기
               </button>
             </>
-          ) : (
-            <button className={styles.finalButton} onClick={() => navigate('/negotiations')}>
-              협의 목록 보기
-            </button>
-          )}
+          ) : null}
         </div>
       </footer>
     </div>
