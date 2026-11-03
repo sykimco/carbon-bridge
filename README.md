@@ -28,7 +28,7 @@ npm ci
 npm run dev
 ```
 
-프론트엔드는 `http://127.0.0.1:5173`, 백엔드는 `http://localhost:8080`에서 제공됩니다. Workbench에서는 MySQL을 `localhost:3307`로 연결합니다. 백엔드 컨테이너는 Docker 내부 주소 `db:3306`을 사용합니다. 다른 호스트 포트를 원하면 `.env`의 `DB_HOST_PORT`를 바꾸세요. 프론트엔드 개발 서버의 `/api` 요청은 백엔드로 프록시됩니다. 자세한 Docker 사용법은 `contributing_guide.md`를 참고하세요.
+프론트엔드는 `http://127.0.0.1:5173`, 백엔드는 `http://localhost:8080`에서 제공됩니다. Workbench에서는 MySQL을 `localhost:3307`로 연결합니다. 백엔드 컨테이너는 Docker 내부 주소 `db:3306`을 사용합니다. 다른 호스트 포트를 원하면 `.env`의 `DB_HOST_PORT`를 바꾸세요. 프론트엔드 개발 서버의 `/api` 요청은 백엔드로 프록시됩니다. 자세한 Docker 사용법은 `CONTRIBUTING.md`를 참고하세요.
 
 타입 검사와 프로덕션 빌드: `cd frontend` 후 `npm run build`
 
