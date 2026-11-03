@@ -79,7 +79,7 @@ Spring Boot 설정은 프로젝트에 포함된 Gradle 및 환경변수 설정�
 
 ### Docker로 시작하기
 
-Docker Desktop을 설치·실행한 뒤 **Linux 엔진이 실행 중인지** 확인합니다. 프로젝트 루트에서 다음 명령을 실행합니다. Docker Compose에는 MySQL과 백엔드만 포함되며, 프론트엔드는 Docker에서 실행하지 않습니다.
+Docker Desktop을 설치·실행한 뒤 Linux 엔진이 실행 중인지 확인합니다. 프로젝트 루트에서 다음 명령을 실행합니다. Docker Compose에는 MySQL과 백엔드만 포함되며, 프론트엔드는 Docker에서 실행하지 않습니다.
 
 ```powershell
 Copy-Item .env.example .env
@@ -218,7 +218,7 @@ features/
 
 ### State Management
 
-현재 프론트엔드는 Mock 데이터와 `localStorage`를 사용하는 프로토타입입니다. **Axios와 TanStack Query는 의존성으로 설치됐지만 아직 API 호출이나 Provider에 연결되지 않았습니다.** 백엔드 API 연동 작업을 시작할 때 둘을 함께 사용합니다.
+현재 프론트엔드는 Mock 데이터와 `localStorage`를 사용하는 프로토타입입니다. Axios와 TanStack Query는 의존성으로 설치됐지만 아직 API 호출이나 Provider에 연결되지 않았습니다. 백엔드 API 연동 작업을 시작할 때 둘을 함께 사용합니다.
 
 - Axios는 HTTP 요청, 공통 base URL, 쿠키 전송 및 오류 처리에 사용합니다. 공통 인스턴스는 `src/api/`에 둡니다.
 - TanStack Query는 Axios로 가져온 서버 데이터의 조회·캐시·로딩·오류 상태와 변경 후 재조회에 사용합니다. 도메인별 Hook은 `src/features/`에 둡니다.
@@ -348,41 +348,57 @@ Spring Security 기반 세션 인증을 사용합니다.
 
 ## Branch Convention
 
-기본 브랜치는 `master`입니다.
+팀의 목표 브랜치 구조는 다음과 같습니다.
 
-`master` 브랜치에 직접 작업하지 않습니다.
+```text
+main                  검증된 통합 버전
+└─ develop            기능 통합과 충돌·연동 검증
+   ├─ feature/auth
+   ├─ feature/listings
+   └─ feature/negotiation-chat
+```
 
-현재 폴더 이동·Docker·마이그레이션 변경사항을 담당자가 먼저 커밋하고 원격 저장소에 올린 뒤, 팀원들은 최신 `master`에서 각자 브랜치를 만듭니다. 로컬 DB 볼륨과 `.env` 파일은 Git으로 공유되지 않습니다.
+현재 원격 기본 브랜치는 아직 `master`입니다. 저장소 관리자가 `master`를 `main`으로 전환하고 GitHub 기본 브랜치를 변경한 뒤 `develop`을 생성·공유해야 아래 절차를 사용합니다. 전환 전에는 존재하지 않는 `main`이나 `develop`에서 브랜치를 만들지 않습니다. 로컬 DB 볼륨과 `.env` 파일은 Git으로 공유되지 않습니다.
+
+- 기능 브랜치는 최신 `develop`에서 만듭니다. `main`과 `develop`에 직접 기능 작업을 커밋하지 않습니다.
+- 기능을 마치면 `develop`으로 Pull Request를 보냅니다. 충돌은 기능 브랜치에서 해결하고 리뷰·테스트 후 병합합니다.
+- `develop`에서 인증·기업·매물·협의·채팅의 연동과 빌드·테스트를 확인합니다.
+- 통합 검증이 끝나면 `develop`에서 `main`으로 Pull Request를 보내 병합합니다. 기능 브랜치를 `main`에 직접 병합하지 않습니다.
+- `main`에서 긴급 수정이 발생하면 수정 내용을 `develop`에도 반영해 두 브랜치가 벌어지지 않도록 합니다.
 
 협의·채팅 작업을 병렬로 시작하기 전에는 인증·기업·매물 담당자와 `userId`, `companyId`, `listingId`의 타입, 매물 소유 기업 식별 방법, 협의 참여자와 접근 권한, REST API 경로·DTO, WebSocket 연결 시 인증 방식을 문서로 합의합니다. 현재 프론트엔드의 협의·채팅은 `PrototypeContext`의 Mock 데이터와 `localStorage`로만 동작합니다.
 
 브랜치 형식:
 
 ```text
-<type>/<short-description>
+feature/<short-description>
+fix/<short-description>
+refactor/<short-description>
+docs/<short-description>
+chore/<short-description>
 ```
 
 예:
 
 ```text
-feat/listing-create
-feat/negotiation-chat
-feat/company-verification
+feature/listing-create
+feature/negotiation-chat
+feature/company-verification
 fix/login-validation
 refactor/negotiation-service
 docs/update-contributing-guide
 chore/docker-setup
 ```
 
-브랜치는 최신 `master`에서 생성합니다.
+브랜치 전환이 완료된 뒤 기능 브랜치를 만들 때:
 
 ```bash
-git switch master
-git pull origin master
-git switch -c feat/negotiation-chat
+git switch develop
+git pull origin develop
+git switch -c feature/negotiation-chat
 ```
 
-기능 개발은 별도 브랜치에서 진행하고 Pull Request를 통해 병합합니다.
+작업 후 `git push -u origin feature/negotiation-chat`으로 공유하고 `develop`을 대상으로 Pull Request를 만듭니다.
 
 ## Commit Convention
 
