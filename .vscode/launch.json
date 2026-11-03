@@ -10,7 +10,7 @@
             "request": "launch",
             "name": "Carbon Bridge 개발 서버 열기",
             "url": "http://127.0.0.1:5173",
-            "webRoot": "${workspaceFolder}"
+            "webRoot": "${workspaceFolder}/frontend"
         }
     ]
 }
