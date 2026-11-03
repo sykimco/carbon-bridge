@@ -1,29 +1,39 @@
-# Carbon Bridge 웹 프로토타입
+# Carbon Bridge
 
-React + TypeScript + Vite로 만든 탄소배출권 B2B 장외거래 중개 플랫폼의 화면 프로토타입입니다. 제공된 기획서 v1.2와 대시보드 레퍼런스 이미지의 디자인 토큰을 바탕으로 구현했습니다.
+기업 간 탄소배출권 장외거래 중개 플랫폼 프로젝트입니다. 현재 `frontend/`는 React + TypeScript + Vite 기반 화면 프로토타입이고, `backend/`는 Spring Boot 기본 프로젝트와 기능별 패키지 골격입니다.
 
-## 실행
+## 폴더 구조
+
+- `frontend/`: 기업·관리자 화면, CSS Modules, 개발용 Mock 데이터
+- `backend/`: Spring Boot 앱과 향후 API 구현 위치
+- `docs/api/`: API 문서
+- `docs/database/`: 데이터베이스 설계 문서
+- `compose.yaml`: 로컬 MySQL과 백엔드 실행 구성
+
+## 개발 환경 실행
+
+프로젝트 루트에서 `.env.example`을 `.env`로 복사하고 `DEV_SEED_PASSWORD_HASH`에 개발용 `{bcrypt}` 해시를 입력한 뒤 Docker로 MySQL과 백엔드를 실행합니다. Docker 백엔드는 `local` 프로필로 개발용 테스트 계정을 생성합니다. PC에서 MySQL의 3306 포트를 이미 쓰고 있어도 기본 호스트 포트 3307로 접속할 수 있습니다.
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d --build --remove-orphans
+docker compose ps
+```
+
+그다음 별도 터미널에서 프론트엔드 개발 서버를 실행합니다.
 
 ```bash
-npm install
+cd frontend
+npm ci
 npm run dev
 ```
 
-빌드 확인: `npm run build`
+프론트엔드는 `http://127.0.0.1:5173`, 백엔드는 `http://localhost:8080`에서 제공됩니다. Workbench에서는 MySQL을 `localhost:3307`로 연결합니다. 백엔드 컨테이너는 Docker 내부 주소 `db:3306`을 사용합니다. 다른 호스트 포트를 원하면 `.env`의 `DB_HOST_PORT`를 바꾸세요. 프론트엔드 개발 서버의 `/api` 요청은 백엔드로 프록시됩니다. 자세한 Docker 사용법은 `contributing_guide.md`를 참고하세요.
 
-## 화면 구성
+타입 검사와 프로덕션 빌드: `cd frontend` 후 `npm run build`
 
-- 대시보드: 거래 현황, 활동 차트, 최근 매물, 알림
-- 거래 마켓: 검색, 매도·매수/연도/수량 필터, 정렬, 게시물 상세
-- 내 거래 관리: 게시물 등록·수정·삭제·모집 종료
-- 거래 협의: 협의 목록, 1:1 채팅, 거래 조건 제안·비교, 조건 합의 시뮬레이션
-- 거래 내역: 합의된 조건과 협의 기록
-- 기업 정보: 담당자 정보, 기업 인증 및 보유 증빙 상태
-- 고객지원: 이용 안내, FAQ, 공지사항, 문의 작성
-- 관리자: 기업 인증, 게시물, 문의, 공지 화면
+## 현재 구현 범위
 
-기능별로 `src/pages/` 아래에 폴더를 나눴고, 각 기능과 공통 컴포넌트의 스타일은 해당 `*.module.css`에 둡니다. 공통 색상과 기본 스타일은 `src/styles/tokens.css`에서 관리합니다.
+프론트엔드의 매물, 협의, 문의 등은 브라우저 `localStorage`와 Mock 데이터로 동작합니다. 백엔드 API, 실제 인증, 실시간 통신, 배출권 이전 및 대금 지급은 아직 구현되지 않았습니다. 조건 합의 표시는 실제 계약 체결을 뜻하지 않습니다.
 
-## 프로토타입 범위
-
-매물, 협의, 담당자 변경, 문의는 브라우저 `localStorage`에 저장됩니다. 샘플 기업과 거래 데이터는 데모용입니다. 인증 심사, 파일 업로드, 실시간 통신, 서버 검증 및 실제 거래 처리에는 연결되지 않습니다. 조건 합의 표시는 실제 계약·배출권 이전·대금 지급을 뜻하지 않습니다.
+프론트엔드 라이브러리 출처는 `frontend/THIRD_PARTY_NOTICES.md`에 정리했습니다.
