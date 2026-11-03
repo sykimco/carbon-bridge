@@ -293,23 +293,24 @@ DTO
 backend/src/main/resources/db/migration/
 ```
 
-파일명: 새 마이그레이션은 초 단위까지 포함한 14자리 버전을 사용합니다. 기존 12자리 파일은 이미 적용된 이력이 있으므로 이름을 변경하지 않습니다.
+파일명: 분 단위까지 포함한 12자리 버전을 사용합니다.
 
 ```text
-VyyyyMMddHHmmss__description.sql
+VyyyyMMddHHmm__description.sql
 ```
 
 예:
 
 ```text
-V20261031120000__create_listings.sql
-V20261031121000__create_negotiations.sql
-V20261031122000__create_messages.sql
+V202610311200__create_listings.sql
+V202610311210__create_negotiations.sql
+V202610311220__create_messages.sql
 ```
 
 - 마이그레이션 버전은 중복되지 않도록 관리합니다.
 - 이미 다른 환경에서 실행된 마이그레이션 파일은 수정하지 않습니다.
-- 새 버전은 기존 `db/dev-seed/V20261030111800__seed_test_accounts.sql`보다 뒤여야 합니다. `local` 프로필은 기본 마이그레이션과 개발용 시드를 함께 검증합니다.
+- 개발용 시드는 `db/dev-seed/V202610301124__seed_test_accounts.sql`입니다. `local` 프로필은 기본 마이그레이션과 개발용 시드를 함께 검증합니다.
+- 이전 14자리 시드 파일을 이미 실행한 로컬 DB는 [DB 문서](docs/database/README.md)의 일회성 이력 정리 방법을 적용합니다.
 - 스키마 변경이 필요하면 새로운 마이그레이션 파일을 추가합니다.
 - 테이블 및 컬럼 이름에는 `snake_case`를 사용합니다.
 - DB 스키마는 Flyway가 관리하고 JPA는 `ddl-auto: validate`를 사용합니다.
