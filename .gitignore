@@ -8,4 +8,4 @@ build/
 
 .prettierignore
 .prettierrc.json
-.code-workspace
+*.code-workspace
