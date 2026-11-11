@@ -5,44 +5,39 @@ import styles from './NegotiationCompanyCard.module.css';
 function FactoryIllustration({ buyer = false }: { buyer?: boolean }) {
   return (
     <svg className={styles.illustration} viewBox="0 0 180 92" fill="none" aria-hidden="true">
-      <path
-        d="M12 83h156M23 83V56h22v27M49 83V41h25v42M79 83V59l15-9 13 9v24M112 83V34h29v49M146 83V57h18v26"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M28 62h5m6 0h4m-15 9h5m6 0h4M55 49h5m7 0h4m-16 10h5m7 0h4m-16 10h5m7 0h4m47-25h6m7 0h5m-18 11h6m7 0h5m-18 11h6m7 0h5M151 65h7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
       {buyer ? (
-        <path
-          d="M115 34V17h5v17m8 0V11h5v23M100 83V67l-9-5-9 5"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
+        <>
+          <path
+            d="M59.9 29.3A26 26 0 1 0 66 46H47"
+            stroke="#1A8CFF"
+            strokeWidth="13"
+            strokeLinejoin="miter"
+          />
+          <circle cx="66" cy="27" r="4.5" fill="#5CC46A" />
+          <text x="80" y="47" fill="#1A8CFF" fontSize="18" fontWeight="800" letterSpacing="0.5">
+            GREENOVA
+          </text>
+          <text x="81" y="61" fill="#5CC46A" fontSize="8" fontWeight="700" letterSpacing="3.2">
+            CARBON
+          </text>
+        </>
       ) : (
-        <path
-          d="M84 59V22h7v32m12-4V15h7v38M85 21h5m14-6h5"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
+        <>
+          <text
+            x="90"
+            y="62"
+            fill="#0B5A92"
+            fontFamily="'Arial Black', 'Arial', sans-serif"
+            fontSize="50"
+            fontWeight="900"
+            letterSpacing="-2"
+            textAnchor="middle"
+          >
+            KCE
+          </text>
+          <rect x="44" y="70" width="92" height="4" rx="2" fill="#0B5A92" opacity=".35" />
+        </>
       )}
-      <path
-        d="M16 83V72m0 0c-9-3-9-12 0-16 8 5 8 13 0 16Zm151 11V70m0 0c-8-3-8-11 0-16 8 5 8 12 0 16Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M22 29c4-7 10-8 15-7m101 2c5-6 12-6 17-3"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity=".45"
-      />
     </svg>
   );
 }
