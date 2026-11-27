@@ -1,0 +1,2 @@
+ALTER TABLE company_managers
+MODIFY COLUMN phone VARCHAR(20) NULL;
