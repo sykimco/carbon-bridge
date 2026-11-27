@@ -13,6 +13,7 @@ export function SignupForm() {
   const [manager, setManager] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -65,8 +66,16 @@ export function SignupForm() {
           required
         />
       </Field>
-      <Field label="거래 담당자 *">
+      <Field label="거래 담당자 이름 *">
         <input value={manager} onChange={(e) => setManager(e.target.value)} required />
+      </Field>
+      <Field label="거래 담당자 전화번호 *">
+        <input
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          required
+        />
       </Field>
       <Field label="업무 이메일 *">
         <input
