@@ -1,0 +1,19 @@
+.error {
+  color: #b5585e;
+  font-size: 10px;
+}
+
+.switch {
+  text-align: center;
+  margin-top: 4px;
+  color: #9da39d;
+  font-size: 10px;
+}
+
+.switch button {
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
