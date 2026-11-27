@@ -9,7 +9,7 @@ export interface SignupRequest {
 }
 
 export async function signup(data: SignupRequest): Promise<void> {
-  await axios.post('/api/auth/signup', data, {
+  await axios.post('/api/auth/register', data, {
     withCredentials: true,
   });
 }
