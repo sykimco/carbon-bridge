@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { routeForRole, useAuth } from '../../app/AuthContext';
+import { routeForRole } from '../../features/auth/authApi';
+import { useCurrentUser } from '../../features/auth/authQueries';
 
 import styles from './AuthPage.module.css';
 import { SignupForm } from './component/SignupForm';
@@ -9,7 +10,7 @@ import { LoginForm } from './component/LoginForm';
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { data: user } = useCurrentUser();
 
   useEffect(() => {
     if (user) navigate(routeForRole(user.role), { replace: true });
