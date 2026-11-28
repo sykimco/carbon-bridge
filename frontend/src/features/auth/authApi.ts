@@ -9,6 +9,16 @@ export interface SignupRequest {
   password: string;
 }
 
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthUser {
+  id: number;
+  role: 'COMPANY' | 'ADMIN';
+}
+
 export async function signup(data: SignupRequest): Promise<void> {
   const csrf = await axios.get<{ token: string; headerName: string }>(
     '/api/auth/csrf',
@@ -21,4 +31,20 @@ export async function signup(data: SignupRequest): Promise<void> {
       [csrf.data.headerName]: csrf.data.token,
     },
   });
+}
+
+export async function login(data: LoginRequest): Promise<AuthUser> {
+    const { data: csrf } = await axios.get<{ token: string; headerName: string }>(
+    '/api/auth/csrf',
+    { withCredentials: true },
+  );
+
+  const response = await axios.post<AuthUser>('/api/auth/login', data, {
+    withCredentials: true,
+    headers: {
+      [csrf.headerName]: csrf.token,
+    },
+  });
+
+  return response.data;
 }
