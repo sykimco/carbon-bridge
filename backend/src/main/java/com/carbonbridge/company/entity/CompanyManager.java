@@ -18,9 +18,6 @@ public class CompanyManager {
     @Column(name = "manager_name", nullable = false, length = 50)
     private String managerName;
 
-    @Column(name = "email", nullable = false, length = 100)
-    private String email;
-
     @Column(name = "phone", length = 20)
     private String phone;
 
@@ -30,10 +27,10 @@ public class CompanyManager {
     protected CompanyManager() {
     }
 
-    public CompanyManager(Company company, String managerName, String email) {
+    public CompanyManager(Company company, String managerName, String phone) {
         this.company = company;
         this.managerName = managerName;
-        this.email = email;
+        this.phone = phone;
         this.primary = true;
     }
 }
