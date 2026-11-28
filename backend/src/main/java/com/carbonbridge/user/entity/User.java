@@ -32,4 +32,16 @@ public class User {
     public Long getId() {
         return id;
     }
+
+    public String getLoginId() {
+        return loginId;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public String getRole() {
+        return role;
+    }
 }
