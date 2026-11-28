@@ -188,3 +188,103 @@
     padding: 40px 20px;
   }
 }
+
+.registerPage {
+  grid-template-columns: 48% 52%;
+}
+.registerPage .left {
+  min-height: 100vh;
+  padding: 38px 60px 44px;
+  background: #1d3023;
+}
+.registerPage .brand {
+  font-size: 20px;
+  gap: 15px;
+}
+.registerPage .brand > span {
+  width: 38px;
+  height: 38px;
+  font-size: 19px;
+}
+.registerPage .leftContent {
+  margin-top: 0;
+}
+.registerPage .leftContent h1 {
+  font-size: clamp(32px, 3.15vw, 54px);
+  line-height: 1.28;
+  margin: 0 0 22px;
+  letter-spacing: -0.065em;
+}
+.registerPage .leftContent p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.registerPage .left > small {
+  font-size: 12px;
+}
+.registerPage .right {
+  display: block;
+  padding: 28px clamp(28px, 9vw, 160px) 42px;
+}
+.registerPage .formPanel {
+  width: min(100%, 550px);
+  margin: 0 auto;
+}
+.registerPage .kicker {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #23632e;
+}
+.registerPage .formPanel h2 {
+  font-size: 36px;
+  line-height: 1.2;
+  margin: 8px 0 7px;
+  letter-spacing: -0.055em;
+}
+.registerPage .formPanel > p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #4f5550;
+  margin-bottom: 25px;
+}
+.registerPage .formPanel form {
+  gap: 0;
+}
+.registerPage .formPanel form > button {
+  min-height: 44px;
+  margin-top: 23px;
+  font-size: 17px;
+  background: #203625;
+  border-color: #203625;
+  border-radius: 5px;
+}
+
+@media (max-width: 1100px) {
+  .registerPage .left {
+    padding: 32px;
+  }
+  .registerPage .right {
+    padding: 32px;
+  }
+}
+
+@media (max-width: 800px) {
+  .registerPage {
+    grid-template-columns: 1fr;
+  }
+  .registerPage .left {
+    min-height: 220px;
+    padding: 20px;
+  }
+  .registerPage .leftContent h1 {
+    font-size: 25px;
+    margin: 10px 0;
+  }
+  .registerPage .leftContent p,
+  .registerPage .left > small {
+    display: none;
+  }
+  .registerPage .right {
+    padding: 32px 20px 44px;
+  }
+}

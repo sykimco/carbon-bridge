@@ -1,19 +1,85 @@
+.form {
+  width: 100%;
+}
+
+.section {
+  margin: 0 0 25px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 12px;
+  color: #111;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sectionTitle::after {
+  content: '';
+  height: 1px;
+  background: #cbd3d9;
+  flex: 1;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 24px;
+}
+
+.form .fields label {
+  gap: 4px;
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form .fields input {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-color: #cbd3d9;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.form .fields input::placeholder {
+  color: #272c29;
+  opacity: 1;
+}
+
 .error {
   color: #b5585e;
-  font-size: 10px;
+  font-size: 12px;
+  margin: 0 0 10px;
 }
 
 .switch {
   text-align: center;
-  margin-top: 4px;
-  color: #9da39d;
-  font-size: 10px;
+  margin-top: 18px;
+  color: #5e6660;
+  font-size: 13px;
 }
 
 .switch button {
   border: 0;
   background: none;
-  color: var(--color-accent);
-  font-size: 10px;
+  color: #23492b;
+  font-size: 13px;
   font-weight: 700;
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .sectionTitle {
+    font-size: 18px;
+    gap: 12px;
+  }
+  .fields {
+    padding-left: 0;
+  }
 }

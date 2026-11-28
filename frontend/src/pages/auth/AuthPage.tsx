@@ -16,11 +16,11 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }, [navigate, user]);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${mode === 'register' ? styles.registerPage : ''}`}>
       <div className={styles.left}>
         <div className={styles.brand}>
           <span>
-            C<span>B</span>
+            CB
           </span>
           <strong>Carbon Bridge</strong>
         </div>

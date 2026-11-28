@@ -13,6 +13,7 @@ export function SignupForm() {
   const [manager, setManager] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -21,8 +22,13 @@ export function SignupForm() {
     event.preventDefault();
     if (submitting) return;
 
-    if (![company, number, manager, email, password].every((value) => value.trim())) {
+    if (![company, number, manager, phone, email, password, passwordConfirm].every((value) => value.trim())) {
       setError('필수 정보를 모두 입력하세요.');
+      return;
+    }
+
+    if (password !== passwordConfirm) {
+      setError('비밀번호가 일치하지 않습니다.');
       return;
     }
 
@@ -34,6 +40,7 @@ export function SignupForm() {
         companyName: company.trim(),
         businessRegistrationNumber: number.trim(),
         managerName: manager.trim(),
+        managerPhone: phone.trim(),
         email: email.trim(),
         password,
       });
@@ -54,45 +61,48 @@ export function SignupForm() {
   };
 
   return (
-    <form onSubmit={submit}>
-      <Field label="기업명 *">
-        <input value={company} onChange={(e) => setCompany(e.target.value)} required />
-      </Field>
-      <Field label="사업자등록번호 *">
-        <input
-          value={number}
-          onChange={(e) => setNumber(e.target.value)}
-          placeholder="000-00-00000"
-          required
-        />
-      </Field>
-      <Field label="거래 담당자 이름 *">
-        <input value={manager} onChange={(e) => setManager(e.target.value)} required />
-      </Field>
-      <Field label="거래 담당자 전화번호 *">
-        <input
-          type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          required
-        />
-      </Field>
-      <Field label="업무 이메일 *">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </Field>
-      <Field label="비밀번호 *">
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-      </Field>
+    <form className={styles.form} onSubmit={submit}>
+      <section className={styles.section} aria-labelledby="company-section-title">
+        <div className={styles.fields}>
+          <Field label="기업명">
+            <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" required />
+          </Field>
+          <Field label="사업자등록번호">
+            <input
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+              placeholder="000-00-00000"
+              inputMode="numeric"
+              required
+            />
+          </Field>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="account-section-title">
+        <div className={styles.fields}>
+          <Field label="기업 이메일">
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+          </Field>
+          <Field label="비밀번호">
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+          </Field>
+          <Field label="비밀번호 확인">
+            <input type="password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} autoComplete="new-password" required />
+          </Field>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="manager-section-title">
+        <div className={styles.fields}>
+          <Field label="담당자 이름">
+            <input value={manager} onChange={(e) => setManager(e.target.value)} autoComplete="name" required />
+          </Field>
+          <Field label="담당자 전화번호">
+            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="010-0000-0000" autoComplete="tel" required />
+          </Field>
+        </div>
+      </section>
 
       {error && <div className={styles.error} role="alert">{error}</div>}
       <Button type="submit" disabled={submitting}>
