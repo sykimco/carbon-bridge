@@ -52,6 +52,16 @@
   opacity: 1;
 }
 
+.form .fields input[aria-invalid='true'] {
+  border-color: #b5585e;
+}
+
+.passwordMismatch {
+  color: #b5585e;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .error {
   color: #b5585e;
   font-size: 12px;

@@ -6,6 +6,8 @@ import { Button, Field } from '../../../components/ui/Ui';
 import { signup } from '../../../features/auth/authApi';
 import styles from './SignupForm.module.css';
 
+type DuplicateField = 'email' | 'businessRegistrationNumber';
+
 export function SignupForm() {
   const navigate = useNavigate();
   const [company, setCompany] = useState('');
@@ -17,6 +19,8 @@ export function SignupForm() {
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<DuplicateField, string>>>({});
+  const passwordMismatch = passwordConfirm.length > 0 && password !== passwordConfirm;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -27,8 +31,8 @@ export function SignupForm() {
       return;
     }
 
-    if (password !== passwordConfirm) {
-      setError('비밀번호가 일치하지 않습니다.');
+    if (passwordMismatch) {
+      setError('');
       return;
     }
 
@@ -50,10 +54,22 @@ export function SignupForm() {
         state: { message: '회원가입이 완료되었습니다. 로그인해 주세요.' },
       });
     } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.status === 409) {
-        setError('이미 사용 중인 이메일 또는 사업자등록번호입니다.');
+      if (axios.isAxiosError<{
+        code: string;
+        field: string;
+        message: string;
+      }>(err) && err.response?.status === 409) {
+        const { field, message } = err.response.data;
+        if (field === 'email' || field === 'businessRegistrationNumber') {
+          setFieldErrors((prev) => ({
+            ...prev,
+            [field]: message,
+          }));
+        } else {
+          setError('이미 등록된 정보입니다.');
+        }
       } else {
-        setError('회원가입에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        setError('회원가입에 실패했습니다.');
       }
     } finally {
       setSubmitting(false);
@@ -62,7 +78,7 @@ export function SignupForm() {
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      <section className={styles.section} aria-labelledby="company-section-title">
+      <section className={styles.section} >
         <div className={styles.fields}>
           <Field label="기업명">
             <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" required />
@@ -70,30 +86,65 @@ export function SignupForm() {
           <Field label="사업자등록번호">
             <input
               value={number}
-              onChange={(e) => setNumber(e.target.value)}
+              onChange={(e) => {
+                setNumber(e.target.value);
+                setFieldErrors((prev) => ({ ...prev, businessRegistrationNumber: undefined }));
+              }}
               placeholder="000-00-00000"
               inputMode="numeric"
               required
             />
           </Field>
+          {fieldErrors.businessRegistrationNumber && (
+            <span className={styles.error}>
+              {fieldErrors.businessRegistrationNumber}
+            </span>
+          )}
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="account-section-title">
+      <section className={styles.section}>
         <div className={styles.fields}>
           <Field label="기업 이메일">
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setFieldErrors((prev) => ({ ...prev, email: undefined }));
+              }}
+              autoComplete="email"
+              required
+            />
           </Field>
+          {fieldErrors.email && (
+            <span className={styles.error}>
+              {fieldErrors.email}
+            </span>
+          )}
           <Field label="비밀번호">
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
           </Field>
           <Field label="비밀번호 확인">
-            <input type="password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} autoComplete="new-password" required />
+            <input
+              type="password"
+              value={passwordConfirm}
+              onChange={(e) => setPasswordConfirm(e.target.value)}
+              autoComplete="new-password"
+              aria-invalid={passwordMismatch}
+              aria-describedby={passwordMismatch ? 'password-confirm-error' : undefined}
+              required
+            />
+            {passwordMismatch && (
+              <span id="password-confirm-error" className={styles.passwordMismatch} role="alert">
+                비밀번호가 다릅니다. 다시 입력해주세요.
+              </span>
+            )}
           </Field>
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="manager-section-title">
+      <section className={styles.section}>
         <div className={styles.fields}>
           <Field label="담당자 이름">
             <input value={manager} onChange={(e) => setManager(e.target.value)} autoComplete="name" required />
