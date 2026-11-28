@@ -14,6 +14,9 @@ public record SignupRequest(
         @NotBlank @Size(max = 50)
         String managerName,
 
+        @NotBlank @Size(max = 20)
+        String managerPhone,
+
         @NotBlank @Email @Size(max = 100)
         String email,
 
