@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { useAuth } from '../../app/AuthContext';
+import { useLogout } from '../../features/auth/authQueries';
 
 import baseStyles from './Sidebar.module.css';
 import styles from './AdminSidebar.module.css';
@@ -29,7 +29,7 @@ interface AdminSidebarProps {
 export function AdminSidebar({ mobileOpen, onCloseMenu }: AdminSidebarProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { previewRole, signOut } = useAuth();
+  const logoutMutation = useLogout();
 
   const select = (path: string) => {
     navigate(path);
@@ -69,19 +69,15 @@ export function AdminSidebar({ mobileOpen, onCloseMenu }: AdminSidebarProps) {
           </div>
         </nav>
         <div className={baseStyles.sidebarBottom}>
-          {import.meta.env.DEV && previewRole === 'ADMIN' && (
-            <p className={styles.previewNote}>개발용 미리보기 · 인증되지 않음</p>
-          )}
           <button
             className={baseStyles.navItem}
-            onClick={() => {
-              signOut();
-              select('/login');
-            }}
+            onClick={() => logoutMutation.mutate(undefined, { onSuccess: () => select('/login') })}
+            disabled={logoutMutation.isPending}
           >
             <LogOut size={15} strokeWidth={1.7} />
-            <span>{previewRole === 'ADMIN' ? '미리보기 종료' : '로그아웃'}</span>
+            <span>로그아웃</span>
           </button>
+          {logoutMutation.isError && <p role="alert">로그아웃에 실패했습니다. 다시 시도해 주세요.</p>}
         </div>
       </aside>
       {mobileOpen && (

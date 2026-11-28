@@ -1,14 +1,16 @@
 // frontend/src/pages/auth/component/LoginForm.tsx
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
-import { routeForRole, useAuth } from '../../../app/AuthContext';
+import { routeForRole } from '../../../features/auth/authApi';
+import { useLogin } from '../../../features/auth/authQueries';
 import { Button, Field } from '../../../components/ui/Ui';
 import styles from './LoginForm.module.css';
 
 export function LoginForm() {
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const loginMutation = useLogin();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,16 +30,14 @@ export function LoginForm() {
     setSubmitting(true);
 
     try {
-      const result = await signIn(email.trim(), password);
-
-      if (result.status === 'authenticated') {
-        navigate(routeForRole(result.user.role), { replace: true });
-        return;
-      }
-
-      setError('인증 서버가 연결되지 않아 로그인할 수 없습니다.');
-    } catch {
-      setError('로그인에 실패했습니다. 다시 시도해 주세요.');
+      const user = await loginMutation.mutateAsync({ email: email.trim(), password });
+      navigate(routeForRole(user.role), { replace: true });
+    } catch (error) {
+      setError(
+        axios.isAxiosError(error) && error.response?.status === 401
+          ? '이메일 또는 비밀번호가 일치하지 않습니다.'
+          : '로그인에 실패했습니다. 다시 시도해 주세요.',
+      );
     } finally {
       setSubmitting(false);
     }

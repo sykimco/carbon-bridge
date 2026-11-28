@@ -2,14 +2,12 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { ListFilter } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 
-import { useAuth } from '../../app/AuthContext';
 import { AdminSidebar } from './AdminSidebar';
 
 import shellStyles from './AppShell.module.css';
 import styles from './AdminLayout.module.css';
 
 export function AdminLayout() {
-  const { previewRole } = useAuth();
   const [viewport, setViewport] = useState(() => ({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -43,9 +41,6 @@ export function AdminLayout() {
           <span>Workspace</span>
           <b>/</b>
           <strong>관리자</strong>
-          {import.meta.env.DEV && previewRole === 'ADMIN' && (
-            <small>개발용 미리보기 · 인증되지 않음</small>
-          )}
         </header>
         <main className={shellStyles.content}>
           <Outlet />
