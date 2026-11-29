@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { useAuth } from '../../app/AuthContext';
+import { useLogout } from '../../features/auth/authQueries';
 import { usePrototype } from '../../app/PrototypeContext';
 import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
 
@@ -46,7 +46,7 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
   const { pathname: path } = useLocation();
   const navigate = useNavigate();
-  const { previewRole, signOut } = useAuth();
+  const logoutMutation = useLogout();
   const { negotiations, listings } = usePrototype();
   const incomingRequestCount = negotiations.filter((room) => {
     if (room.status !== '요청 대기') return false;
@@ -107,14 +107,13 @@ export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
         <div className={styles.sidebarBottom}>
           <button
             className={styles.navItem}
-            onClick={() => {
-              signOut();
-              select('/login');
-            }}
+            onClick={() => logoutMutation.mutate(undefined, { onSuccess: () => select('/login') })}
+            disabled={logoutMutation.isPending}
           >
             <LogOut size={15} strokeWidth={1.7} />
-            <span>{previewRole === 'COMPANY' ? '미리보기 종료' : '로그아웃'}</span>
+            <span>로그아웃</span>
           </button>
+          {logoutMutation.isError && <p role="alert">로그아웃에 실패했습니다. 다시 시도해 주세요.</p>}
           <div className={styles.demoNote}>
             INTERACTIVE PROTOTYPE <span>v0.1</span>
           </div>
