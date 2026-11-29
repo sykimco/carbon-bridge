@@ -1,5 +1,5 @@
 // backend/src/main/java/com/carbonbridge/auth/SignupService.java
-package com.carbonbridge.auth;
+package com.carbonbridge.auth.service;
 
 import com.carbonbridge.auth.dto.SignupRequest;
 import com.carbonbridge.company.entity.Company;

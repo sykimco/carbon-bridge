@@ -1,7 +1,8 @@
 package com.carbonbridge.auth.controller;
 
-import com.carbonbridge.auth.SignupService;
 import com.carbonbridge.auth.dto.SignupRequest;
+import com.carbonbridge.auth.service.SignupService;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

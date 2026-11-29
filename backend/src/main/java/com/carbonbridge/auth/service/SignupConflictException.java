@@ -1,4 +1,4 @@
-package com.carbonbridge.auth;
+package com.carbonbridge.auth.service;
 
 public class SignupConflictException extends RuntimeException {
     private final String code;
