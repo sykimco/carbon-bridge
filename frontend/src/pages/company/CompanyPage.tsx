@@ -53,16 +53,8 @@ export function CompanyPage() {
               <strong>김태원</strong>
             </div>
             <div>
-              <span>업종</span>
-              <strong>제조업</strong>
-            </div>
-            <div>
               <span>기업 주소</span>
               <strong>서울특별시 중구 세종대로 00</strong>
-            </div>
-            <div>
-              <span>기업 인증 상태</span>
-              <strong>승인 완료</strong>
             </div>
           </div>
         </Card>
@@ -87,10 +79,6 @@ export function CompanyPage() {
                 <div>
                   <span>연락처</span>
                   <strong>{contact}</strong>
-                </div>
-                <div>
-                  <span>이메일</span>
-                  <strong>minjun@carbonbridge-demo.kr</strong>
                 </div>
               </>
             )}
