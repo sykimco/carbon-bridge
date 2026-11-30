@@ -1,22 +1,20 @@
 import { useMemo } from 'react';
 import { ArrowRight, Filter, Plus, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
-import { usePrototype } from '../../app/PrototypeContext';
+import { useMarketListings } from '../../features/listings/listingQueries';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PageHeading } from '../../components/ui/PageHeading';
 import { amount, won } from '../../shared/mockData';
-import { isListingMarketable } from '../../shared/listingVisibility';
 import type { ListingSide } from '../../shared/types';
 
 import styles from './MarketPage.module.css';
 export function MarketPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { listings } = usePrototype();
+  const { data: listings = [], isPending, isError} = useMarketListings();
   const sideParam = searchParams.get('side');
   const side: '전체' | ListingSide =
     sideParam === '매도' || sideParam === '매수' ? sideParam : '전체';
@@ -25,6 +23,8 @@ export function MarketPage() {
   const query = searchParams.get('q') ?? '';
   const minQuantity = searchParams.get('minQuantity') ?? '';
 
+  
+
   const updateFilter = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
@@ -32,29 +32,37 @@ export function MarketPage() {
     setSearchParams(next, { replace: true });
   };
   const filtered = useMemo(() => {
-    const items = listings.filter(
+  const items = listings.filter(
       (item) =>
-        isListingMarketable(item) &&
-        (side === '전체' || item.side === side) &&
-        (year === '전체 연도' || item.vintage.toString() === year) &&
+        (side === '전체' ||
+          item.side === (side === '매도' ? 'SELL' : 'BUY')) &&
+        (year === '전체 연도' || item.vintageYear.toString() === year) &&
         (!minQuantity || item.quantity >= Number(minQuantity)) &&
-        `${item.title} ${item.company} ${item.vintage}`.toLowerCase().includes(query.toLowerCase()),
+        `${item.title} ${item.companyName} ${item.vintageYear}`
+          .toLowerCase()
+          .includes(query.toLowerCase()),
     );
+
     return items.sort((a, b) =>
       sort === '낮은 가격순'
-        ? a.price - b.price
+        ? a.unitPrice - b.unitPrice
         : sort === '많은 수량순'
           ? b.quantity - a.quantity
           : b.id - a.id,
     );
   }, [listings, side, year, sort, query, minQuantity]);
-  const marketableListings = listings.filter(isListingMarketable);
+
+  const marketableListings = listings;
+
+  if(isPending) return <p>매물 불러오는 중...</p>;
+  if(isError) return <p role='alert'>매물을 불러오지 못했습니다.</p>;
+
   return (
     <>
       <PageHeading
         eyebrow="MARKET / KAU"
         title="거래 마켓"
-        description="인증된 기업의 탄소배출권 매도·매수 매물을 탐색하세요."
+        description="기업의 탄소배출권 매도·매수 매물을 탐색하세요."
         action={
           <Button onClick={() => navigate('/my/listings/new')}>
             <Plus size={13} /> 거래 등록
@@ -71,7 +79,7 @@ export function MarketPage() {
           <span>매도 매물</span>
           <strong>
             {marketableListings
-              .filter((item) => item.side === '매도')
+              .filter((item) => item.side === 'SELL')
               .length.toString()
               .padStart(2, '0')}
           </strong>
@@ -81,7 +89,7 @@ export function MarketPage() {
           <span>매수 매물</span>
           <strong>
             {marketableListings
-              .filter((item) => item.side === '매수')
+              .filter((item) => item.side === 'BUY')
               .length.toString()
               .padStart(2, '0')}
           </strong>
@@ -179,22 +187,24 @@ export function MarketPage() {
                 {filtered.map((item) => (
                   <tr key={item.id} onClick={() => navigate(`/market/${item.id}`)}>
                     <td>
-                      <Badge tone={item.side === '매도' ? 'red' : 'green'}>{item.side}</Badge>
+                      <Badge tone={item.side === 'SELL' ? 'red' : 'green'}>{item.side === 'SELL' ? '매도' : '매수'}</Badge>
                     </td>
                     <td>
                       <strong>{item.title}</strong>
-                      <small>KAU · {item.vintage}</small>
+                      <small>KAU · {item.vintageYear}</small>
                     </td>
                     <td>
-                      <span className={styles.companyName}>{item.company}</span>
-                      {item.verified && <ShieldCheck size={12} color="#609a70" />}
+                      <span className={styles.companyName}>{item.companyName}</span>
+                      {item.companyVerificationStatus  === 'APPROVED' && (
+                        <ShieldCheck size={12} color="#609a70" />
+                        )}
                     </td>
                     <td>{amount(item.quantity)} t</td>
                     <td>
-                      <strong>{won(item.price)}</strong>
+                      <strong>{won(item.unitPrice)}</strong>
                     </td>
-                    <td>{won(item.quantity * item.price)}</td>
-                    <td>{item.date}</td>
+                    <td>{won(item.quantity * item.unitPrice)}</td>
+                    <td>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                     <td>
                       <ArrowRight size={14} color="#9ca39d" />
                     </td>

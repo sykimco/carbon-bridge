@@ -1,18 +1,21 @@
 import { Plus, ArrowRight, MoreHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { usePrototype } from '../../app/PrototypeContext';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PageHeading } from '../../components/ui/PageHeading';
 import { amount, won } from '../../shared/mockData';
+import { useMyListings } from '../../features/listings/listingQueries';
 import styles from './MyListingsPage.module.css';
 
 export default function MyListingsPage() {
   const navigate = useNavigate();
-  const { listings } = usePrototype();
-  const mine = listings.filter((item) => item.owned);
+  const { data: mine = [], isPending, isError } = useMyListings();
+
+  if (isPending) return <p>내 매물 불러오는 중...</p>;
+  if (isError) return <p role="alert">내 매물을 불러오지 못했습니다.</p>;
+
   return (
     <>
       <PageHeading
@@ -32,15 +35,11 @@ export default function MyListingsPage() {
         </div>
         <div>
           <span>모집 중</span>
-          <strong>{mine.filter((item) => item.status === '모집 중').length}</strong>
+          <strong>{mine.filter((item) => item.status === 'OPEN').length}</strong>
         </div>
         <div>
           <span>모집 종료</span>
-          <strong>{mine.filter((item) => item.status === '모집 종료').length}</strong>
-        </div>
-        <div>
-          <span>누적 협의 요청</span>
-          <strong>{mine.reduce((sum, item) => sum + item.requests, 0)}</strong>
+          <strong>{mine.filter((item) => item.status === 'CLOSED').length}</strong>
         </div>
       </div>
       <Card>
@@ -53,7 +52,6 @@ export default function MyListingsPage() {
                   <th>구분</th>
                   <th>거래 조건</th>
                   <th>상태</th>
-                  <th>협의 요청</th>
                   <th>등록일</th>
                   <th>
                     <span className="u-sr-only">매물 상세</span>
@@ -66,24 +64,25 @@ export default function MyListingsPage() {
                     <td>
                       <strong>{item.title}</strong>
                       <small>
-                        #{item.id} · KAU {item.vintage}
+                        #{item.id} · KAU {item.vintageYear}
                       </small>
                     </td>
                     <td>
-                      <Badge tone={item.side === '매도' ? 'red' : 'green'}>{item.side}</Badge>
+                      <Badge tone={item.side === 'SELL' ? 'red' : 'green'}>
+                        {item.side === 'SELL' ? '매도' : '매수'}
+                      </Badge>
                     </td>
                     <td>
                       {amount(item.quantity)}t <span className={styles.sep}>/</span>{' '}
-                      {won(item.price)}
+                      {won(item.unitPrice)}
                     </td>
                     <td>
-                      <Badge tone={item.status === '모집 중' ? 'green' : 'neutral'}>
-                        {item.status}
+                      <Badge tone={item.status === 'OPEN' ? 'green' : 'neutral'}>
+                        {item.status === 'OPEN' ? '모집 중' : '모집 종료'}
                       </Badge>
-                      {item.visibility === '비공개' && <Badge tone="red">비공개</Badge>}
+                      {item.visibility === 'HIDDEN' && <Badge tone="red">비공개</Badge>}
                     </td>
-                    <td>{item.requests}건</td>
-                    <td>{item.date}</td>
+                    <td>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                     <td>
                       <MoreHorizontal size={16} />
                     </td>
