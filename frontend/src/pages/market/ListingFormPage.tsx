@@ -148,11 +148,10 @@ export function ListingFormPage() {
                       checked={attest || Boolean(current)}
                       onChange={(e) => setAttest(e.target.checked)}
                     />
-                    <span>입력한 수량이 처분 가능한 물량임을 확인합니다.</span>
+                    <span>등록한 매도 수량이 실제 판매 가능한 물량임을 확인했습니다.</span>
                   </label>
                   <small>
-                    배출권 보유 증빙 제출은 선택 사항이며, 필요 시 상대 기업 또는 운영자가 추가
-                    자료를 요청할 수 있습니다.
+                    본 확인은 등록 기업의 자체 확인이며, 플랫폼이 실제 배출권 보유량을 검증한 것은 아닙니다.
                   </small>
                 </div>
               )}
