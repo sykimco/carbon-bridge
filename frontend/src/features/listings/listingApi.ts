@@ -92,3 +92,15 @@ export async function updateListing(
 
   return response.data;
 }
+
+export async function deleteListing(id: number): Promise<void> {
+  const { data: csrf } = await axios.get<{
+    token: string;
+    headerName: string;
+  }>('/api/auth/csrf', { withCredentials: true });
+
+  await axios.delete(`/api/listings/${id}`, {
+    withCredentials: true,
+    headers: { [csrf.headerName]: csrf.token },
+  });
+}
