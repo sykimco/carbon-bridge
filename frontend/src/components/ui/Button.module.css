@@ -1,0 +1,46 @@
+.button {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+.button:active {
+  transform: translateY(1px);
+}
+.primary {
+  color: white;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.primary:hover {
+  background: #414442;
+}
+.secondary {
+  color: var(--color-text);
+  background: #fff;
+  border-color: var(--color-border);
+}
+.secondary:hover,
+.ghost:hover {
+  background: #f3f4f2;
+}
+.ghost {
+  background: transparent;
+  color: var(--color-text);
+}
+.danger {
+  color: #af4f54;
+  border-color: #e7c6c8;
+  background: #fffafa;
+}

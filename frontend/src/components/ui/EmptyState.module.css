@@ -1,0 +1,24 @@
+.empty {
+  min-height: 170px;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.emptyMark {
+  color: #b7c0b9;
+  font-size: 26px;
+  line-height: 1;
+  margin-bottom: 13px;
+}
+.empty strong {
+  font-size: 13px;
+}
+.empty p {
+  font-size: 11px;
+  color: var(--color-muted);
+  line-height: 1.6;
+  margin: 6px 0 15px;
+}
