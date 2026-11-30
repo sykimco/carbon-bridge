@@ -4,6 +4,7 @@ import {
   getListing,
   getMarketListings,
   getMyListings,
+  updateListing
 } from './listingApi';
 
 export const listingKeys = {
@@ -42,6 +43,25 @@ export function useCreateListing() {
     mutationFn: createListing,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['listings'] });
+    },
+  });
+}
+
+export function useUpdateListing() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: number;
+      request: Parameters<typeof updateListing>[1];
+    }) => updateListing(id, request),
+
+    onSuccess: (updated) => {
+      queryClient.setQueryData(listingKeys.detail(updated.id), updated);
+      void queryClient.invalidateQueries({ queryKey: listingKeys.all });
     },
   });
 }
