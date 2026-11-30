@@ -6,6 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface CompanyManagerRepository extends JpaRepository<CompanyManager, Long> {
-    Optional<CompanyManager> findFirstByCompany_IdAndPrimaryTrueOrderByIdAsc(
-            Long companyId);
+    Optional<CompanyManager> findByCompany_Id(Long companyId);
 }
