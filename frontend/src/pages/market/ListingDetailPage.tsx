@@ -1,6 +1,5 @@
 import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useListing } from '../../features/listings/listingQueries';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -8,13 +7,27 @@ import { CardHeader } from '../../components/ui/CardHeader';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PageHeading } from '../../components/ui/PageHeading';
 import { amount, won } from '../../shared/mockData';
+import { useDeleteListing, useListing } from '../../features/listings/listingQueries';
 
 import styles from './ListingDetailPage.module.css';
+
 export function ListingDetailPage() {
   const navigate = useNavigate();
   const { id: listingId } = useParams<{ id: string }>();
   const id = Number(listingId);
   const { data: listing, isPending, isError } = useListing(id);
+  const deleteListingMutation = useDeleteListing();
+
+  const handleDelete = async () => {
+    if (!window.confirm('이 게시물을 삭제할까요?')) return;
+
+    try {
+      await deleteListingMutation.mutateAsync(id);
+      navigate('/my/listings', { replace: true });
+    } catch {
+      window.alert('게시물 삭제에 실패했습니다. 다시 시도해 주세요.');
+    }
+  };
 
   if (!Number.isSafeInteger(id) || id <= 0) {
     return <EmptyState title="잘못된 매물 주소입니다" text="주소를 확인해 주세요." />;
@@ -115,15 +128,25 @@ export function ListingDetailPage() {
           <Card>
             <div className={styles.actionPanel}>
               <strong>{listing.owned ? '내가 등록한 게시물' : '다른 기업의 거래 게시물'}</strong>
-              {listing.owned ? (
-                listing.status === 'OPEN' && (
+             {listing.owned ? (
+              <>
+                {listing.status === 'OPEN' && (
                   <Button onClick={() => navigate(`/my/listings/${id}/edit`)}>
                     게시물 수정 <ArrowRight size={12} />
                   </Button>
-                )
-              ) : (
-                <p>거래 협의 요청 기능은 준비 중입니다.</p>
-              )}
+                )}
+                <Button
+                  variant="danger"
+                  className={styles.deleteButton}
+                  disabled={deleteListingMutation.isPending}
+                  onClick={handleDelete}
+                >
+                  {deleteListingMutation.isPending ? '삭제 중...' : '게시물 삭제'}
+                </Button>
+              </>
+            ) : (
+              <p>거래 협의 요청 기능은 준비 중입니다.</p>
+            )}
             </div>
           </Card>
         </div>
