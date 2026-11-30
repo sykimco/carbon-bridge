@@ -2,7 +2,9 @@
 package com.carbonbridge.company.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
+@Getter
 @Entity
 @Table(name = "company_managers")
 public class CompanyManager {

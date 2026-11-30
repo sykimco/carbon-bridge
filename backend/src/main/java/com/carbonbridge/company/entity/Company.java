@@ -1,9 +1,11 @@
 // company/entity/Company.java
 package com.carbonbridge.company.entity;
 
+import lombok.Getter;
 import com.carbonbridge.user.entity.User;
 import jakarta.persistence.*;
 
+@Getter
 @Entity
 @Table(name = "companies")
 public class Company {
@@ -24,6 +26,12 @@ public class Company {
 
     @Column(name = "verification_status", nullable = false, length = 20)
     private String verificationStatus;
+
+    @Column(name = "representative_name", length = 50)
+    private String representativeName;
+
+    @Column(name = "address", length = 255)
+    private String address;
 
     protected Company() {
     }
