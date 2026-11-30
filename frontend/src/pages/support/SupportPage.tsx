@@ -3,7 +3,8 @@ import { Plus } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-import { Button, PageHeading } from '../../components/ui/Ui';
+import { Button } from '../../components/ui/Button';
+import { PageHeading } from '../../components/ui/PageHeading';
 import {
   SupportFaq,
   SupportGuide,

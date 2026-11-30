@@ -3,7 +3,11 @@ import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-import { Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { CardHeader } from '../../components/ui/CardHeader';
+import { Field } from '../../components/ui/Field';
+import { PageHeading } from '../../components/ui/PageHeading';
 
 import styles from './InquiryFormPage.module.css';
 export function InquiryFormPage() {

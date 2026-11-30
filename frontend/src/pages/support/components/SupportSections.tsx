@@ -2,7 +2,11 @@ import { ArrowRight, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { usePrototype } from '../../../app/PrototypeContext';
-import { Badge, Button, Card, CardHeader, EmptyState } from '../../../components/ui/Ui';
+import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
+import { CardHeader } from '../../../components/ui/CardHeader';
+import { EmptyState } from '../../../components/ui/EmptyState';
 import type { Inquiry } from '../supportData';
 import { faqs, guide } from '../supportContent';
 
