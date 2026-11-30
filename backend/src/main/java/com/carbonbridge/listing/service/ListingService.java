@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.carbonbridge.listing.dto.ListingResponse;
+import java.util.List;
+
 import java.time.LocalDateTime;
 
 @Service
@@ -45,5 +48,53 @@ public class ListingService {
                 request.side() == TradePost.Side.SELL ? LocalDateTime.now() : null);
 
         return new CreateListingResponse(posts.save(post).getId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ListingResponse> market(String loginId) {
+        Company me = findMyCompany(loginId);
+
+        return posts
+                .findByStatusAndVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
+                        "OPEN", "PUBLIC")
+                .stream()
+                .map(post -> ListingResponse.from(post, me.getId()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ListingResponse> mine(String loginId) {
+        Company me = findMyCompany(loginId);
+
+        return posts
+                .findByCompany_IdAndDeletedAtIsNullOrderByCreatedAtDesc(me.getId())
+                .stream()
+                .map(post -> ListingResponse.from(post, me.getId()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ListingResponse detail(String loginId, Long id) {
+        Company me = findMyCompany(loginId);
+
+        TradePost post = posts.findById(id)
+                .filter(item -> item.getDeletedAt() == null)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다."));
+
+        boolean owned = post.getCompany().getId().equals(me.getId());
+
+        if (!owned && !"PUBLIC".equals(post.getVisibility())) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다.");
+        }
+
+        return ListingResponse.from(post, me.getId());
+    }
+
+    private Company findMyCompany(String loginId) {
+        return companies.findByUser_LoginId(loginId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "기업 정보를 찾을 수 없습니다."));
     }
 }

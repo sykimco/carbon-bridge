@@ -1,5 +1,8 @@
 package com.carbonbridge.listing.controller;
 
+import com.carbonbridge.listing.dto.ListingResponse;
+import java.util.List;
+
 import com.carbonbridge.listing.dto.CreateListingRequest;
 import com.carbonbridge.listing.dto.CreateListingResponse;
 import com.carbonbridge.listing.service.ListingService;
@@ -23,5 +26,22 @@ public class ListingController {
             Authentication authentication,
             @Valid @RequestBody CreateListingRequest request) {
         return listings.create(authentication.getName(), request);
+    }
+
+    @GetMapping
+    public List<ListingResponse> market(Authentication authentication) {
+        return listings.market(authentication.getName());
+    }
+
+    @GetMapping("/mine")
+    public List<ListingResponse> mine(Authentication authentication) {
+        return listings.mine(authentication.getName());
+    }
+
+    @GetMapping("/{id}")
+    public ListingResponse detail(
+            Authentication authentication,
+            @PathVariable Long id) {
+        return listings.detail(authentication.getName(), id);
     }
 }
