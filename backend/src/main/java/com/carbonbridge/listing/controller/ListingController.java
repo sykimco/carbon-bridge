@@ -44,4 +44,12 @@ public class ListingController {
             @PathVariable Long id) {
         return listings.detail(authentication.getName(), id);
     }
+
+    @PutMapping("/{id}")
+    public ListingResponse update(
+            Authentication authentication,
+            @PathVariable Long id,
+            @Valid @RequestBody CreateListingRequest request) {
+        return listings.update(authentication.getName(), id, request);
+    }
 }

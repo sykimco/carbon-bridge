@@ -97,4 +97,43 @@ public class ListingService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "기업 정보를 찾을 수 없습니다."));
     }
+
+    @Transactional
+    public ListingResponse update(
+            String loginId,
+            Long id,
+            CreateListingRequest request) {
+        Company me = findMyCompany(loginId);
+
+        TradePost post = posts.findById(id)
+                .filter(item -> item.getDeletedAt() == null)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다."));
+
+        if (!post.getCompany().getId().equals(me.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "다른 기업의 매물은 수정할 수 없습니다.");
+        }
+
+        if (!"OPEN".equals(post.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "모집이 종료된 매물은 수정할 수 없습니다.");
+        }
+
+        if (request.side() == TradePost.Side.SELL && !request.sellerAttested()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "매도 가능 수량 확인이 필요합니다.");
+        }
+
+        post.update(
+                request.side(),
+                request.title().trim(),
+                request.vintageYear(),
+                request.quantity(),
+                request.unitPrice(),
+                request.description().trim(),
+                request.side() == TradePost.Side.SELL ? LocalDateTime.now() : null);
+
+        return ListingResponse.from(post, me.getId());
+    }
 }
