@@ -38,6 +38,10 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/admin/**").hasRole("ADMIN") // role : company,
                                                                                                    // admin
                                                 .requestMatchers("/api/companies/**").hasRole("COMPANY")
+                                                .requestMatchers(
+                                                                "/api/listings/*/negotiations",
+                                                                "/api/listings/*/negotiations/mine")
+                                                .hasRole("COMPANY")
                                                 .requestMatchers("/api/**").hasAnyRole("COMPANY", "ADMIN")
                                                 .anyRequest().denyAll())
                                 .exceptionHandling(exceptions -> exceptions
