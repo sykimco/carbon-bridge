@@ -136,4 +136,21 @@ public class ListingService {
 
         return ListingResponse.from(post, me.getId());
     }
+
+    @Transactional
+    public void delete(String loginId, Long id) {
+        Company me = findMyCompany(loginId);
+
+        TradePost post = posts.findById(id)
+                .filter(item -> item.getDeletedAt() == null)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다."));
+
+        if (!post.getCompany().getId().equals(me.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "다른 기업의 매물은 삭제할 수 없습니다.");
+        }
+
+        post.delete();
+    }
 }

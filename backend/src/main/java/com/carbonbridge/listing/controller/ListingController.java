@@ -52,4 +52,12 @@ public class ListingController {
             @Valid @RequestBody CreateListingRequest request) {
         return listings.update(authentication.getName(), id, request);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
+            Authentication authentication,
+            @PathVariable Long id) {
+        listings.delete(authentication.getName(), id);
+    }
 }
