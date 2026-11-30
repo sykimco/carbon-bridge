@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
 
 import styles from './CompanyPage.module.css';
+import { useMyCompany } from '../../features/company/companyQueries';
 export function CompanyPage() {
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -12,6 +13,18 @@ export function CompanyPage() {
     () => localStorage.getItem('cb-contact') || '02-1234-5678',
   );
   const [manager, setManager] = useState(() => localStorage.getItem('cb-manager') || '김민준');
+  const {data : company, isPending,isError} = useMyCompany();
+
+  if(isPending) return <p>기업 정보를 불러오는 중..</p>;
+  if(isError) return <p role="alert">기업 정보를 불러오지 못했습니다.</p>;
+
+  const verification = {
+    PENDING: { label: '확인 전', tone: 'neutral' },
+    APPROVED: { label: '인증 완료', tone: 'green' },
+    REJECTED: { label: '인증 반려', tone: 'red' },
+  } as const;
+
+  const status = verification[company.verificationStatus];
   const save = () => {
     localStorage.setItem('cb-contact', contact);
     localStorage.setItem('cb-manager', manager);
@@ -34,27 +47,27 @@ export function CompanyPage() {
           <CardHeader
             title="기업 기본 정보"
             action={
-              <Badge tone="green">
-                <ShieldCheck size={11} /> 인증 완료
+              <Badge tone={status.tone}>
+                <ShieldCheck size={11} /> {status.label}
               </Badge>
             }
           />
           <div className={styles.facts}>
             <div>
               <span>기업명</span>
-              <strong>탄소브릿지 데모기업</strong>
+              <strong>{company.companyName}</strong>
             </div>
             <div>
               <span>사업자등록번호</span>
-              <strong>123-45-67890</strong>
+              <strong>{company.businessRegistrationNumber}</strong>
             </div>
             <div>
               <span>대표자명</span>
-              <strong>김태원</strong>
+              <strong>{company.representativeName ?? '미등록'}</strong>
             </div>
             <div>
               <span>기업 주소</span>
-              <strong>서울특별시 중구 세종대로 00</strong>
+              <strong>{company.address ?? '미등록'}</strong>
             </div>
           </div>
         </Card>
@@ -74,11 +87,11 @@ export function CompanyPage() {
               <>
                 <div>
                   <span>담당자</span>
-                  <strong>{manager}</strong>
+                  <strong>{company.managerName ?? '미등록'}</strong>
                 </div>
                 <div>
                   <span>연락처</span>
-                  <strong>{contact}</strong>
+                  <strong>{company.managerPhone ?? '미등록'}</strong>
                 </div>
               </>
             )}
