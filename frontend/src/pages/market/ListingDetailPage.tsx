@@ -8,6 +8,11 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { PageHeading } from '../../components/ui/PageHeading';
 import { amount, won } from '../../shared/mockData';
 import { useDeleteListing, useListing } from '../../features/listings/listingQueries';
+import { useState } from 'react';
+import {
+  useMyNegotiationRequest,
+  useRequestNegotiation,
+} from '../../features/negotiations/negotiationQueries';
 
 import styles from './ListingDetailPage.module.css';
 
@@ -16,6 +21,29 @@ export function ListingDetailPage() {
   const { id: listingId } = useParams<{ id: string }>();
   const id = Number(listingId);
   const { data: listing, isPending, isError } = useListing(id);
+  const [requestError, setRequestError] = useState('');
+  const requestMutation = useRequestNegotiation();
+
+  const myRequestQuery = useMyNegotiationRequest(
+    id,
+    Boolean(
+      listing &&
+      !listing.owned &&
+      listing.status === 'OPEN' &&
+      listing.visibility === 'PUBLIC',
+    ),
+  );
+
+  const handleRequest = async () => {
+    setRequestError('');
+
+    try {
+      await requestMutation.mutateAsync(id);
+    } catch {
+      setRequestError('협의 요청에 실패했습니다. 이미 요청했다면 화면을 새로고침해 주세요.');
+    }
+  };
+
   const deleteListingMutation = useDeleteListing();
 
   const handleDelete = async () => {
@@ -145,7 +173,33 @@ export function ListingDetailPage() {
                 </Button>
               </>
             ) : (
-              <p>거래 협의 요청 기능은 준비 중입니다.</p>
+              <>
+                {listing.status === 'OPEN' && listing.visibility === 'PUBLIC' ? (
+                  myRequestQuery.isPending ? (
+                    <p>협의 요청 상태를 확인하는 중...</p>
+                  ) : myRequestQuery.isError ? (
+                    <p role="alert">협의 요청 상태를 불러오지 못했습니다.</p>
+                  ) : myRequestQuery.data ? (
+                    <p role="status">
+                      {myRequestQuery.data.status === 'PENDING'
+                        ? '협의 요청 대기 중입니다.'
+                        : `협의 상태: ${myRequestQuery.data.status}`}
+                    </p>
+                  ) : (
+                    <Button
+                      disabled={requestMutation.isPending}
+                      onClick={handleRequest}
+                    >
+                      {requestMutation.isPending ? '요청 중...' : '거래 협의 요청'}
+                      <ArrowRight size={12} />
+                    </Button>
+                  )
+                ) : (
+                  <p>현재 협의를 요청할 수 없는 매물입니다.</p>
+                )}
+
+                {requestError && <p role="alert">{requestError}</p>}
+              </>
             )}
             </div>
           </Card>
