@@ -104,4 +104,8 @@ public class TradePost {
         this.description = description;
         this.sellerAttestedAt = sellerAttestedAt;
     }
+
+    public void delete() {
+        this.deletedAt = LocalDateTime.now();
+    }
 }
