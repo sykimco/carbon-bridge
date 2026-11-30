@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-import { Button, Field } from '../../../components/ui/Ui';
+import { Button } from '../../../components/ui/Button';
+import { Field } from '../../../components/ui/Field';
 import { signup } from '../../../features/auth/authApi';
 import styles from './SignupForm.module.css';
 

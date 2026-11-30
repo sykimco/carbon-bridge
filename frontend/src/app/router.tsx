@@ -3,7 +3,8 @@ import { createBrowserRouter, Navigate, Outlet, useLocation, useNavigate } from 
 
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { AppShell } from '../components/layout/AppShell';
-import { Button, EmptyState } from '../components/ui/Ui';
+import { Button } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
 import AdminPage from '../pages/admin/AdminPage';
 import { AdminListingDetailPage } from '../pages/admin/AdminListingDetailPage';
 import { AdminNoticeDetailPage } from '../pages/admin/AdminNoticeDetailPage';

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Check, FileCheck2, Upload } from 'lucide-react';
 
-import { Badge, Card, CardHeader, PageHeading } from '../../components/ui/Ui';
+import { Badge } from '../../components/ui/Badge';
+import { Card } from '../../components/ui/Card';
+import { CardHeader } from '../../components/ui/CardHeader';
+import { PageHeading } from '../../components/ui/PageHeading';
 
 import styles from './VerificationPage.module.css';
 export function VerificationPage() {

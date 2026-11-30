@@ -5,7 +5,8 @@ import axios from 'axios';
 
 import { routeForRole } from '../../../features/auth/authApi';
 import { useLogin } from '../../../features/auth/authQueries';
-import { Button, Field } from '../../../components/ui/Ui';
+import { Button } from '../../../components/ui/Button';
+import { Field } from '../../../components/ui/Field';
 import styles from './LoginForm.module.css';
 
 export function LoginForm() {
