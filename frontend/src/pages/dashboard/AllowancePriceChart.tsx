@@ -11,7 +11,8 @@ import {
   type Time,
 } from 'lightweight-charts';
 
-import { Card, EmptyState } from '../../components/ui/Ui';
+import { Card } from '../../components/ui/Card';
+import { EmptyState } from '../../components/ui/EmptyState';
 import {
   allowancePeriods,
   allowanceProductCodes,

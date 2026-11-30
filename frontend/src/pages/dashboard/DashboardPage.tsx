@@ -2,7 +2,10 @@ import { ArrowRight, Bell, Check, ClipboardList, MessageSquareText, Plus } from 
 import { useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-import { Badge, Button, Card, EmptyState } from '../../components/ui/Ui';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { amount, won } from '../../shared/mockData';
 import { isListingMarketable } from '../../shared/listingVisibility';
 import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';

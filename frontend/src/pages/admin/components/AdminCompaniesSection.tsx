@@ -1,6 +1,10 @@
 import { ArrowRight, Building2, CircleCheck } from 'lucide-react';
 
-import { Badge, Button, Card, CardHeader, EmptyState } from '../../../components/ui/Ui';
+import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
+import { CardHeader } from '../../../components/ui/CardHeader';
+import { EmptyState } from '../../../components/ui/EmptyState';
 import { companies } from '../adminData';
 
 import styles from './AdminSections.module.css';

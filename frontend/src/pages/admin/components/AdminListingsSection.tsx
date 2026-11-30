@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { Badge, Card, CardHeader, EmptyState } from '../../../components/ui/Ui';
+import { Badge } from '../../../components/ui/Badge';
+import { Card } from '../../../components/ui/Card';
+import { CardHeader } from '../../../components/ui/CardHeader';
+import { EmptyState } from '../../../components/ui/EmptyState';
 import { amount, won } from '../../../shared/mockData';
 import type { Listing, ListingStatus, ListingVisibility } from '../../../shared/types';
 

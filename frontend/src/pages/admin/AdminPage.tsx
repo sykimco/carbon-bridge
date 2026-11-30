@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-import { PageHeading } from '../../components/ui/Ui';
+import { PageHeading } from '../../components/ui/PageHeading';
 import { AdminCompaniesSection } from './components/AdminCompaniesSection';
 import { AdminDashboardSection } from './components/AdminDashboardSection';
 import { AdminInquiriesSection } from './components/AdminInquiriesSection';

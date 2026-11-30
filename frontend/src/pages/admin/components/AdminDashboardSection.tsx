@@ -1,7 +1,9 @@
 import { Building2, FileText, MessageSquareText, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { Button, Card, CardHeader } from '../../../components/ui/Ui';
+import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
+import { CardHeader } from '../../../components/ui/CardHeader';
 import type { Listing } from '../../../shared/types';
 import type { Inquiry } from '../../support/supportData';
 import { companies } from '../adminData';

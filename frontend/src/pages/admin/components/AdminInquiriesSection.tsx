@@ -2,7 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import { usePrototype } from '../../../app/PrototypeContext';
-import { Badge, Button, Card, CardHeader, EmptyState, Field } from '../../../components/ui/Ui';
+import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
+import { CardHeader } from '../../../components/ui/CardHeader';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { Field } from '../../../components/ui/Field';
 import type { Inquiry, InquiryReply } from '../../support/supportData';
 
 import styles from './AdminInquiriesSection.module.css';
