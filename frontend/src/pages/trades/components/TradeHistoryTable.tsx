@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { Badge } from '../../../components/ui/Ui';
+import { Badge } from '../../../components/ui/Badge';
 import { amount, won } from '../../../shared/mockData';
 import type { Listing, Negotiation } from '../../../shared/types';
 

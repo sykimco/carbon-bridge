@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { Button } from '../../components/ui/Ui';
+import { Button } from '../../components/ui/Button';
 import type { Listing } from '../../shared/types';
 
 import styles from './NegotiationRequestModal.module.css';

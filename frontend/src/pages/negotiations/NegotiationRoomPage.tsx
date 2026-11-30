@@ -13,7 +13,8 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
-import { Button, EmptyState } from '../../components/ui/Ui';
+import { Button } from '../../components/ui/Button';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
 import { NegotiationCompanyCard } from './NegotiationCompanyCard';
 import { NegotiationMemo } from './NegotiationMemo';

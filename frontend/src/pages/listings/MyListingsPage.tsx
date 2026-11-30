@@ -1,7 +1,11 @@
 import { Plus, ArrowRight, MoreHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { usePrototype } from '../../app/PrototypeContext';
-import { Badge, Button, Card, EmptyState, PageHeading } from '../../components/ui/Ui';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { PageHeading } from '../../components/ui/PageHeading';
 import { amount, won } from '../../shared/mockData';
 import styles from './MyListingsPage.module.css';
 

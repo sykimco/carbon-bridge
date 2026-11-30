@@ -3,7 +3,11 @@ import { ArrowDown, ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-import { Button, Card, CardHeader, Field, PageHeading } from '../../components/ui/Ui';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { CardHeader } from '../../components/ui/CardHeader';
+import { Field } from '../../components/ui/Field';
+import { PageHeading } from '../../components/ui/PageHeading';
 import { won } from '../../shared/mockData';
 import type { ListingSide } from '../../shared/types';
 

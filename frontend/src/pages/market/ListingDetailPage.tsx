@@ -3,7 +3,12 @@ import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-import { Badge, Button, Card, CardHeader, EmptyState, PageHeading } from '../../components/ui/Ui';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { CardHeader } from '../../components/ui/CardHeader';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { PageHeading } from '../../components/ui/PageHeading';
 import { amount, won } from '../../shared/mockData';
 import { isListingVisible } from '../../shared/listingVisibility';
 import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
