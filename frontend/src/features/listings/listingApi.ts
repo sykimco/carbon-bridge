@@ -14,6 +14,23 @@ export interface CreateListingResponse {
   id: number;
 }
 
+export interface ListingResponse {
+  id: number;
+  side: 'BUY' | 'SELL';
+  title: string;
+  vintageYear: number;
+  quantity: number;
+  unitPrice: number;
+  description: string;
+  companyName: string;
+  companyVerificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: 'OPEN' | 'CLOSED';
+  visibility: 'PUBLIC' | 'HIDDEN';
+  moderationReason: string | null;
+  createdAt: string;
+  owned: boolean;
+}
+
 export async function createListing(
   request: CreateListingRequest,
 ): Promise<CreateListingResponse> {
@@ -31,5 +48,26 @@ export async function createListing(
     },
   );
 
+  return response.data;
+}
+
+export async function getMarketListings(): Promise<ListingResponse[]> {
+  const response = await axios.get<ListingResponse[]>('/api/listings', {
+    withCredentials: true,
+  });
+  return response.data;
+}
+
+export async function getMyListings(): Promise<ListingResponse[]> {
+  const response = await axios.get<ListingResponse[]>('/api/listings/mine', {
+    withCredentials: true,
+  });
+  return response.data;
+}
+
+export async function getListing(id: number): Promise<ListingResponse> {
+  const response = await axios.get<ListingResponse>(`/api/listings/${id}`, {
+    withCredentials: true,
+  });
   return response.data;
 }
