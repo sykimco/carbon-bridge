@@ -11,7 +11,9 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "trade_posts")
 public class TradePost {
-    public enum Side { BUY, SELL }
+    public enum Side {
+        BUY, SELL
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -62,7 +64,8 @@ public class TradePost {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    protected TradePost() {}
+    protected TradePost() {
+    }
 
     public TradePost(
             Company company,
@@ -83,5 +86,22 @@ public class TradePost {
         this.sellerAttestedAt = sellerAttestedAt;
         this.status = "OPEN";
         this.visibility = "PUBLIC";
+    }
+
+    public void update(
+            Side side,
+            String title,
+            Short vintageYear,
+            Long quantity,
+            BigDecimal unitPrice,
+            String description,
+            LocalDateTime sellerAttestedAt) {
+        this.side = side;
+        this.title = title;
+        this.vintageYear = vintageYear;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+        this.description = description;
+        this.sellerAttestedAt = sellerAttestedAt;
     }
 }
