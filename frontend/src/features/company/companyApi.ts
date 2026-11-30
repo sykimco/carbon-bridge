@@ -6,7 +6,7 @@ export interface CompanyProfile {
   representativeName: string | null;
   address: string | null;
   verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
-  managerName: string;
+  managerName: string | null;
   managerPhone: string | null;
   loginEmail: string;
 }
