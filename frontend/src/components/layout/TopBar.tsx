@@ -3,7 +3,7 @@ import { Bell, ChevronDown, ListFilter, Search, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { usePrototype } from '../../app/PrototypeContext';
-
+import { useMyCompany } from '../../features/company/companyQueries';
 import styles from './TopBar.module.css';
 
 interface TopBarProps {
@@ -16,6 +16,16 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
   const { notifications, clearNotifications } = usePrototype();
   const [showNotifications, setShowNotifications] = useState(false);
   const [search, setSearch] = useState('');
+
+  const {data: company, isPending, isError} = useMyCompany();
+
+  const managerName = isPending 
+        ? '불러오는 중...' 
+        : isError 
+          ? '조회 실패'
+          : company?.managerName || '담당자 미등록';
+
+  const managerInitial = company?.managerName?.charAt(0) || '담';
 
   return (
     <header className={styles.header}>
@@ -89,9 +99,9 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
           )}
         </div>
         <button className={styles.profile} onClick={() => navigate('/company')}>
-          <span>김</span>
+          <span>{managerInitial}</span>
           <div>
-            <strong>김민준</strong>
+            <strong>{managerName}</strong>
             <small>거래 담당자</small>
           </div>
           <ChevronDown size={12} />
