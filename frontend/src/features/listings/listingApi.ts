@@ -71,3 +71,24 @@ export async function getListing(id: number): Promise<ListingResponse> {
   });
   return response.data;
 }
+
+export async function updateListing(
+  id: number,
+  request: CreateListingRequest,
+): Promise<ListingResponse> {
+  const { data: csrf } = await axios.get<{
+    token: string;
+    headerName: string;
+  }>('/api/auth/csrf', { withCredentials: true });
+
+  const response = await axios.put<ListingResponse>(
+    `/api/listings/${id}`,
+    request,
+    {
+      withCredentials: true,
+      headers: { [csrf.headerName]: csrf.token },
+    },
+  );
+
+  return response.data;
+}
