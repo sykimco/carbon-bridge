@@ -1,0 +1,74 @@
+package com.carbonbridge.notification.entity;
+
+import com.carbonbridge.chat.entity.ChatMessage;
+import com.carbonbridge.company.entity.Company;
+import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import jakarta.persistence.*;
+import lombok.Getter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Entity
+@Table(name = "notifications")
+public class Notification {
+    public enum Type {
+        NEGOTIATION_REQUEST,
+        CHAT_MESSAGE
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "notification_id")
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "recipient_company_id")
+    private Company recipientCompany;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "negotiation_id")
+    private NegotiationRoom room;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "chat_message_id")
+    private ChatMessage chatMessage;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private Type type;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "read_at")
+    private LocalDateTime readAt;
+
+    protected Notification() {
+    }
+
+    public static Notification request(Company recipient, NegotiationRoom room) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = room;
+        notification.type = Type.NEGOTIATION_REQUEST;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
+    public static Notification chat(Company recipient, ChatMessage message) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = message.getRoom();
+        notification.chatMessage = message;
+        notification.type = Type.CHAT_MESSAGE;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
+    public void markRead() {
+        if (readAt == null) {
+            readAt = LocalDateTime.now();
+        }
+    }
+}
