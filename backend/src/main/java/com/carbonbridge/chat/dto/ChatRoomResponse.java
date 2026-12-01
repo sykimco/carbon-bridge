@@ -1,0 +1,18 @@
+package com.carbonbridge.chat.dto;
+
+import java.math.BigDecimal;
+
+public record ChatRoomResponse(
+        Long id,
+        Long listingId,
+        String listingTitle,
+        String counterpartyCompanyName,
+        Long myCompanyId,
+        String myCompanyName,
+        String sellerCompanyName,
+        String buyerCompanyName,
+        boolean sellerIsMe,
+        Short vintageYear,
+        Long listingQuantity,
+        BigDecimal listingUnitPrice) {
+}
