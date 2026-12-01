@@ -10,18 +10,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.carbonbridge.notification.service.NotificationService;
+
 import java.util.List;
 
 @Service
 public class NegotiationManagementService {
     private final CompanyRepository companies;
     private final NegotiationRoomRepository rooms;
+    private final NotificationService notifications;
 
     public NegotiationManagementService(
             CompanyRepository companies,
-            NegotiationRoomRepository rooms) {
+            NegotiationRoomRepository rooms,
+            NotificationService notifications) {
         this.companies = companies;
         this.rooms = rooms;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -79,7 +84,8 @@ public class NegotiationManagementService {
                     HttpStatus.FORBIDDEN, "요청한 기업만 취소할 수 있습니다.");
         }
 
-        // PENDING 요청만 삭제한다. 수락된 협의방은 취소할 수 없다.
+        // PENDING 요청의 알림이 협의방을 FK로 참조하므로 먼저 삭제한다.
+        notifications.deleteRequestForRoom(roomId);
         rooms.delete(room);
     }
 
