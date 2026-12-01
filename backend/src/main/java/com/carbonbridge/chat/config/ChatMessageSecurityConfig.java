@@ -26,7 +26,7 @@ public class ChatMessageSecurityConfig {
         return messages
                 .nullDestMatcher().authenticated()
                 .simpDestMatchers("/app/chat/**").hasRole("COMPANY")
-                .simpSubscribeDestMatchers("/user/queue/chat").hasRole("COMPANY")
+                .simpSubscribeDestMatchers("/user/queue/chat", "/user/queue/notifications").hasRole("COMPANY")
                 .simpTypeMatchers(MESSAGE, SUBSCRIBE).denyAll()
                 .anyMessage().denyAll()
                 .build();
