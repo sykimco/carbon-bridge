@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
-import { useMyNegotiations } from '../../features/negotiations/negotiationQueries';
+import { useState } from 'react';
+import { useRealtimeNotifications } from '../../features/notifications/useRealtimeNotifications';
 import {
-  useRealtimeNotifications,
-  type RealtimeNotification,
-} from '../../features/notifications/useRealtimeNotifications';
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useUnreadNotifications,
+} from '../../features/notifications/notificationQueries';
+import type { NotificationItem } from '../../features/notifications/notificationApi';
 import { Bell, ChevronDown, ListFilter, Search, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -21,44 +23,31 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
   const [search, setSearch] = useState('');
 
   const {data: company, isPending, isError} = useMyCompany();
-  const { data: negotiations = [] } = useMyNegotiations(!!company);
-  const [liveMessages, setLiveMessages] = useState<RealtimeNotification[]>([]);
-  const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
+  const {
+    data: notifications = [],
+    isPending: notificationsPending,
+    isError: notificationsError,
+  } = useUnreadNotifications(!!company);
+  const markOne = useMarkNotificationRead();
+  const markAll = useMarkAllNotificationsRead();
 
-  useRealtimeNotifications(!!company, path, (notification) => {
-    setLiveMessages((previous) =>
-      previous.some((item) => item.id === notification.id)
-        ? previous
-        : [notification, ...previous],
-    );
-  });
+  useRealtimeNotifications(!!company);
 
-  const requestNotifications = useMemo(
-    () =>
-      negotiations
-        .filter((room) => room.status === 'PENDING' && !room.requester)
-        .map((room) => ({
-          id: `request-${room.id}`,
-          roomId: room.id,
-          companyName: room.counterpartyCompanyName,
-          text: '거래 협의를 요청했습니다.',
-          createdAt: room.updatedAt,
-        })),
-    [negotiations],
-  );
+  function openNotification(item: NotificationItem) {
+    if (item.type === 'NEGOTIATION_REQUEST') {
+      markOne.mutate(item.id, {
+        onSuccess: () => {
+          setShowNotifications(false);
+          navigate('/negotiations');
+        },
+      });
+      return;
+    }
 
-  const notifications = [...requestNotifications, ...liveMessages]
-    .filter((item) => !readIds.has(item.id))
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-
-  const clearNotifications = () => {
-    setReadIds((previous) =>
-      new Set([...previous, ...notifications.map((item) => item.id)]),
-    );
-  };
+    // 채팅 알림은 해당 방에서 메시지를 조회한 뒤 읽음 처리한다.
+    setShowNotifications(false);
+    navigate(`/negotiations/${item.roomId}`);
+  }
 
   const managerName = isPending 
         ? '불러오는 중...' 
@@ -128,20 +117,17 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
                   <X size={14} />
                 </button>
               </div>
-              {notifications.length ? (
+              {notificationsPending ? (
+                <p>알림을 불러오는 중...</p>
+              ) : notificationsError ? (
+                <p role="alert">알림을 불러오지 못했습니다.</p>
+              ) : notifications.length ? (
                 notifications.map((item) => (
                   <button
                     key={item.id}
                     className={styles.notificationItem}
-                    onClick={() => {
-                      setReadIds((previous) => new Set(previous).add(item.id));
-                      setShowNotifications(false);
-                      navigate(
-                        item.id.startsWith('request-')
-                          ? '/negotiations'
-                          : `/negotiations/${item.roomId}`,
-                      );
-                    }}
+                    disabled={markOne.isPending}
+                    onClick={() => openNotification(item)}
                   >
                     <strong>{item.companyName}</strong>
                     <span>{item.text}</span>
@@ -150,7 +136,14 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
               ) : (
                 <p>새 알림이 없습니다.</p>
               )}
-              <button className={styles.readAll} onClick={clearNotifications}>
+              {(markOne.isError || markAll.isError) && (
+                <p role="alert">알림을 읽음 처리하지 못했습니다.</p>
+              )}
+              <button
+                className={styles.readAll}
+                disabled={markAll.isPending || notifications.length === 0}
+                onClick={() => markAll.mutate()}
+              >
                 모두 읽음 처리
               </button>
             </div>
