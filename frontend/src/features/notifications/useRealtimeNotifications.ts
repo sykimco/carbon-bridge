@@ -1,32 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Client } from '@stomp/stompjs';
 import axios from 'axios';
 
 import { negotiationKeys } from '../negotiations/negotiationQueries';
+import type { NotificationItem } from './notificationApi';
+import { notificationKeys } from './notificationQueries';
 
-export interface RealtimeNotification {
-  id: string;
-  type: 'NEGOTIATION_REQUEST' | 'CHAT_MESSAGE';
-  roomId: number;
-  companyName: string;
-  text: string;
-  createdAt: string;
-}
-
-export function useRealtimeNotifications(
-  enabled: boolean,
-  pathname: string,
-  onNotification: (notification: RealtimeNotification) => void,
-) {
+export function useRealtimeNotifications(enabled: boolean) {
   const queryClient = useQueryClient();
-  const pathnameRef = useRef(pathname);
-  const callbackRef = useRef(onNotification);
-
-  useEffect(() => {
-    pathnameRef.current = pathname;
-    callbackRef.current = onNotification;
-  }, [pathname, onNotification]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -52,29 +34,24 @@ export function useRealtimeNotifications(
             if (cancelled) return;
 
             client?.subscribe('/user/queue/notifications', (frame) => {
-              const notification = JSON.parse(
-                frame.body,
-              ) as RealtimeNotification;
+              const notification = JSON.parse(frame.body) as NotificationItem;
+
+              void queryClient.invalidateQueries({
+                queryKey: notificationKeys.unread,
+              });
 
               if (notification.type === 'NEGOTIATION_REQUEST') {
                 void queryClient.invalidateQueries({
                   queryKey: negotiationKeys.list,
                 });
-                return;
               }
 
-              // 내가 지금 이 채팅방을 보고 있다면 상단 알림은 띄우지 않는다.
-              if (
-                pathnameRef.current ===
-                `/negotiations/${notification.roomId}`
-              ) {
-                return;
-              }
-
-              callbackRef.current(notification);
             });
 
-            // 재연결 중 놓친 협의 요청은 DB 목록으로 복구한다.
+            // 재연결 중 놓친 알림과 협의 요청을 서버에서 복구한다.
+            void queryClient.invalidateQueries({
+              queryKey: notificationKeys.unread,
+            });
             void queryClient.invalidateQueries({
               queryKey: negotiationKeys.list,
             });
