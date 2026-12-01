@@ -64,8 +64,7 @@ public class NegotiationRequestService {
                 try {
                         NegotiationRoom room = rooms.saveAndFlush(
                                         new NegotiationRoom(post, requester, recipient));
-                        notifications.negotiationRequested(room.getId(), requester.getCompanyName(),
-                                        recipient.getUser().getLoginId());
+                        notifications.negotiationRequested(room, recipient);
                         return NegotiationRequestResponse.from(room);
                 } catch (DataIntegrityViolationException error) {
                         // 거의 동시에 두 번 요청한 경우 DB 고유 제약이 마지막으로 막는다.

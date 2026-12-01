@@ -1,76 +1,69 @@
 package com.carbonbridge.notification;
 
+import com.carbonbridge.chat.entity.ChatMessage;
+import com.carbonbridge.company.entity.Company;
+import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import com.carbonbridge.notification.dto.NotificationResponse;
+import com.carbonbridge.notification.entity.Notification;
+import com.carbonbridge.notification.repository.NotificationRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import java.time.LocalDateTime;
-
 @Component
 public class NotificationPublisher {
+    private final NotificationRepository notifications;
     private final ApplicationEventPublisher events;
     private final SimpMessagingTemplate messaging;
 
     public NotificationPublisher(
+            NotificationRepository notifications,
             ApplicationEventPublisher events,
             SimpMessagingTemplate messaging) {
+        this.notifications = notifications;
         this.events = events;
         this.messaging = messaging;
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void negotiationRequested(
-            Long roomId,
-            String requesterCompanyName,
-            String recipientLoginId) {
+            NegotiationRoom room,
+            Company recipient) {
+        Notification saved = notifications.save(
+                Notification.request(recipient, room));
+
         events.publishEvent(new Delivery(
-                recipientLoginId,
-                new NotificationMessage(
-                        "request-" + roomId,
-                        "NEGOTIATION_REQUEST",
-                        roomId,
-                        requesterCompanyName,
-                        "거래 협의를 요청했습니다.",
-                        LocalDateTime.now())));
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void chatReceived(
-            Long messageId,
-            Long roomId,
-            String senderCompanyName,
-            String recipientLoginId) {
+            ChatMessage message,
+            Company recipient) {
+        Notification saved = notifications.save(
+                Notification.chat(recipient, message));
+
         events.publishEvent(new Delivery(
-                recipientLoginId,
-                new NotificationMessage(
-                        "chat-" + messageId,
-                        "CHAT_MESSAGE",
-                        roomId,
-                        senderCompanyName,
-                        "새 메시지를 보냈습니다.",
-                        LocalDateTime.now())));
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
     }
 
-    // 협의 요청·채팅 저장 트랜잭션이 성공한 뒤에만 전송
+    // 협의방·채팅 메시지·알림 저장이 모두 커밋된 뒤에만 전송한다.
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void deliver(Delivery delivery) {
         messaging.convertAndSendToUser(
                 delivery.recipientLoginId(),
                 "/queue/notifications",
-                delivery.message());
-    }
-
-    public record NotificationMessage(
-            String id,
-            String type,
-            Long roomId,
-            String companyName,
-            String text,
-            LocalDateTime createdAt) {
+                delivery.notification());
     }
 
     private record Delivery(
             String recipientLoginId,
-            NotificationMessage message) {
+            NotificationResponse notification) {
     }
 }

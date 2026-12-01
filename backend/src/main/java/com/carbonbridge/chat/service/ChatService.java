@@ -87,8 +87,7 @@ public class ChatService {
                                 new ChatMessage(room, me, content));
 
                 Company recipient = otherCompany(room, me);
-                notifications.chatReceived(saved.getId(), room.getId(), me.getCompanyName(),
-                                recipient.getUser().getLoginId());
+                notifications.chatReceived(saved, recipient);
 
                 return new ChatDelivery(
                                 toResponse(saved),
