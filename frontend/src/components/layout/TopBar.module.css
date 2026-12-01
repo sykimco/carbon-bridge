@@ -103,6 +103,28 @@
   font-size: 11px;
   line-height: 1.5;
 }
+.notificationItem {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.notificationItem:hover {
+  background: #f8faf8;
+}
+.notificationItem strong,
+.notificationItem span {
+  display: block;
+  font-size: 11px;
+}
+.notificationItem span {
+  margin-top: 3px;
+  color: var(--color-muted);
+}
 .readAll {
   width: 100%;
   background: #f8faf8;
@@ -218,6 +240,28 @@
 }
 .profile small {
   font-size: 7px;
+}
+.notificationItem {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.notificationItem:hover {
+  background: #f8faf8;
+}
+.notificationItem strong,
+.notificationItem span {
+  display: block;
+  font-size: 11px;
+}
+.notificationItem span {
+  margin-top: 3px;
+  color: var(--color-muted);
 }
 @media (max-width: 900px) {
   .header {

@@ -42,10 +42,11 @@ export function useRequestNegotiation() {
   });
 }
 
-export function useMyNegotiations() {
+export function useMyNegotiations(enabled = true) {
   return useQuery({
     queryKey: negotiationKeys.list,
     queryFn: getMyNegotiations,
+    enabled,
     refetchInterval: 10_000, // 다른 기업의 요청·응답을 최대 약 10초 뒤 반영
   });
 }

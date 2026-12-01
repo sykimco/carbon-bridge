@@ -1,8 +1,14 @@
 import { useState } from 'react';
+import { useRealtimeNotifications } from '../../features/notifications/useRealtimeNotifications';
+import {
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useUnreadNotifications,
+} from '../../features/notifications/notificationQueries';
+import type { NotificationItem } from '../../features/notifications/notificationApi';
 import { Bell, ChevronDown, ListFilter, Search, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { usePrototype } from '../../app/PrototypeContext';
 import { useMyCompany } from '../../features/company/companyQueries';
 import styles from './TopBar.module.css';
 
@@ -13,11 +19,35 @@ interface TopBarProps {
 export function TopBar({ onOpenMenu }: TopBarProps) {
   const { pathname: path } = useLocation();
   const navigate = useNavigate();
-  const { notifications, clearNotifications } = usePrototype();
   const [showNotifications, setShowNotifications] = useState(false);
   const [search, setSearch] = useState('');
 
   const {data: company, isPending, isError} = useMyCompany();
+  const {
+    data: notifications = [],
+    isPending: notificationsPending,
+    isError: notificationsError,
+  } = useUnreadNotifications(!!company);
+  const markOne = useMarkNotificationRead();
+  const markAll = useMarkAllNotificationsRead();
+
+  useRealtimeNotifications(!!company);
+
+  function openNotification(item: NotificationItem) {
+    if (item.type === 'NEGOTIATION_REQUEST') {
+      markOne.mutate(item.id, {
+        onSuccess: () => {
+          setShowNotifications(false);
+          navigate('/negotiations');
+        },
+      });
+      return;
+    }
+
+    // 채팅 알림은 해당 방에서 메시지를 조회한 뒤 읽음 처리한다.
+    setShowNotifications(false);
+    navigate(`/negotiations/${item.roomId}`);
+  }
 
   const managerName = isPending 
         ? '불러오는 중...' 
@@ -87,12 +117,33 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
                   <X size={14} />
                 </button>
               </div>
-              {notifications.length ? (
-                notifications.map((item, index) => <p key={`${item}-${index}`}>{item}</p>)
+              {notificationsPending ? (
+                <p>알림을 불러오는 중...</p>
+              ) : notificationsError ? (
+                <p role="alert">알림을 불러오지 못했습니다.</p>
+              ) : notifications.length ? (
+                notifications.map((item) => (
+                  <button
+                    key={item.id}
+                    className={styles.notificationItem}
+                    disabled={markOne.isPending}
+                    onClick={() => openNotification(item)}
+                  >
+                    <strong>{item.companyName}</strong>
+                    <span>{item.text}</span>
+                  </button>
+                ))
               ) : (
                 <p>새 알림이 없습니다.</p>
               )}
-              <button className={styles.readAll} onClick={clearNotifications}>
+              {(markOne.isError || markAll.isError) && (
+                <p role="alert">알림을 읽음 처리하지 못했습니다.</p>
+              )}
+              <button
+                className={styles.readAll}
+                disabled={markAll.isPending || notifications.length === 0}
+                onClick={() => markAll.mutate()}
+              >
                 모두 읽음 처리
               </button>
             </div>
