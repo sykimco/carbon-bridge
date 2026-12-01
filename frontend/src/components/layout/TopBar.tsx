@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useMyNegotiations } from '../../features/negotiations/negotiationQueries';
+import {
+  useRealtimeNotifications,
+  type RealtimeNotification,
+} from '../../features/notifications/useRealtimeNotifications';
 import { Bell, ChevronDown, ListFilter, Search, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { usePrototype } from '../../app/PrototypeContext';
 import { useMyCompany } from '../../features/company/companyQueries';
 import styles from './TopBar.module.css';
 
@@ -13,11 +17,48 @@ interface TopBarProps {
 export function TopBar({ onOpenMenu }: TopBarProps) {
   const { pathname: path } = useLocation();
   const navigate = useNavigate();
-  const { notifications, clearNotifications } = usePrototype();
   const [showNotifications, setShowNotifications] = useState(false);
   const [search, setSearch] = useState('');
 
   const {data: company, isPending, isError} = useMyCompany();
+  const { data: negotiations = [] } = useMyNegotiations(!!company);
+  const [liveMessages, setLiveMessages] = useState<RealtimeNotification[]>([]);
+  const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
+
+  useRealtimeNotifications(!!company, path, (notification) => {
+    setLiveMessages((previous) =>
+      previous.some((item) => item.id === notification.id)
+        ? previous
+        : [notification, ...previous],
+    );
+  });
+
+  const requestNotifications = useMemo(
+    () =>
+      negotiations
+        .filter((room) => room.status === 'PENDING' && !room.requester)
+        .map((room) => ({
+          id: `request-${room.id}`,
+          roomId: room.id,
+          companyName: room.counterpartyCompanyName,
+          text: '거래 협의를 요청했습니다.',
+          createdAt: room.updatedAt,
+        })),
+    [negotiations],
+  );
+
+  const notifications = [...requestNotifications, ...liveMessages]
+    .filter((item) => !readIds.has(item.id))
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+
+  const clearNotifications = () => {
+    setReadIds((previous) =>
+      new Set([...previous, ...notifications.map((item) => item.id)]),
+    );
+  };
 
   const managerName = isPending 
         ? '불러오는 중...' 
@@ -88,7 +129,24 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
                 </button>
               </div>
               {notifications.length ? (
-                notifications.map((item, index) => <p key={`${item}-${index}`}>{item}</p>)
+                notifications.map((item) => (
+                  <button
+                    key={item.id}
+                    className={styles.notificationItem}
+                    onClick={() => {
+                      setReadIds((previous) => new Set(previous).add(item.id));
+                      setShowNotifications(false);
+                      navigate(
+                        item.id.startsWith('request-')
+                          ? '/negotiations'
+                          : `/negotiations/${item.roomId}`,
+                      );
+                    }}
+                  >
+                    <strong>{item.companyName}</strong>
+                    <span>{item.text}</span>
+                  </button>
+                ))
               ) : (
                 <p>새 알림이 없습니다.</p>
               )}
