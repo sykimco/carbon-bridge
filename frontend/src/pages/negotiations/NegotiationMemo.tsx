@@ -1,29 +1,31 @@
 import type { FormEvent } from 'react';
 import { MessageSquareText, Send } from 'lucide-react';
-
-import type { Negotiation } from '../../shared/types';
-
+import type { ChatMessage } from '../../features/chat/chatApi';
 import styles from './NegotiationMemo.module.css';
 
-const demoCompany = '탄소브릿지 데모기업';
-
 interface NegotiationMemoProps {
-  room: Negotiation;
-  currentCompany: string;
+  messages: ChatMessage[];
+  myCompanyId: number;
   otherCompany: string;
   message: string;
   setMessage: (message: string) => void;
-  isActive: boolean;
-  onSubmit: (event: FormEvent) => void;
+  connected: boolean;
+  connectionError: boolean;
+  messagesError: boolean;
+  sendError: string;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
 export function NegotiationMemo({
-  room,
-  currentCompany,
+  messages,
+  myCompanyId,
   otherCompany,
   message,
   setMessage,
-  isActive,
+  connected,
+  connectionError,
+  messagesError,
+  sendError,
   onSubmit,
 }: NegotiationMemoProps) {
   return (
@@ -35,53 +37,42 @@ export function NegotiationMemo({
           <span>상대 기업과의 대화 · {otherCompany}</span>
         </div>
       </div>
-      <div className={styles.messages}>
-        {room.messages.map((item) =>
-          item.author === 'system' ? (
-            <div className={styles.systemMessage} key={item.id}>
-              {item.text}
-              <small>{item.time}</small>
-            </div>
-          ) : (
+      <div className={styles.messages} role="log" aria-live="polite">
+        {messagesError && <p role="alert">메시지를 불러오지 못했습니다.</p>}
+        {messages.map((item) => {
+          const mine = item.senderCompanyId === myCompanyId;
+          return (
             <div
-              className={`${styles.message} ${
-                (item.author === 'me') === (currentCompany === demoCompany) ? styles.myMessage : ''
-              }`}
+              className={`${styles.message} ${mine ? styles.myMessage : ''}`}
               key={item.id}
             >
               <div className={styles.messageAuthor}>
-                <span>
-                  {(item.author === 'me') === (currentCompany === demoCompany)
-                    ? '나'
-                    : otherCompany.slice(0, 1)}
-                </span>
-                <strong>
-                  {(item.author === 'me') === (currentCompany === demoCompany)
-                    ? currentCompany
-                    : otherCompany}
-                </strong>
-                <small>{item.time}</small>
+                <span>{mine ? '나' : otherCompany.slice(0, 1)}</span>
+                <strong>{mine ? '나' : item.senderCompanyName}</strong>
+                <small>{new Date(item.createdAt).toLocaleString('ko-KR')}</small>
               </div>
-              <p>{item.text}</p>
+              <p>{item.content}</p>
             </div>
-          ),
-        )}
+          );
+        })}
       </div>
+      {connectionError && <p role="alert">채팅 연결에 문제가 있습니다. 재연결 중입니다.</p>}
+      {sendError && <p role="alert">{sendError}</p>}
       <form className={styles.chatForm} onSubmit={onSubmit}>
         <div>
           <input
             value={message}
-            maxLength={500}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="메시지를 입력하세요..."
-            disabled={!isActive}
+            maxLength={2000}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder={connected ? '메시지를 입력하세요...' : '채팅 연결 중...'}
+            disabled={!connected}
             aria-label="협의 메시지"
           />
-          <button type="submit" disabled={!isActive || !message.trim()} aria-label="메시지 전송">
+          <button type="submit" disabled={!connected || !message.trim()} aria-label="메시지 전송">
             <Send size={15} />
           </button>
         </div>
-        <span>{message.length} / 500</span>
+        <span>{message.length} / 2000</span>
       </form>
     </section>
   );
