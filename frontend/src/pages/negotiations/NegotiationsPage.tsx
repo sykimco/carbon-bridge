@@ -163,7 +163,7 @@ export function NegotiationsPage() {
                         : room.status === 'REJECTED'
                           ? `협의 요청이 거절되었습니다.${room.rejectionReason ? ` 사유: ${room.rejectionReason}` : ''}`
                           : room.status === 'ACTIVE'
-                            ? '협의 요청이 수락되었습니다. 채팅 기능은 준비 중입니다.'
+                            ? '협의 요청이 수락되었습니다. 채팅방에서 대화를 시작할 수 있습니다.'
                             : statusLabel[room.status]}
                   </span>
                 </div>
@@ -192,7 +192,11 @@ export function NegotiationsPage() {
                       요청 취소
                     </Button>
                   )}
-                  {room.status === 'ACTIVE' && <span>채팅 기능 준비 중</span>}
+                  {room.status === 'ACTIVE' && (
+                    <Button onClick={() => navigate(`/negotiations/${room.id}`)}>
+                      채팅방 열기
+                    </Button>
+                  )}
                 </div>
               </div>
             );

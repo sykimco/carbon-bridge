@@ -49,7 +49,14 @@
   margin-top: 2px;
 }
 .message {
-  max-width: 100%;
+  align-self: flex-start;
+  max-width: 85%;
+}
+.myMessage {
+  align-self: flex-end;
+}
+.myMessage .messageAuthor {
+  justify-content: flex-end;
 }
 .messageAuthor {
   display: flex;
@@ -92,6 +99,7 @@
   background: #daddda;
 }
 .myMessage p {
+  margin: 4px 24px 0 0;
   background: #ebedeb;
 }
 .chatForm {
