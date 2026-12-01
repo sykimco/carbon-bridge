@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, CircleHelp, Leaf, Send, ShieldCheck, X } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useChatMessages, useChatRoom } from '../../features/chat/chatQueries';
 import { useChatSocket } from '../../features/chat/useChatSocket';
+import {
+  useMarkRoomMessagesRead,
+  useUnreadNotifications,
+} from '../../features/notifications/notificationQueries';
 import { NegotiationCompanyCard } from './NegotiationCompanyCard';
 import { NegotiationMemo } from './NegotiationMemo';
 import styles from './NegotiationRoomPage.module.css';
@@ -17,6 +21,9 @@ export function NegotiationRoomPage() {
   const validId = Number.isSafeInteger(roomId) && roomId > 0;
   const roomQuery = useChatRoom(roomId);
   const messagesQuery = useChatMessages(roomId, !!roomQuery.data);
+  const unreadQuery = useUnreadNotifications(!!roomQuery.data);
+  const markRoomRead = useMarkRoomMessagesRead();
+  const lastRequestedBatch = useRef('');
   const { connected, connectionError, send } = useChatSocket(roomId, !!roomQuery.data);
   const [message, setMessage] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -28,6 +35,55 @@ export function NegotiationRoomPage() {
     setQuantity(String(roomQuery.data.listingQuantity));
     setPrice(String(roomQuery.data.listingUnitPrice));
   }, [roomQuery.data]);
+
+  useEffect(() => {
+    if (
+      !validId ||
+      !messagesQuery.isSuccess ||
+      !unreadQuery.isSuccess ||
+      markRoomRead.isPending
+    ) {
+      return;
+    }
+
+    const visibleIds = new Set(messagesQuery.data.map((item) => item.id));
+    const messageIds = unreadQuery.data
+      .filter(
+        (item) =>
+          item.type === 'CHAT_MESSAGE' &&
+          item.roomId === roomId &&
+          item.chatMessageId !== null &&
+          visibleIds.has(item.chatMessageId),
+      )
+      .map((item) => item.chatMessageId as number);
+
+    if (messageIds.length === 0) {
+      lastRequestedBatch.current = '';
+      return;
+    }
+
+    const batch = `${roomId}:${messageIds.join(',')}`;
+    if (lastRequestedBatch.current === batch) return;
+    lastRequestedBatch.current = batch;
+
+    markRoomRead.mutate(
+      { roomId, messageIds },
+      {
+        onError: () => {
+          lastRequestedBatch.current = '';
+        },
+      },
+    );
+  }, [
+    roomId,
+    validId,
+    messagesQuery.isSuccess,
+    messagesQuery.data,
+    unreadQuery.isSuccess,
+    unreadQuery.data,
+    markRoomRead.isPending,
+    markRoomRead.mutate,
+  ]);
 
   function submitMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
