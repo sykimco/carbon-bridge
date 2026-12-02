@@ -34,6 +34,9 @@ export function useSubmitProposal(roomId: number) {
           queryKey: proposalKeys.history(roomId),
         }),
         queryClient.invalidateQueries({
+          queryKey: ['negotiations', roomId, 'consent'],
+        }),
+        queryClient.invalidateQueries({
           queryKey: negotiationKeys.list,
         }),
         queryClient.invalidateQueries({
