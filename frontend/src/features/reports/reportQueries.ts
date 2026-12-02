@@ -3,6 +3,7 @@ import {
   getAdminReport,
   getAdminReports,
   resolveAdminReport,
+  startAdminReportReview,
   type ResolveReportRequest,
 } from './reportApi';
 
@@ -40,6 +41,17 @@ export function useResolveReport() {
     }) => resolveAdminReport(id, request),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: reportKeys.all });
+    },
+  });
+}
+
+export function useStartReportReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: startAdminReportReview,
+    onSuccess: (report) => {
+      queryClient.setQueryData(reportKeys.detail(report.id), report);
+      void queryClient.invalidateQueries({ queryKey: reportKeys.list });
     },
   });
 }
