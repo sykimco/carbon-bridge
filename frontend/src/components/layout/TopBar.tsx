@@ -34,6 +34,17 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
   useRealtimeNotifications(!!company);
 
   function openNotification(item: NotificationItem) {
+    if (item.type === 'INQUIRY_ANSWERED') {
+      if (item.inquiryId === null) return;
+      markOne.mutate(item.id, {
+        onSuccess: () => {
+          setShowNotifications(false);
+          navigate(`/support/inquiries/${item.inquiryId}`);
+        },
+      });
+      return;
+    }
+
     if (item.type === 'NEGOTIATION_REQUEST') {
       markOne.mutate(item.id, {
         onSuccess: () => {

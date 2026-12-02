@@ -2,12 +2,13 @@ import axios from 'axios';
 
 export interface NotificationItem {
   id: number;
-  type: 'NEGOTIATION_REQUEST' | 'NEGOTIATION_ACCEPTED' | 'CHAT_MESSAGE' | 'PROPOSAL_SUBMITTED' | 'CONSENT_GIVEN' | 'AGREEMENT_COMPLETED';
-  roomId: number;
+  type: 'NEGOTIATION_REQUEST' | 'NEGOTIATION_ACCEPTED' | 'CHAT_MESSAGE' | 'PROPOSAL_SUBMITTED' | 'CONSENT_GIVEN' | 'AGREEMENT_COMPLETED'|'INQUIRY_ANSWERED';
+  roomId: number | null;
   chatMessageId: number | null;
   proposalId: number | null;
   companyName: string;
   text: string;
+  inquiryId: number | null;
   createdAt: string;
 }
 
