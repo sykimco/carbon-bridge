@@ -13,7 +13,7 @@ import { AdminReportsSection } from './components/AdminReportsSection';
 export default function AdminPage() {
   const { pathname: path } = useLocation();
   const { listings, inquiries } = usePrototype();
-  const [approved, setApproved] = useState<number[]>([]);
+  const [approved] = useState<number[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
   const section = path.split('/')[2] || 'dashboard';
 
@@ -33,8 +33,6 @@ export default function AdminPage() {
       )}
       {section === 'companies' && (
         <AdminCompaniesSection
-          approved={approved}
-          setApproved={setApproved}
           selectedCompany={selectedCompany}
           setSelectedCompany={setSelectedCompany}
         />
