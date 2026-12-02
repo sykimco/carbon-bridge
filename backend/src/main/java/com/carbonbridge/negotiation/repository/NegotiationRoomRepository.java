@@ -17,6 +17,10 @@ import java.util.Optional;
 public interface NegotiationRoomRepository
                 extends JpaRepository<NegotiationRoom, Long> {
 
+        @Query("select count(room) from NegotiationRoom room where room.status = :status and (room.requesterCompany.id = :companyId or room.recipientCompany.id = :companyId)")
+        long countForCompanyByStatus(@Param("companyId") Long companyId,
+                                     @Param("status") NegotiationRoom.Status status);
+
         // 동일 매물에 대한 기업의 협의 요청 중복확인
         boolean existsByPost_IdAndRequesterCompany_Id(
                         Long postId, Long requesterCompanyId);

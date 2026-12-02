@@ -8,11 +8,12 @@ import { AdminDashboardSection } from './components/AdminDashboardSection';
 import { AdminInquiriesSection } from './components/AdminInquiriesSection';
 import { AdminListingsSection } from './components/AdminListingsSection';
 import { AdminNoticesSection } from './components/AdminNoticesSection';
+import { AdminReportsSection } from './components/AdminReportsSection';
 
 export default function AdminPage() {
   const { pathname: path } = useLocation();
   const { listings, inquiries } = usePrototype();
-  const [approved, setApproved] = useState<number[]>([]);
+  const [approved] = useState<number[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
   const section = path.split('/')[2] || 'dashboard';
 
@@ -21,7 +22,6 @@ export default function AdminPage() {
       <PageHeading
         eyebrow="ADMIN CONSOLE"
         title="관리자 워크스페이스"
-        description="기업 인증과 거래 게시물, 고객 문의를 관리하는 데모 화면입니다."
       />
       {section === 'dashboard' && (
         <AdminDashboardSection
@@ -33,15 +33,14 @@ export default function AdminPage() {
       )}
       {section === 'companies' && (
         <AdminCompaniesSection
-          approved={approved}
-          setApproved={setApproved}
           selectedCompany={selectedCompany}
           setSelectedCompany={setSelectedCompany}
         />
       )}
-      {section === 'listings' && <AdminListingsSection listings={listings} />}
+      {section === 'listings' && <AdminListingsSection />}
       {section === 'inquiries' && <AdminInquiriesSection />}
       {section === 'notices' && <AdminNoticesSection />}
+      {section === 'reports' && <AdminReportsSection/>}
     </>
   );
 }

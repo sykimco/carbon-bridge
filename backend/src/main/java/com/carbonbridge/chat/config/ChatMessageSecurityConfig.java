@@ -31,6 +31,7 @@ public class ChatMessageSecurityConfig {
                         "/user/queue/notifications",
                         "/user/queue/negotiations")
                 .hasRole("COMPANY")
+                .simpSubscribeDestMatchers("/topic/notices").hasRole("COMPANY")
                 .simpTypeMatchers(MESSAGE, SUBSCRIBE).denyAll()
                 .anyMessage().denyAll()
                 .build();

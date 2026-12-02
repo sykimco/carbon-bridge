@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Client } from '@stomp/stompjs';
 import axios from 'axios';
-
+import { noticeKeys } from '../notices/noticeQueries';
 import { negotiationKeys } from '../negotiations/negotiationQueries';
+import { inquiryKeys } from '../inquiries/inquiryQueries';
 import type { NotificationItem } from './notificationApi';
 import { notificationKeys } from './notificationQueries';
 
@@ -46,6 +47,20 @@ export function useRealtimeNotifications(enabled: boolean) {
                 });
               }
 
+              if (notification.type === 'INQUIRY_ANSWERED') {
+                void queryClient.invalidateQueries({ queryKey: inquiryKeys.mine });
+                if (notification.inquiryId !== null) {
+                  void queryClient.invalidateQueries({
+                    queryKey: inquiryKeys.detail(notification.inquiryId),
+                  });
+                }
+              }
+
+            });
+
+            //접속 중 관리자가 공지를 바꾸면 목록 다시 조회
+            client?.subscribe('/topic/notices', () => {
+              void queryClient.invalidateQueries({ queryKey: noticeKeys.all });
             });
 
             // 재연결 중 놓친 알림과 협의 요청을 서버에서 복구한다.
@@ -55,6 +70,11 @@ export function useRealtimeNotifications(enabled: boolean) {
             void queryClient.invalidateQueries({
               queryKey: negotiationKeys.list,
             });
+            void queryClient.invalidateQueries({ queryKey: inquiryKeys.mine });
+            void queryClient.invalidateQueries({ queryKey: ['inquiries', 'detail'] });
+
+            //접속이 끊긴 사이 바뀐 공지 복구
+            void queryClient.invalidateQueries({ queryKey: noticeKeys.all });
           },
         });
 

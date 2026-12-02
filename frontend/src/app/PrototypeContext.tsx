@@ -2,9 +2,8 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 import {
   initialListings,
   initialNegotiations,
-  notices as initialNotices,
 } from '../shared/mockData';
-import type { Listing, Message, Negotiation, Notice, Proposal } from '../shared/types';
+import type { Listing, Message, Negotiation, Proposal } from '../shared/types';
 import { loadInquiries, type Inquiry, type InquiryReply } from '../pages/support/supportData';
 import { DEMO_COMPANY, getNegotiationParticipants } from '../shared/negotiationParticipants';
 
@@ -13,7 +12,6 @@ interface PrototypeState {
   negotiations: Negotiation[];
   previewCompany: string;
   setPreviewCompany: (company: string) => void;
-  notices: Notice[];
   inquiries: Inquiry[];
   notifications: string[];
   createListing: (
@@ -23,9 +21,6 @@ interface PrototypeState {
   deleteListing: (id: number) => void;
   hideListing: (id: number, reason: string) => void;
   restoreListing: (id: number) => void;
-  createNotice: (value: Pick<Notice, 'title' | 'body' | 'important'>) => number;
-  updateNotice: (id: number, value: Pick<Notice, 'title' | 'body' | 'important'>) => void;
-  deleteNotice: (id: number) => void;
   createInquiry: (value: Pick<Inquiry, 'type' | 'title' | 'body'>) => number;
   addInquiryReply: (inquiryId: number, body: string) => void;
   updateInquiryReply: (inquiryId: number, replyId: number, body: string) => void;
@@ -67,7 +62,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const setPreviewCompany = (company: string) => {
     if (import.meta.env.DEV) setPreviewCompanyState(company);
   };
-  const [notices, setNotices] = useState<Notice[]>(() => getStored('cb-notices', initialNotices));
   const [inquiries, setInquiries] = useState<Inquiry[]>(loadInquiries);
   const [notifications, setNotifications] = useState<string[]>([
     '한빛제철에서 새로운 메시지를 보냈습니다.',
@@ -80,10 +74,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const saveNegotiations = (next: Negotiation[]) => {
     setNegotiations(next);
     localStorage.setItem('cb-negotiations', JSON.stringify(next));
-  };
-  const saveNotices = (next: Notice[]) => {
-    setNotices(next);
-    localStorage.setItem('cb-notices', JSON.stringify(next));
   };
   const saveInquiries = (next: Inquiry[]) => {
     setInquiries(next);
@@ -146,22 +136,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
           : item,
       ),
     );
-  const createNotice: PrototypeState['createNotice'] = (value) => {
-    const id = Math.max(0, ...notices.map((item) => item.id)) + 1;
-    saveNotices([
-      {
-        ...value,
-        id,
-        date: today(),
-      },
-      ...notices,
-    ]);
-    return id;
-  };
-  const updateNotice: PrototypeState['updateNotice'] = (id, value) =>
-    saveNotices(notices.map((item) => (item.id === id ? { ...item, ...value } : item)));
-  const deleteNotice: PrototypeState['deleteNotice'] = (id) =>
-    saveNotices(notices.filter((item) => item.id !== id));
   const createInquiry: PrototypeState['createInquiry'] = (value) => {
     const id = Math.max(Date.now(), ...inquiries.map((item) => item.id + 1));
     saveInquiries([
@@ -357,7 +331,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       negotiations,
       previewCompany,
       setPreviewCompany,
-      notices,
       inquiries,
       notifications,
       createListing,
@@ -365,9 +338,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       deleteListing,
       hideListing,
       restoreListing,
-      createNotice,
-      updateNotice,
-      deleteNotice,
       createInquiry,
       addInquiryReply,
       updateInquiryReply,
@@ -379,7 +349,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       sendProposal,
       clearNotifications: () => setNotifications([]),
     }),
-    [listings, negotiations, notices, inquiries, notifications, previewCompany],
+    [listings, negotiations, inquiries, notifications, previewCompany],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

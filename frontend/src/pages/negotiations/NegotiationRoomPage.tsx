@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, CircleHelp, Leaf, Send, ShieldCheck, X } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, CircleHelp, Leaf, MoreHorizontal, Send, ShieldCheck, X } from 'lucide-react';
 import type { Proposal as CardProposal } from '../../shared/types';
 import type { Proposal as SavedProposal } from '../../features/negotiations/proposalApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -19,6 +20,8 @@ import { useProposals,useSubmitProposal } from '../../features/negotiations/prop
 import { useConsentState, useGiveConsent } from '../../features/negotiations/consentQueries';
 import { useNegotiationEvents } from '../../features/negotiations/useNegotiationEvents';
 import { ProposalConfirmModal } from './component/ProposalConfirmModal';
+import { submitReport } from '../../features/reports/reportApi';
+import { ReportModal } from './component/ReportModal';
 import styles from './NegotiationRoomPage.module.css';
 
 export function NegotiationRoomPage() {
@@ -47,6 +50,11 @@ export function NegotiationRoomPage() {
   const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [proposalError, setProposalError] = useState('');
   const [consentError, setConsentError] = useState('');
+  const [reportMenuOpen, setReportMenuOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const reportMutation = useMutation({
+    mutationFn: (request: Parameters<typeof submitReport>[1]) => submitReport(roomId, request),
+  });
 
   useNegotiationEvents(
     roomId,
@@ -372,6 +380,29 @@ export function NegotiationRoomPage() {
           <h1>1:1 거래 협의</h1>
           <p>{room.counterpartyCompanyName}과의 협의 공간입니다.</p>
         </div>
+        <div className={styles.reportMenu}>
+          <button
+            type="button"
+            className={styles.reportMenuButton}
+            aria-label="협의실 메뉴"
+            aria-expanded={reportMenuOpen}
+            onClick={() => setReportMenuOpen((open) => !open)}
+          >
+            <MoreHorizontal size={19} />
+          </button>
+          {reportMenuOpen && (
+            <button
+              type="button"
+              className={styles.reportMenuItem}
+              onClick={() => {
+                setReportMenuOpen(false);
+                setReportModalOpen(true);
+              }}
+            >
+              상대 기업 신고
+            </button>
+          )}
+        </div>
         <button
           className={styles.close}
           onClick={() => navigate(returnTo?.startsWith('/') ? returnTo : '/negotiations')}
@@ -504,6 +535,18 @@ export function NegotiationRoomPage() {
           <span>채팅과 제안 이력은 저장됩니다. 조건 합의는 양측이 최신 조건에 동의하면 기록됩니다.</span>
         </div>
       </footer>
+      {reportModalOpen && (
+        <ReportModal
+          targetCompanyName={room.counterpartyCompanyName}
+          pending={reportMutation.isPending}
+          onClose={() => setReportModalOpen(false)}
+          onSubmit={async (request) => {
+            await reportMutation.mutateAsync(request);
+            setReportModalOpen(false);
+            setToast('신고가 접수되었습니다. 운영자가 내용을 검토합니다.');
+          }}
+        />
+      )}
       {toast && (
   <div role="status" className={styles.toast}>
     {toast}

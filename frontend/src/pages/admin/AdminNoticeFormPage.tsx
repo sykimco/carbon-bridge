@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { usePrototype } from '../../app/PrototypeContext';
+import { useCreateNotice, useNotice, useUpdateNotice } from '../../features/notices/noticeQueries';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { CardHeader } from '../../components/ui/CardHeader';
@@ -14,12 +14,15 @@ import styles from './AdminNoticePages.module.css';
 export function AdminNoticeFormPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { notices, createNotice, updateNotice } = usePrototype();
   const editing = id !== undefined;
-  const notice = notices.find((item) => item.id === Number(id));
-  const [title, setTitle] = useState(notice?.title ?? '');
-  const [body, setBody] = useState(notice?.body ?? '');
-  const [important, setImportant] = useState(notice?.important ?? false);
+  const noticeId = Number(id);
+  const noticeQuery = useNotice(noticeId);
+  const createNotice = useCreateNotice();
+  const updateNotice = useUpdateNotice();
+  const notice = noticeQuery.data;
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [important, setImportant] = useState(false);
 
   useEffect(() => {
     setTitle(notice?.title ?? '');
@@ -27,7 +30,12 @@ export function AdminNoticeFormPage() {
     setImportant(notice?.important ?? false);
   }, [notice?.id, notice?.title, notice?.body, notice?.important]);
 
-  if (editing && !notice) {
+  if (editing && (!Number.isSafeInteger(noticeId) || noticeId <= 0)) {
+    return <p role="alert">올바르지 않은 공지 번호입니다.</p>;
+  }
+  if (editing && noticeQuery.isPending) return <p>공지를 불러오는 중...</p>;
+
+  if (editing && noticeQuery.isError) {
     return (
       <Card>
         <EmptyState
@@ -39,16 +47,21 @@ export function AdminNoticeFormPage() {
     );
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedTitle = title.trim();
     const trimmedBody = body.trim();
     if (!trimmedTitle || !trimmedBody) return;
 
     const value = { title: trimmedTitle, body: trimmedBody, important };
-    const noticeId = notice ? notice.id : createNotice(value);
-    if (notice) updateNotice(notice.id, value);
-    navigate(`/admin/notices/${noticeId}`);
+    try {
+      const saved = notice
+        ? await updateNotice.mutateAsync({ id: notice.id, input: value })
+        : await createNotice.mutateAsync(value);
+      navigate(`/admin/notices/${saved.id}`);
+    } catch {
+      // 입력값을 유지하고 아래에 실패 메시지를 표시한다.
+    }
   };
 
   return (
@@ -88,7 +101,9 @@ export function AdminNoticeFormPage() {
             중요 공지로 표시
           </label>
           <div className={styles.formFooter}>
-            <span>현재 프로토타입에서는 브라우저에만 저장됩니다.</span>
+            <span role="alert">
+              {(createNotice.isError || updateNotice.isError) && '공지를 저장하지 못했습니다. 다시 시도해 주세요.'}
+            </span>
             <div className={styles.actionGroup}>
               <Button
                 type="button"
@@ -97,7 +112,9 @@ export function AdminNoticeFormPage() {
               >
                 취소
               </Button>
-              <Button type="submit">{editing ? '변경 저장' : '공지 등록'}</Button>
+              <Button type="submit" disabled={createNotice.isPending || updateNotice.isPending}>
+                {createNotice.isPending || updateNotice.isPending ? '저장 중...' : editing ? '변경 저장' : '공지 등록'}
+              </Button>
             </div>
           </div>
         </form>

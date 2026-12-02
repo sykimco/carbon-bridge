@@ -3,6 +3,7 @@ package com.carbonbridge.notification.entity;
 import com.carbonbridge.chat.entity.ChatMessage;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import com.carbonbridge.support.entity.InquiryReply;
 import com.carbonbridge.negotiation.entity.NegotiationProposal;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -19,7 +20,8 @@ public class Notification {
         CHAT_MESSAGE,
         PROPOSAL_SUBMITTED,
         CONSENT_GIVEN,
-        AGREEMENT_COMPLETED
+        AGREEMENT_COMPLETED,
+        INQUIRY_ANSWERED
     }
 
     @Id
@@ -31,9 +33,13 @@ public class Notification {
     @JoinColumn(name = "recipient_company_id")
     private Company recipientCompany;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "negotiation_id")
     private NegotiationRoom room;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "inquiry_reply_id")
+    private InquiryReply inquiryReply;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "chat_message_id")
@@ -116,5 +122,16 @@ public class Notification {
         if (readAt == null) {
             readAt = LocalDateTime.now();
         }
+    }
+
+    public static Notification inquiryAnswered(
+            Company recipient,
+            InquiryReply reply) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.inquiryReply = reply;
+        notification.type = Type.INQUIRY_ANSWERED;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
     }
 }

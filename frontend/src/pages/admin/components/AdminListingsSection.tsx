@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import { useAdminListings } from '../../../features/admin/adminListingQueries';
+import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { Badge } from '../../../components/ui/Badge';
@@ -7,28 +8,33 @@ import { Card } from '../../../components/ui/Card';
 import { CardHeader } from '../../../components/ui/CardHeader';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { amount, won } from '../../../shared/mockData';
-import type { Listing, ListingStatus, ListingVisibility } from '../../../shared/types';
+import { StatusFilter } from '../../../shared/components/StatusFilter';
+import { SearchInput } from '../../../shared/components/SearchInput';
 
 import styles from './AdminListingsSection.module.css';
 
-interface Props {
-  listings: Listing[];
-}
+type StatusFilter = 'ALL' | 'OPEN' | 'CLOSED';
+type VisibilityFilter = 'ALL' | 'PUBLIC' | 'HIDDEN';
 
-type StatusFilter = '전체' | ListingStatus;
-type VisibilityFilter = '전체' | ListingVisibility;
-
-export function AdminListingsSection({ listings }: Props) {
+export function AdminListingsSection() {
   const navigate = useNavigate();
+  const listingsQuery = useAdminListings();
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('전체');
-  const [visibility, setVisibility] = useState<VisibilityFilter>('전체');
+  const [status, setStatus] = useState<StatusFilter>('ALL');
+  const [visibility, setVisibility] = useState<VisibilityFilter>('ALL');
+
+  if (listingsQuery.isPending) return <p>게시물을 불러오는 중...</p>;
+  if (listingsQuery.isError) {
+    return <p role="alert">게시물을 불러오지 못했습니다.</p>;
+  }
+
+  const listings = listingsQuery.data;
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filtered = listings.filter(
     (item) =>
-      (status === '전체' || item.status === status) &&
-      (visibility === '전체' || (item.visibility ?? '공개') === visibility) &&
-      `${item.title} ${item.company} ${item.id} ${item.vintage}`
+      (status === 'ALL' || item.status === status) &&
+      (visibility === 'ALL' || item.visibility === visibility) &&
+      `${item.title} ${item.companyName} ${item.id} ${item.vintageYear}`
         .toLocaleLowerCase()
         .includes(normalizedQuery),
   );
@@ -40,33 +46,32 @@ export function AdminListingsSection({ listings }: Props) {
         subtitle={`전체 ${listings.length}건 · 검색 결과 ${filtered.length}건`}
       />
       <div className={styles.filters}>
-        <label className={styles.search}>
-          <Search size={14} />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="제목, 기업명, 게시물 번호 검색"
-            aria-label="게시물 검색"
-          />
-        </label>
-        <select
+        <SearchInput
+          label="게시물 검색"
+          placeholder="제목, 기업명, 게시물 번호 검색"
+          value={query}
+          onChange={setQuery}
+        />
+        <StatusFilter
+          label="모집 상태 필터"
+          options={[
+            { value: 'ALL', label: '모든 모집 상태' },
+            { value: 'OPEN', label: '모집 중' },
+            { value: 'CLOSED', label: '모집 종료' },
+          ] as const}
           value={status}
-          onChange={(event) => setStatus(event.target.value as StatusFilter)}
-          aria-label="모집 상태 필터"
-        >
-          <option value="전체">모든 모집 상태</option>
-          <option value="모집 중">모집 중</option>
-          <option value="모집 종료">모집 종료</option>
-        </select>
-        <select
+          onChange={setStatus}
+        />
+        <StatusFilter
+          label="공개 상태 필터"
+          options={[
+            { value: 'ALL', label: '모든 공개 상태' },
+            { value: 'PUBLIC', label: '공개' },
+            { value: 'HIDDEN', label: '비공개' },
+          ] as const}
           value={visibility}
-          onChange={(event) => setVisibility(event.target.value as VisibilityFilter)}
-          aria-label="공개 상태 필터"
-        >
-          <option value="전체">모든 공개 상태</option>
-          <option value="공개">공개</option>
-          <option value="비공개">비공개</option>
-        </select>
+          onChange={setVisibility}
+        />
       </div>
       {filtered.length ? (
         <div className={`${styles.tableWrap} u-scroll-x`}>
@@ -87,42 +92,43 @@ export function AdminListingsSection({ listings }: Props) {
             </thead>
             <tbody>
               {filtered.map((item) => (
-                <tr key={item.id}>
+                <tr
+                  key={item.id}
+                  className={styles.listingRow}
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`${item.title} 상세 보기`}
+                  onClick={() => navigate(`/admin/listings/${item.id}`)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') navigate(`/admin/listings/${item.id}`);
+                  }}
+                >
                   <td>
-                    <button
-                      className={styles.titleButton}
-                      onClick={() => navigate(`/admin/listings/${item.id}`)}
-                    >
+                    <span className={styles.title}>
                       <strong>{item.title}</strong>
                       <small>
-                        #{item.id} · KAU {item.vintage}
+                        #{item.id} · KAU {item.vintageYear}
                       </small>
-                    </button>
+                    </span>
                   </td>
-                  <td>{item.company}</td>
+                  <td>{item.companyName}</td>
                   <td>{item.side}</td>
                   <td>
-                    {amount(item.quantity)}t / {won(item.price)}
+                    {amount(item.quantity)}t / {won(item.unitPrice)}
                   </td>
                   <td>
-                    <Badge tone={item.status === '모집 중' ? 'green' : 'neutral'}>
+                    <Badge tone={item.status === 'OPEN' ? 'green' : 'neutral'}>
                       {item.status}
                     </Badge>
                   </td>
                   <td>
-                    <Badge tone={item.visibility === '비공개' ? 'red' : 'neutral'}>
+                    <Badge tone={item.visibility ==='HIDDEN' ? 'red' : 'neutral'}>
                       {item.visibility ?? '공개'}
                     </Badge>
                   </td>
-                  <td>{item.date}</td>
+                  <td>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td>
-                    <button
-                      className={styles.openButton}
-                      onClick={() => navigate(`/admin/listings/${item.id}`)}
-                      aria-label={`${item.title} 상세 보기`}
-                    >
-                      <ArrowRight size={14} />
-                    </button>
+                    <ArrowRight className={styles.openIcon} size={14} aria-hidden="true" />
                   </td>
                 </tr>
               ))}

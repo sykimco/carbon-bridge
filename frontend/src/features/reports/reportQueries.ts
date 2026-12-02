@@ -1,0 +1,57 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  getAdminReport,
+  getAdminReports,
+  resolveAdminReport,
+  startAdminReportReview,
+  type ResolveReportRequest,
+} from './reportApi';
+
+export const reportKeys = {
+  all: ['admin', 'reports'] as const,
+  list: ['admin', 'reports', 'list'] as const,
+  detail: (id: number) => ['admin', 'reports', 'detail', id] as const,
+};
+
+export function useAdminReports() {
+  return useQuery({
+    queryKey: reportKeys.list,
+    queryFn: getAdminReports,
+  });
+}
+
+export function useAdminReport(id: number | null) {
+  return useQuery({
+    queryKey: reportKeys.detail(id ?? 0),
+    queryFn: () => getAdminReport(id!),
+    enabled: id !== null && Number.isSafeInteger(id) && id > 0,
+  });
+}
+
+export function useResolveReport() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: number;
+      request: ResolveReportRequest;
+    }) => resolveAdminReport(id, request),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: reportKeys.all });
+    },
+  });
+}
+
+export function useStartReportReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: startAdminReportReview,
+    onSuccess: (report) => {
+      queryClient.setQueryData(reportKeys.detail(report.id), report);
+      void queryClient.invalidateQueries({ queryKey: reportKeys.list });
+    },
+  });
+}

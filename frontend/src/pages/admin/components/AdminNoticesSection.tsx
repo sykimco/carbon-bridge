@@ -1,7 +1,7 @@
 import { ArrowRight, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { usePrototype } from '../../../app/PrototypeContext';
+import { useNotices } from '../../../features/notices/noticeQueries';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
@@ -12,7 +12,7 @@ import styles from './AdminSections.module.css';
 
 export function AdminNoticesSection() {
   const navigate = useNavigate();
-  const { notices } = usePrototype();
+  const { data: notices = [], isPending, isError } = useNotices();
 
   return (
     <Card>
@@ -25,7 +25,11 @@ export function AdminNoticesSection() {
           </Button>
         }
       />
-      {notices.length ? (
+      {isPending ? (
+        <p>공지사항을 불러오는 중...</p>
+      ) : isError ? (
+        <p role="alert">공지사항을 불러오지 못했습니다.</p>
+      ) : notices.length ? (
         <div className={styles.noticeList}>
           {notices.map((notice) => (
             <button
@@ -37,7 +41,7 @@ export function AdminNoticesSection() {
                 {notice.important && <Badge tone="amber">중요</Badge>}
                 <strong>{notice.title}</strong>
               </span>
-              <span className={styles.noticeRowDate}>{notice.date}</span>
+              <span className={styles.noticeRowDate}>{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</span>
               <ArrowRight size={13} aria-hidden="true" />
             </button>
           ))}

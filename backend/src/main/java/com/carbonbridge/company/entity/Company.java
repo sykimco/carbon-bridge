@@ -4,11 +4,17 @@ package com.carbonbridge.company.entity;
 import lombok.Getter;
 import com.carbonbridge.user.entity.User;
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Getter
 @Entity
 @Table(name = "companies")
 public class Company {
+
+    public enum AccountStatus {
+        ACTIVE, SUSPENDED, BANNED
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "company_id")
@@ -32,6 +38,20 @@ public class Company {
 
     @Column(name = "address", length = 255)
     private String address;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "account_status", nullable = false, length = 20)
+    private AccountStatus accountStatus = AccountStatus.ACTIVE;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    public void suspend() {
+        if (accountStatus == AccountStatus.BANNED) {
+            throw new IllegalStateException("영구 이용제한 계정은 일시정지로 바꿀 수 없습니다.");
+        }
+        accountStatus = AccountStatus.SUSPENDED;
+    }
 
     protected Company() {
     }
