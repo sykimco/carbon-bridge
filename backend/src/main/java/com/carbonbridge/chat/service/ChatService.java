@@ -132,10 +132,11 @@ public class ChatService {
         private NegotiationRoom writableRoom(Long roomId, Company me) {
                 NegotiationRoom room = readableRoom(roomId, me);
 
-                if (room.getStatus() != NegotiationRoom.Status.ACTIVE) {
+                if (room.getStatus() != NegotiationRoom.Status.ACTIVE
+                                && room.getStatus() != NegotiationRoom.Status.AGREED) {
                         throw new ResponseStatusException(
                                         HttpStatus.CONFLICT,
-                                        "진행 중인 협의실에서만 메시지를 보낼 수 있습니다.");
+                                        "진행 중이거나 합의된 협의실에서만 메시지를 보낼 수 있습니다.");
                 }
 
                 return room;
