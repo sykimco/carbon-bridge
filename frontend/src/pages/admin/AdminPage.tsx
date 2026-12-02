@@ -21,7 +21,6 @@ export default function AdminPage() {
       <PageHeading
         eyebrow="ADMIN CONSOLE"
         title="관리자 워크스페이스"
-        description="기업 인증과 거래 게시물, 고객 문의를 관리하는 데모 화면입니다."
       />
       {section === 'dashboard' && (
         <AdminDashboardSection
