@@ -4,6 +4,7 @@ package com.carbonbridge.company.entity;
 import lombok.Getter;
 import com.carbonbridge.user.entity.User;
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Getter
 @Entity
@@ -41,6 +42,9 @@ public class Company {
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", nullable = false, length = 20)
     private AccountStatus accountStatus = AccountStatus.ACTIVE;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     public void suspend() {
         if (accountStatus == AccountStatus.BANNED) {
