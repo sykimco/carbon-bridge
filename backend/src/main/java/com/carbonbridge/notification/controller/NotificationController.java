@@ -2,6 +2,7 @@ package com.carbonbridge.notification.controller;
 
 import com.carbonbridge.notification.dto.NotificationResponse;
 import com.carbonbridge.notification.dto.ReadRoomMessagesRequest;
+import com.carbonbridge.notification.dto.ReadRoomProposalsRequest;
 import com.carbonbridge.notification.service.NotificationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,18 @@ public class NotificationController {
                 authentication.getName(),
                 roomId,
                 request.messageIds());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/rooms/{roomId}/proposals/read")
+    public ResponseEntity<Void> markRoomProposalsRead(
+            Authentication authentication,
+            @PathVariable Long roomId,
+            @Valid @RequestBody ReadRoomProposalsRequest request) {
+        notifications.markRoomProposalsRead(
+                authentication.getName(),
+                roomId,
+                request.proposalIds());
         return ResponseEntity.noContent().build();
     }
 }
