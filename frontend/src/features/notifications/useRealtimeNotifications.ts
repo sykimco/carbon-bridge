@@ -4,6 +4,7 @@ import { Client } from '@stomp/stompjs';
 import axios from 'axios';
 
 import { negotiationKeys } from '../negotiations/negotiationQueries';
+import { inquiryKeys } from '../inquiries/inquiryQueries';
 import type { NotificationItem } from './notificationApi';
 import { notificationKeys } from './notificationQueries';
 
@@ -46,6 +47,15 @@ export function useRealtimeNotifications(enabled: boolean) {
                 });
               }
 
+              if (notification.type === 'INQUIRY_ANSWERED') {
+                void queryClient.invalidateQueries({ queryKey: inquiryKeys.mine });
+                if (notification.inquiryId !== null) {
+                  void queryClient.invalidateQueries({
+                    queryKey: inquiryKeys.detail(notification.inquiryId),
+                  });
+                }
+              }
+
             });
 
             // 재연결 중 놓친 알림과 협의 요청을 서버에서 복구한다.
@@ -55,6 +65,8 @@ export function useRealtimeNotifications(enabled: boolean) {
             void queryClient.invalidateQueries({
               queryKey: negotiationKeys.list,
             });
+            void queryClient.invalidateQueries({ queryKey: inquiryKeys.mine });
+            void queryClient.invalidateQueries({ queryKey: ['inquiries', 'detail'] });
           },
         });
 
