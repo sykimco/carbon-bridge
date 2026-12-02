@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ClipboardList } from 'lucide-react';
 
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -13,6 +13,8 @@ import {
   useStartReportReview,
 } from '../../../features/reports/reportQueries';
 import type { ReportDecision } from '../../../features/reports/reportApi';
+import { SearchInput } from '../../../shared/components/SearchInput';
+import { StatusFilter } from '../../../shared/components/StatusFilter';
 
 import tableStyles from './AdminSections.module.css';
 import styles from './AdminReportsSection.module.css';
@@ -59,6 +61,7 @@ export function AdminReportsSection() {
   const reportsQuery = useAdminReports();
   const [tab, setTab] = useState<Tab>('pending');
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('ALL');
+  const [historySearch, setHistorySearch] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const detailQuery = useAdminReport(selectedId);
   const resolveReport = useResolveReport();
@@ -69,11 +72,15 @@ export function AdminReportsSection() {
   const [submitError, setSubmitError] = useState('');
 
   const reports = reportsQuery.data ?? [];
+  const normalizedHistorySearch = historySearch.trim().toLocaleLowerCase();
   const visibleReports = reports.filter((report) =>
     tab === 'pending'
       ? report.status !== 'RESOLVED'
       : report.status === 'RESOLVED' &&
-        (historyFilter === 'ALL' || report.decision === historyFilter),
+        (historyFilter === 'ALL' || report.decision === historyFilter) &&
+        `${report.id} ${report.targetCompanyName} ${report.reason} ${report.roomId}`
+          .toLocaleLowerCase()
+          .includes(normalizedHistorySearch),
   );
   const selected = detailQuery.data;
 
@@ -254,15 +261,33 @@ export function AdminReportsSection() {
               </Card>
             ) : null}
             <Card>
-              <CardHeader title="처리 이력" />
+              <div className={styles.timelineHeading}>
+                <ClipboardList size={15} />
+                <h2>처리 이력</h2>
+              </div>
               <ol className={styles.timeline}>
-                <li><strong>신고 접수</strong><time>{new Date(selected.createdAt).toLocaleString('ko-KR')}</time></li>
-                {selected.reviewStartedAt && (
-                  <li><strong>검토 시작</strong><time>{new Date(selected.reviewStartedAt).toLocaleString('ko-KR')}</time></li>
-                )}
-                {selected.resolvedAt && (
-                  <li><strong>처리 완료 · {selected.decision ? decisionLabel[selected.decision] : ''}</strong><time>{new Date(selected.resolvedAt).toLocaleString('ko-KR')}</time></li>
-                )}
+                <li>
+                  <span className={styles.timelineDot} aria-hidden="true" />
+                  <strong>신고 접수</strong>
+                  <time>{new Date(selected.createdAt).toLocaleString('ko-KR')}</time>
+                  <span>{selected.reporterCompanyName}에서 {selected.targetCompanyName}을(를) 신고했습니다.</span>
+                </li>
+                <li className={!selected.reviewStartedAt ? styles.timelinePending : undefined}>
+                  <span className={styles.timelineDot} aria-hidden="true" />
+                  <strong>검토 시작</strong>
+                  <time>{selected.reviewStartedAt ? new Date(selected.reviewStartedAt).toLocaleString('ko-KR') : '-'}</time>
+                  <span>{selected.reviewStartedAt ? '관리자가 신고 내용을 검토하기 시작했습니다.' : '관리자 검토 대기 중입니다.'}</span>
+                </li>
+                <li className={!selected.resolvedAt ? styles.timelinePending : undefined}>
+                  <span className={styles.timelineDot} aria-hidden="true">
+                    {selected.resolvedAt && <Check size={10} strokeWidth={3} />}
+                  </span>
+                  <strong>처리 완료</strong>
+                  <time>{selected.resolvedAt ? new Date(selected.resolvedAt).toLocaleString('ko-KR') : '-'}</time>
+                  <span>{selected.resolvedAt
+                    ? `${selected.decision ? decisionLabel[selected.decision] : '신고'} 처리를 진행했습니다.`
+                    : '처리 결과를 기다리고 있습니다.'}</span>
+                </li>
               </ol>
             </Card>
           </>
@@ -300,23 +325,24 @@ export function AdminReportsSection() {
       </div>
 
       {tab === 'history' && (
-        <div className={styles.historyFilters} aria-label="처리 결과 필터">
-          {([
-            ['ALL', '전체'],
-            ['DISMISSED', '기각'],
-            ['WARNING', '경고'],
-            ['SUSPENDED', '계정정지'],
-          ] as const).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={historyFilter === value}
-              className={historyFilter === value ? styles.selectedFilter : ''}
-              onClick={() => setHistoryFilter(value)}
-            >
-              {label}
-            </button>
-          ))}
+        <div className={styles.historyFilters}>
+          <SearchInput
+            label="처리 이력 검색"
+            placeholder="신고번호, 기업명, 신고사유, 협의방 ID 검색"
+            value={historySearch}
+            onChange={setHistorySearch}
+          />
+          <StatusFilter
+            label="처리 결과 필터"
+            options={[
+              { value: 'ALL', label: '전체' },
+              { value: 'DISMISSED', label: '기각' },
+              { value: 'WARNING', label: '경고' },
+              { value: 'SUSPENDED', label: '계정정지' },
+            ] as const}
+            value={historyFilter}
+            onChange={setHistoryFilter}
+          />
         </div>
       )}
 

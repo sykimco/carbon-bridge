@@ -11,12 +11,19 @@
 
 .headerActions { display: flex; align-items: center; gap: 8px; }
 .historyFilters { display: flex; gap: 6px; padding: 12px 18px; border-bottom: 1px solid var(--color-border); }
-.historyFilters button { padding: 7px 12px; border: 1px solid var(--color-border); background: #fff; color: var(--color-muted); cursor: pointer; }
-.historyFilters .selectedFilter { border-color: var(--color-accent); color: var(--color-accent); font-weight: 700; }
-.timeline { margin: 0; padding: 12px 20px 20px 38px; }
-.timeline li { padding: 10px 0; border-bottom: 1px solid var(--color-border-subtle); font-size: 11px; }
-.timeline li:last-child { border-bottom: 0; }
-.timeline time { display: block; margin-top: 4px; color: var(--color-muted); }
+.timelineHeading { display: flex; align-items: center; gap: 7px; padding: 13px 18px; border-bottom: 1px solid var(--color-border-subtle); }
+.timelineHeading svg { color: var(--color-accent); }
+.timelineHeading h2 { margin: 0; font-size: 12px; }
+.timeline { margin: 12px 18px 18px; padding: 0; border: 1px solid var(--color-border); border-radius: 8px; list-style: none; }
+.timeline li { position: relative; display: grid; grid-template-columns: 105px 155px minmax(0, 1fr); align-items: center; min-height: 40px; gap: 12px; padding: 8px 14px 8px 40px; font-size: 11px; }
+.timeline li:not(:last-child)::before { content: ''; position: absolute; left: 20px; top: 50%; bottom: -50%; width: 1px; background: #b7c0b9; }
+.timeline li strong { font-weight: 700; }
+.timeline li time { color: #606a62; }
+.timeline li > span:last-child { color: #737b74; }
+.timelineDot { position: absolute; left: 15px; top: 50%; z-index: 1; display: grid; place-items: center; width: 11px; height: 11px; border: 1px solid #a4aea6; border-radius: 50%; background: #fff; transform: translateY(-50%); }
+.timeline li:last-child:not(.timelinePending) .timelineDot { width: 14px; height: 14px; left: 13px; border-color: #2f7544; background: #2f7544; color: #fff; }
+.timelinePending { opacity: .55; }
+@media (max-width: 700px) { .timeline li { grid-template-columns: 1fr; gap: 3px; } }
 
 .tabs {
   display: flex;
