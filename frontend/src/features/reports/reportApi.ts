@@ -2,6 +2,12 @@ import axios from 'axios';
 
 export type ReportStatus = 'PENDING' | 'REVIEWING' | 'RESOLVED';
 export type ReportDecision = 'DISMISSED' | 'WARNING' | 'SUSPENDED' | 'BANNED';
+export type ReportReason = 'FRAUD' | 'SPAM' | 'ABUSE' | 'IMPERSONATION' | 'OTHER';
+
+export interface CreateReportRequest {
+  reason: ReportReason;
+  description: string;
+}
 
 export interface AdminReport {
   id: number;
@@ -43,6 +49,18 @@ async function csrfHeaders() {
   return { [data.headerName]: data.token };
 }
 
+export async function submitReport(
+  roomId: number,
+  request: CreateReportRequest,
+): Promise<number> {
+  const { data } = await axios.post<number>(
+    `/api/negotiations/${roomId}/reports`,
+    request,
+    { withCredentials: true, headers: await csrfHeaders() },
+  );
+  return data;
+}
+
 export async function getAdminReports(): Promise<AdminReport[]> {
   const { data } = await axios.get<AdminReport[]>('/api/admin/reports', {
     withCredentials: true,
@@ -54,6 +72,15 @@ export async function getAdminReport(id: number): Promise<AdminReportDetail> {
   const { data } = await axios.get<AdminReportDetail>(
     `/api/admin/reports/${id}`,
     { withCredentials: true },
+  );
+  return data;
+}
+
+export async function startAdminReportReview(id: number): Promise<AdminReportDetail> {
+  const { data } = await axios.post<AdminReportDetail>(
+    `/api/admin/reports/${id}/review`,
+    {},
+    { withCredentials: true, headers: await csrfHeaders() },
   );
   return data;
 }
