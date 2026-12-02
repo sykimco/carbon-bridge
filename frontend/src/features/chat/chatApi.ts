@@ -13,6 +13,7 @@ export interface ChatRoom {
   vintageYear: number;
   listingQuantity: number;
   listingUnitPrice: number;
+  status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'AGREED' | 'CLOSED';
 }
 
 export interface ChatMessage {

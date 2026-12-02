@@ -38,7 +38,7 @@ public class ChatService {
         @Transactional(readOnly = true)
         public ChatRoomResponse getRoom(String loginId, Long roomId) {
                 Company me = myCompany(loginId);
-                NegotiationRoom room = accessibleRoom(roomId, me);
+                NegotiationRoom room = readableRoom(roomId, me);
                 Company other = otherCompany(room, me);
                 TradePost post = room.getPost();
                 boolean listingOwnerIsMe = post.getCompany().getId().equals(me.getId());
@@ -58,13 +58,14 @@ public class ChatService {
                                 sellerIsMe,
                                 post.getVintageYear(),
                                 post.getQuantity(),
-                                post.getUnitPrice());
+                                post.getUnitPrice(),
+                                room.getStatus().name());
         }
 
         @Transactional(readOnly = true)
         public List<ChatMessageResponse> getMessages(String loginId, Long roomId) {
                 Company me = myCompany(loginId);
-                accessibleRoom(roomId, me);
+                readableRoom(roomId, me);
 
                 return messageRepository.findByRoom_IdOrderByIdAsc(roomId)
                                 .stream()
@@ -75,7 +76,7 @@ public class ChatService {
         @Transactional
         public ChatDelivery send(String loginId, Long roomId, String rawContent) {
                 Company me = myCompany(loginId);
-                NegotiationRoom room = accessibleRoom(roomId, me);
+                NegotiationRoom room = writableRoom(roomId, me);
 
                 String content = rawContent == null ? "" : rawContent.trim();
                 if (content.isEmpty() || content.length() > 2000) {
@@ -101,22 +102,43 @@ public class ChatService {
                                                 HttpStatus.FORBIDDEN, "기업 계정을 찾을 수 없습니다."));
         }
 
-        private NegotiationRoom accessibleRoom(Long roomId, Company me) {
+        private NegotiationRoom readableRoom(Long roomId, Company me) {
                 NegotiationRoom room = roomRepository.findById(roomId)
                                 .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND, "협의실을 찾을 수 없습니다."));
+                                                HttpStatus.NOT_FOUND,
+                                                "협의실을 찾을 수 없습니다."));
 
                 boolean participant = room.getRequesterCompany().getId().equals(me.getId())
                                 || room.getRecipientCompany().getId().equals(me.getId());
 
                 if (!participant) {
                         throw new ResponseStatusException(
-                                        HttpStatus.FORBIDDEN, "이 협의실의 참여자가 아닙니다.");
+                                        HttpStatus.FORBIDDEN,
+                                        "이 협의실의 참여자가 아닙니다.");
                 }
-                if (room.getStatus() != NegotiationRoom.Status.ACTIVE) {
+
+                // PENDING·REJECTED 방에는 채팅 이력이 없다.
+                if (room.getStatus() != NegotiationRoom.Status.ACTIVE
+                                && room.getStatus() != NegotiationRoom.Status.AGREED
+                                && room.getStatus() != NegotiationRoom.Status.CLOSED) {
                         throw new ResponseStatusException(
-                                        HttpStatus.CONFLICT, "수락된 협의실에서만 채팅할 수 있습니다.");
+                                        HttpStatus.CONFLICT,
+                                        "채팅을 조회할 수 없는 협의실입니다.");
                 }
+
+                return room;
+        }
+
+        private NegotiationRoom writableRoom(Long roomId, Company me) {
+                NegotiationRoom room = readableRoom(roomId, me);
+
+                if (room.getStatus() != NegotiationRoom.Status.ACTIVE
+                                && room.getStatus() != NegotiationRoom.Status.AGREED) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "진행 중이거나 합의된 협의실에서만 메시지를 보낼 수 있습니다.");
+                }
+
                 return room;
         }
 

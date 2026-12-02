@@ -3,11 +3,21 @@ package com.carbonbridge.listing.repository;
 import com.carbonbridge.listing.entity.TradePost;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.Optional;
 
 public interface TradePostRepository extends JpaRepository<TradePost, Long> {
-    List<TradePost> findByStatusAndVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
-            String status, String visibility);
+        List<TradePost> findByStatusAndVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
+                        String status, String visibility);
 
-    List<TradePost> findByCompany_IdAndDeletedAtIsNullOrderByCreatedAtDesc(
-            Long companyId);
+        List<TradePost> findByCompany_IdAndDeletedAtIsNullOrderByCreatedAtDesc(
+                        Long companyId);
+
+        // 매물 행 잠금 조회
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("select post from TradePost post where post.id = :id")
+        Optional<TradePost> findByIdForUpdate(@Param("id") Long id);
 }

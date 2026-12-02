@@ -38,10 +38,11 @@ public class NegotiationRequestService {
         public NegotiationRequestResponse request(String loginId, Long listingId) {
                 Company requester = findMyCompany(loginId);
 
-                TradePost post = posts.findById(listingId)
+                TradePost post = posts.findByIdForUpdate(listingId)
                                 .filter(item -> item.getDeletedAt() == null)
                                 .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다."));
+                                                HttpStatus.NOT_FOUND,
+                                                "매물을 찾을 수 없습니다."));
 
                 if (!"OPEN".equals(post.getStatus())
                                 || !"PUBLIC".equals(post.getVisibility())) {

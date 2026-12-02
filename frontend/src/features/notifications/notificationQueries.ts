@@ -4,6 +4,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
   markRoomMessagesRead,
+  markRoomProposalsRead,
 } from './notificationApi';
 
 export const notificationKeys = {
@@ -53,6 +54,24 @@ export function useMarkRoomMessagesRead() {
       roomId: number;
       messageIds: number[];
     }) => markRoomMessagesRead(roomId, messageIds),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: notificationKeys.unread,
+      }),
+  });
+}
+
+export function useMarkRoomProposalsRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      roomId,
+      proposalIds,
+    }: {
+      roomId: number;
+      proposalIds: number[];
+    }) => markRoomProposalsRead(roomId, proposalIds),
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: notificationKeys.unread,

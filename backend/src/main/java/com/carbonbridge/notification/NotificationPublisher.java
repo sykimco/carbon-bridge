@@ -3,6 +3,7 @@ package com.carbonbridge.notification;
 import com.carbonbridge.chat.entity.ChatMessage;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import com.carbonbridge.negotiation.entity.NegotiationProposal;
 import com.carbonbridge.notification.dto.NotificationResponse;
 import com.carbonbridge.notification.entity.Notification;
 import com.carbonbridge.notification.repository.NotificationRepository;
@@ -42,12 +43,48 @@ public class NotificationPublisher {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void negotiationAccepted(NegotiationRoom room) {
+        Company requester = room.getRequesterCompany();
+        Notification saved = notifications.save(Notification.accepted(requester, room));
+        events.publishEvent(new Delivery(
+                requester.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public void chatReceived(
             ChatMessage message,
             Company recipient) {
         Notification saved = notifications.save(
                 Notification.chat(recipient, message));
 
+        events.publishEvent(new Delivery(
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void proposalReceived(
+            NegotiationProposal proposal,
+            Company recipient) {
+        Notification saved = notifications.save(
+                Notification.proposal(recipient, proposal));
+        events.publishEvent(new Delivery(
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void consentGiven(NegotiationRoom room, Company recipient) {
+        Notification saved = notifications.save(Notification.consentGiven(recipient, room));
+        events.publishEvent(new Delivery(
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void agreementCompleted(NegotiationRoom room, Company recipient) {
+        Notification saved = notifications.save(Notification.agreementCompleted(recipient, room));
         events.publishEvent(new Delivery(
                 recipient.getUser().getLoginId(),
                 NotificationResponse.from(saved)));

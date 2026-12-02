@@ -2,9 +2,10 @@ import axios from 'axios';
 
 export interface NotificationItem {
   id: number;
-  type: 'NEGOTIATION_REQUEST' | 'CHAT_MESSAGE';
+  type: 'NEGOTIATION_REQUEST' | 'NEGOTIATION_ACCEPTED' | 'CHAT_MESSAGE' | 'PROPOSAL_SUBMITTED' | 'CONSENT_GIVEN' | 'AGREEMENT_COMPLETED';
   roomId: number;
   chatMessageId: number | null;
+  proposalId: number | null;
   companyName: string;
   text: string;
   createdAt: string;
@@ -50,6 +51,17 @@ export async function markRoomMessagesRead(
   await axios.post(
     `/api/notifications/rooms/${roomId}/read`,
     { messageIds },
+    { withCredentials: true, headers: await csrfHeaders() },
+  );
+}
+
+export async function markRoomProposalsRead(
+  roomId: number,
+  proposalIds: number[],
+): Promise<void> {
+  await axios.post(
+    `/api/notifications/rooms/${roomId}/proposals/read`,
+    { proposalIds },
     { withCredentials: true, headers: await csrfHeaders() },
   );
 }

@@ -19,7 +19,9 @@ public interface NotificationRepository
             "room",
             "room.requesterCompany",
             "chatMessage",
-            "chatMessage.senderCompany"
+            "chatMessage.senderCompany",
+            "proposal",
+            "proposal.proposerCompany"
     })
     List<Notification> findByRecipientCompany_IdAndReadAtIsNullOrderByCreatedAtDescIdDesc(
             Long companyId);
@@ -54,6 +56,23 @@ public interface NotificationRepository
             @Param("roomId") Long roomId,
             @Param("type") Notification.Type type,
             @Param("messageIds") Collection<Long> messageIds,
+            @Param("readAt") LocalDateTime readAt);
+
+    @Modifying
+    @Query("""
+            update Notification n
+               set n.readAt = :readAt
+             where n.recipientCompany.id = :companyId
+               and n.room.id = :roomId
+               and n.type = :type
+               and n.proposal.id in :proposalIds
+               and n.readAt is null
+            """)
+    int markProposalsRead(
+            @Param("companyId") Long companyId,
+            @Param("roomId") Long roomId,
+            @Param("type") Notification.Type type,
+            @Param("proposalIds") Collection<Long> proposalIds,
             @Param("readAt") LocalDateTime readAt);
 
     @Modifying

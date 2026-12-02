@@ -71,4 +71,18 @@ public class NegotiationRoom {
         this.rejectionReason = reason;
         this.respondedAt = LocalDateTime.now();
     }
+
+    public void agree() {
+        if (status != Status.ACTIVE) {
+            throw new IllegalStateException("진행 중인 협의방만 합의할 수 있습니다.");
+        }
+        status = Status.AGREED;
+    }
+
+    public void close() {
+        if (status == Status.AGREED) {
+            throw new IllegalStateException("합의된 협의방은 종료 상태로 바꿀 수 없습니다.");
+        }
+        status = Status.CLOSED;
+    }
 }

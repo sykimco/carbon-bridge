@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { MessageSquareText, Send } from 'lucide-react';
 import type { ChatMessage } from '../../features/chat/chatApi';
+import type { ConsentState } from '../../features/negotiations/consentApi';
 import styles from './NegotiationMemo.module.css';
 
 interface NegotiationMemoProps {
@@ -14,6 +15,8 @@ interface NegotiationMemoProps {
   messagesError: boolean;
   sendError: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  agreement?: ConsentState;
+  consentNotice: boolean;
 }
 
 export function NegotiationMemo({
@@ -27,6 +30,8 @@ export function NegotiationMemo({
   messagesError,
   sendError,
   onSubmit,
+  agreement,
+  consentNotice,
 }: NegotiationMemoProps) {
   return (
     <section className={styles.memo}>
@@ -55,6 +60,23 @@ export function NegotiationMemo({
             </div>
           );
         })}
+        {consentNotice && (
+          <div className={styles.systemMessage} role="status">
+            {otherCompany} 기업이 거래 조건에 동의했습니다.
+          </div>
+        )}
+        {agreement?.agreed && agreement.agreedQuantity != null && agreement.agreedUnitPrice != null && (
+          <div className={styles.agreementSummary}>
+            <strong>✓ 거래 조건 합의가 완료되었습니다</strong>
+            <p>양측 기업의 동의가 확인되어 합의 조건이 기록되었습니다.</p>
+            <dl>
+              <div><dt>합의 수량</dt><dd>{agreement.agreedQuantity.toLocaleString()} t</dd></div>
+              <div><dt>합의 단가</dt><dd>{Number(agreement.agreedUnitPrice).toLocaleString('ko-KR')}원/t</dd></div>
+              <div><dt>총 합의 금액</dt><dd>{(agreement.agreedQuantity * Number(agreement.agreedUnitPrice)).toLocaleString('ko-KR')}원</dd></div>
+            </dl>
+            <small>실제 계약 및 배출권 이전은 별도로 진행됩니다. 채팅은 계속할 수 있습니다.</small>
+          </div>
+        )}
       </div>
       {connectionError && <p role="alert">채팅 연결에 문제가 있습니다. 재연결 중입니다.</p>}
       {sendError && <p role="alert">{sendError}</p>}

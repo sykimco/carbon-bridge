@@ -35,6 +35,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/ws", "/api/negotiations/*/chat/**")
                                                 .hasRole("COMPANY")
                                                 .requestMatchers("/api/notifications/**").hasRole("COMPANY")
+                                                .requestMatchers("/api/negotiations/*/proposals/**")
+                                                .hasRole("COMPANY")
                                                 .requestMatchers("/api/auth/csrf", "/api/auth/login",
                                                                 "/api/auth/register")
                                                 .permitAll()

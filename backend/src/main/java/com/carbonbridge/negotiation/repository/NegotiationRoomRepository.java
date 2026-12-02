@@ -15,26 +15,30 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface NegotiationRoomRepository
-        extends JpaRepository<NegotiationRoom, Long> {
+                extends JpaRepository<NegotiationRoom, Long> {
 
-    // 동일 매물에 대한 기업의 협의 요청 중복확인
-    boolean existsByPost_IdAndRequesterCompany_Id(
-            Long postId, Long requesterCompanyId);
+        // 동일 매물에 대한 기업의 협의 요청 중복확인
+        boolean existsByPost_IdAndRequesterCompany_Id(
+                        Long postId, Long requesterCompanyId);
 
-    // 기존 협의 요청 조회
-    Optional<NegotiationRoom> findByPost_IdAndRequesterCompany_Id(
-            Long postId, Long requesterCompanyId);
+        // 기존 협의 요청 조회
+        Optional<NegotiationRoom> findByPost_IdAndRequesterCompany_Id(
+                        Long postId, Long requesterCompanyId);
 
-    // 요청하거나 받은 협의 목록
-    @EntityGraph(attributePaths = {
-            "post", "requesterCompany", "recipientCompany"
-    })
-    List<NegotiationRoom> findByRequesterCompany_IdOrRecipientCompany_IdOrderByUpdatedAtDesc(
-            Long requesterCompanyId,
-            Long recipientCompanyId);
+        // 요청하거나 받은 협의 목록
+        @EntityGraph(attributePaths = {
+                        "post", "requesterCompany", "recipientCompany"
+        })
 
-    // 수락, 거절 처리 시 잠금 조회
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select room from NegotiationRoom room where room.id = :id")
-    Optional<NegotiationRoom> findByIdForUpdate(@Param("id") Long id);
+        // 같은 매물의 다른 협의방 조회
+        List<NegotiationRoom> findByPost_IdOrderByIdAsc(Long postId);
+
+        List<NegotiationRoom> findByRequesterCompany_IdOrRecipientCompany_IdOrderByUpdatedAtDesc(
+                        Long requesterCompanyId,
+                        Long recipientCompanyId);
+
+        // 수락, 거절 처리 시 잠금 조회
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("select room from NegotiationRoom room where room.id = :id")
+        Optional<NegotiationRoom> findByIdForUpdate(@Param("id") Long id);
 }

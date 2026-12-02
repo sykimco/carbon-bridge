@@ -3,6 +3,7 @@ package com.carbonbridge.notification.entity;
 import com.carbonbridge.chat.entity.ChatMessage;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import com.carbonbridge.negotiation.entity.NegotiationProposal;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -14,7 +15,11 @@ import java.time.LocalDateTime;
 public class Notification {
     public enum Type {
         NEGOTIATION_REQUEST,
-        CHAT_MESSAGE
+        NEGOTIATION_ACCEPTED,
+        CHAT_MESSAGE,
+        PROPOSAL_SUBMITTED,
+        CONSENT_GIVEN,
+        AGREEMENT_COMPLETED
     }
 
     @Id
@@ -33,6 +38,10 @@ public class Notification {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "chat_message_id")
     private ChatMessage chatMessage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "proposal_id")
+    private NegotiationProposal proposal;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -56,12 +65,49 @@ public class Notification {
         return notification;
     }
 
+    public static Notification accepted(Company recipient, NegotiationRoom room) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = room;
+        notification.type = Type.NEGOTIATION_ACCEPTED;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
     public static Notification chat(Company recipient, ChatMessage message) {
         Notification notification = new Notification();
         notification.recipientCompany = recipient;
         notification.room = message.getRoom();
         notification.chatMessage = message;
         notification.type = Type.CHAT_MESSAGE;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
+    public static Notification proposal(Company recipient, NegotiationProposal proposal) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = proposal.getRoom();
+        notification.proposal = proposal;
+        notification.type = Type.PROPOSAL_SUBMITTED;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
+    public static Notification consentGiven(Company recipient, NegotiationRoom room) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = room;
+        notification.type = Type.CONSENT_GIVEN;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
+    public static Notification agreementCompleted(Company recipient, NegotiationRoom room) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = room;
+        notification.type = Type.AGREEMENT_COMPLETED;
         notification.createdAt = LocalDateTime.now();
         return notification;
     }

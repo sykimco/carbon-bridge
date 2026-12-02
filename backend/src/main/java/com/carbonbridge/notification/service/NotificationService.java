@@ -71,6 +71,19 @@ public class NotificationService {
                 LocalDateTime.now());
     }
 
+    @Transactional
+    public void markRoomProposalsRead(
+            String loginId,
+            Long roomId,
+            List<Long> proposalIds) {
+        notifications.markProposalsRead(
+                myCompany(loginId).getId(),
+                roomId,
+                Notification.Type.PROPOSAL_SUBMITTED,
+                proposalIds,
+                LocalDateTime.now());
+    }
+
     // 협의 요청 취소 트랜잭션 안에서 호출한다.
     @Transactional(propagation = Propagation.MANDATORY)
     public void deleteRequestForRoom(Long roomId) {

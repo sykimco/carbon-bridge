@@ -108,4 +108,11 @@ public class TradePost {
     public void delete() {
         this.deletedAt = LocalDateTime.now();
     }
+
+    public void close() {
+        if (!"OPEN".equals(status)) {
+            throw new IllegalStateException("이미 모집이 종료된 매물입니다.");
+        }
+        status = "CLOSED";
+    }
 }
