@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.carbonbridge.notification.service.NotificationService;
+import com.carbonbridge.notification.NotificationPublisher;
 
 import java.util.List;
 
@@ -19,14 +20,17 @@ public class NegotiationManagementService {
     private final CompanyRepository companies;
     private final NegotiationRoomRepository rooms;
     private final NotificationService notifications;
+    private final NotificationPublisher notificationPublisher;
 
     public NegotiationManagementService(
             CompanyRepository companies,
             NegotiationRoomRepository rooms,
-            NotificationService notifications) {
+            NotificationService notifications,
+            NotificationPublisher notificationPublisher) {
         this.companies = companies;
         this.rooms = rooms;
         this.notifications = notifications;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -59,6 +63,7 @@ public class NegotiationManagementService {
         }
 
         room.accept();
+        notificationPublisher.negotiationAccepted(room);
     }
 
     @Transactional

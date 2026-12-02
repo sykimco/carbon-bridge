@@ -15,6 +15,8 @@ public record NotificationResponse(
         LocalDateTime createdAt) {
     public static NotificationResponse from(Notification notification) {
         boolean request = notification.getType() == Notification.Type.NEGOTIATION_REQUEST;
+        boolean accepted = notification.getType() == Notification.Type.NEGOTIATION_ACCEPTED;
+        boolean consent = notification.getType() == Notification.Type.CONSENT_GIVEN;
         boolean chat = notification.getType() == Notification.Type.CHAT_MESSAGE;
 
         return new NotificationResponse(
@@ -23,13 +25,24 @@ public record NotificationResponse(
                 notification.getRoom().getId(),
                 chat ? notification.getChatMessage().getId() : null,
                 notification.getProposal() == null ? null : notification.getProposal().getId(),
-                request
+                consent
+                        ? notification.getRoom().getRecipientCompany().getId()
+                                .equals(notification.getRecipientCompany().getId())
+                                ? notification.getRoom().getRequesterCompany().getCompanyName()
+                                : notification.getRoom().getRecipientCompany().getCompanyName()
+                        : accepted
+                        ? notification.getRoom().getRecipientCompany().getCompanyName()
+                        : request
                         ? notification.getRoom()
                                 .getRequesterCompany().getCompanyName()
                         : chat
                                 ? notification.getChatMessage().getSenderCompany().getCompanyName()
                                 : notification.getProposal().getProposerCompany().getCompanyName(),
-                request
+                consent
+                        ? "기업이 거래 조건에 동의했습니다."
+                        : accepted
+                        ? "협의 요청을 수락했습니다. 협의가 시작되었습니다."
+                        : request
                         ? "거래 협의를 요청했습니다."
                         : chat
                                 ? "새 메시지를 보냈습니다."

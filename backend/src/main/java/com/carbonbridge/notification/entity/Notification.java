@@ -15,8 +15,10 @@ import java.time.LocalDateTime;
 public class Notification {
     public enum Type {
         NEGOTIATION_REQUEST,
+        NEGOTIATION_ACCEPTED,
         CHAT_MESSAGE,
-        PROPOSAL_SUBMITTED
+        PROPOSAL_SUBMITTED,
+        CONSENT_GIVEN
     }
 
     @Id
@@ -62,6 +64,15 @@ public class Notification {
         return notification;
     }
 
+    public static Notification accepted(Company recipient, NegotiationRoom room) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = room;
+        notification.type = Type.NEGOTIATION_ACCEPTED;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
     public static Notification chat(Company recipient, ChatMessage message) {
         Notification notification = new Notification();
         notification.recipientCompany = recipient;
@@ -78,6 +89,15 @@ public class Notification {
         notification.room = proposal.getRoom();
         notification.proposal = proposal;
         notification.type = Type.PROPOSAL_SUBMITTED;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
+    public static Notification consentGiven(Company recipient, NegotiationRoom room) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = room;
+        notification.type = Type.CONSENT_GIVEN;
         notification.createdAt = LocalDateTime.now();
         return notification;
     }

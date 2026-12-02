@@ -43,6 +43,15 @@ public class NotificationPublisher {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void negotiationAccepted(NegotiationRoom room) {
+        Company requester = room.getRequesterCompany();
+        Notification saved = notifications.save(Notification.accepted(requester, room));
+        events.publishEvent(new Delivery(
+                requester.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public void chatReceived(
             ChatMessage message,
             Company recipient) {
@@ -60,6 +69,14 @@ public class NotificationPublisher {
             Company recipient) {
         Notification saved = notifications.save(
                 Notification.proposal(recipient, proposal));
+        events.publishEvent(new Delivery(
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void consentGiven(NegotiationRoom room, Company recipient) {
+        Notification saved = notifications.save(Notification.consentGiven(recipient, room));
         events.publishEvent(new Delivery(
                 recipient.getUser().getLoginId(),
                 NotificationResponse.from(saved)));
