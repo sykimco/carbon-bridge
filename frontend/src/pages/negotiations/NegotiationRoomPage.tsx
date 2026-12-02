@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, CircleHelp, Leaf, Send, ShieldCheck, X } from 'lucide-react';
+import type { Proposal as CardProposal } from '../../shared/types';
+import type { Proposal as SavedProposal } from '../../features/negotiations/proposalApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -11,6 +13,7 @@ import {
 } from '../../features/notifications/notificationQueries';
 import { NegotiationCompanyCard } from './NegotiationCompanyCard';
 import { NegotiationMemo } from './NegotiationMemo';
+import { useProposals,useSubmitProposal } from '../../features/negotiations/proposalQueries';
 import styles from './NegotiationRoomPage.module.css';
 
 export function NegotiationRoomPage() {
@@ -23,8 +26,24 @@ export function NegotiationRoomPage() {
   const messagesQuery = useChatMessages(roomId, !!roomQuery.data);
   const unreadQuery = useUnreadNotifications(!!roomQuery.data);
   const markRoomRead = useMarkRoomMessagesRead();
+  const proposalsQuery = useProposals(roomId, !!roomQuery.data);
+  const submitProposal = useSubmitProposal(roomId);
+
+  const proposals = proposalsQuery.data ?? [];
+
+  const myLatest = [...proposals]
+      .reverse()
+      .find((item) => item.proposerCompanyId === roomQuery.data?.myCompanyId);
+
+  const theirLatest = [...proposals]
+      .reverse()
+      .find((item) => item.proposerCompanyId !== roomQuery.data?.myCompanyId);
+
   const lastRequestedBatch = useRef('');
-  const { connected, connectionError, send } = useChatSocket(roomId, !!roomQuery.data);
+  const { connected, connectionError, send } = useChatSocket(
+    roomId,
+    roomQuery.data?.status === 'ACTIVE',
+  );
   const [message, setMessage] = useState('');
   const [quantity, setQuantity] = useState('');
   const [price, setPrice] = useState('');
@@ -85,6 +104,48 @@ export function NegotiationRoomPage() {
     markRoomRead.mutate,
   ]);
 
+  function toCardProposal(
+    proposal: SavedProposal | undefined,
+  ): CardProposal | undefined {
+    if (!proposal) return undefined;
+
+    return {
+      quantity: proposal.quantity,
+      price: Number(proposal.unitPrice),
+      at: new Date(proposal.createdAt).toLocaleString('ko-KR'),
+    };
+  }
+
+  function submitTerms() {
+    const parsedQuantity = Number(quantity);
+
+    if (
+      !Number.isSafeInteger(parsedQuantity) ||
+      parsedQuantity <= 0 ||
+      !/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(price) ||
+      Number(price) <= 0
+    ) {
+      setSendError('수량은 양의 정수, 단가는 양의 금액으로 입력해 주세요.');
+      return;
+    }
+
+    submitProposal.mutate(
+      { quantity: parsedQuantity, unitPrice: price },
+      {
+        onSuccess: (result) => {
+          setSendError('');
+          if (result.agreed) {
+            // 합의 결과는 서버 응답으로 확인한다.
+            // Query 무효화 후 방 상태·매물 상태가 다시 조회된다.
+          }
+        },
+        onError: () => {
+          setSendError('제안을 저장하지 못했습니다. 협의 상태를 확인해 주세요.');
+        },
+      },
+    );
+  }
+
   function submitMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!send(message)) {
@@ -110,6 +171,15 @@ export function NegotiationRoomPage() {
   }
 
   const room = roomQuery.data;
+
+  const sellerProposal = toCardProposal(
+    room.sellerIsMe ? myLatest : theirLatest,
+  );
+
+  const buyerProposal = toCardProposal(
+    room.sellerIsMe ? theirLatest : myLatest,
+  );
+
   const returnTo = (location.state as { returnTo?: string } | null)?.returnTo;
 
   return (
@@ -151,6 +221,7 @@ export function NegotiationRoomPage() {
             company={room.sellerCompanyName}
             editable={room.sellerIsMe}
             quantity={quantity}
+            proposal={sellerProposal}
             price={price}
             setQuantity={setQuantity}
             setPrice={setPrice}
@@ -159,8 +230,14 @@ export function NegotiationRoomPage() {
           <div className={styles.actions}>
             <div className={styles.exchangeIcon}><ArrowLeftRight size={25} /></div>
             <span className={styles.status}>협의 중</span>
-            <button className={styles.offerButton} disabled title="제안 저장 기능은 다음 단계에서 연결됩니다.">
-              <Send size={14} /> 제안 보내기
+            <button
+              className={styles.offerButton}
+              type="button"
+              disabled={submitProposal.isPending || room.status !== 'ACTIVE'}
+              onClick={submitTerms}
+            >
+              <Send size={14} />
+              {submitProposal.isPending ? '제안 중...' : '제안 보내기'}
             </button>
             <button className={styles.agreeButton} disabled title="조건 합의 기능은 다음 단계에서 연결됩니다.">
               <Check size={15} /> 상대 조건 동의
@@ -171,6 +248,7 @@ export function NegotiationRoomPage() {
             role="매수기업"
             company={room.buyerCompanyName}
             editable={!room.sellerIsMe}
+            proposal={buyerProposal}
             quantity={quantity}
             price={price}
             setQuantity={setQuantity}
