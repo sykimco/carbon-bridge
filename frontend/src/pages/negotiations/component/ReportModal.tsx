@@ -1,0 +1,83 @@
+import { useState, type FormEvent } from 'react';
+import type { CreateReportRequest, ReportReason } from '../../../features/reports/reportApi';
+
+import styles from './ReportModal.module.css';
+
+const reasons: { value: ReportReason; label: string }[] = [
+  { value: 'FRAUD', label: '허위 매물 또는 사기 의심' },
+  { value: 'SPAM', label: '광고·스팸' },
+  { value: 'ABUSE', label: '욕설·협박·괴롭힘' },
+  { value: 'IMPERSONATION', label: '기업 사칭' },
+  { value: 'OTHER', label: '기타' },
+];
+
+interface ReportModalProps {
+  targetCompanyName: string;
+  pending: boolean;
+  onClose: () => void;
+  onSubmit: (request: CreateReportRequest) => Promise<void>;
+}
+
+export function ReportModal({ targetCompanyName, pending, onClose, onSubmit }: ReportModalProps) {
+  const [reason, setReason] = useState<ReportReason>('FRAUD');
+  const [description, setDescription] = useState('');
+  const [error, setError] = useState('');
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const content = description.trim();
+    if (!content || pending) return;
+
+    setError('');
+    try {
+      await onSubmit({ reason, description: content });
+    } catch {
+      setError('신고 접수에 실패했습니다. 내용을 확인하고 다시 시도해 주세요.');
+    }
+  }
+
+  return (
+    <div className={styles.backdrop}>
+      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <h2 id="report-title">상대 기업 신고</h2>
+        <p>{targetCompanyName}에 대한 신고 사유를 선택하고 상황을 설명해 주세요. 운영자가 내용을 확인한 뒤 필요한 조치를 결정합니다.</p>
+        <form onSubmit={handleSubmit}>
+          <fieldset disabled={pending}>
+            <legend>신고 사유</legend>
+            {reasons.map((item) => (
+              <label className={styles.reason} key={item.value}>
+                <input
+                  type="radio"
+                  name="report-reason"
+                  value={item.value}
+                  checked={reason === item.value}
+                  onChange={() => setReason(item.value)}
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <label className={styles.description}>
+            <span>상세 설명 *</span>
+            <textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="신고 내용을 구체적으로 작성해 주세요."
+              maxLength={2000}
+              rows={4}
+              required
+              disabled={pending}
+            />
+          </label>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <div className={styles.actions}>
+            <button type="button" onClick={onClose} disabled={pending}>취소</button>
+            <button type="submit" disabled={!description.trim() || pending}>
+              {pending ? '접수 중...' : '신고하기'}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
