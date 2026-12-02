@@ -1,13 +1,13 @@
 import { ArrowRight, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { usePrototype } from '../../../app/PrototypeContext';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { CardHeader } from '../../../components/ui/CardHeader';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useMyInquiries, useMyInquiry } from '../../../features/inquiries/inquiryQueries';
+import { useNotice, useNotices } from '../../../features/notices/noticeQueries';
 import { faqs, guide } from '../supportContent';
 
 import styles from './SupportSections.module.css';
@@ -83,11 +83,17 @@ export function SupportFaq({ query, setQuery, openFaq, setOpenFaq }: SupportFaqP
 
 export function SupportNotices() {
   const navigate = useNavigate();
-  const { notices } = usePrototype();
   const { id } = useParams<{ id: string }>();
   const noticeId = Number(id);
-  const currentNotice = notices.find((item) => item.id === noticeId);
-  if (id && !currentNotice) {
+  const listQuery = useNotices();
+  const detailQuery = useNotice(noticeId);
+  if (id && (!Number.isSafeInteger(noticeId) || noticeId <= 0)) {
+    return <p role="alert">올바르지 않은 공지 번호입니다.</p>;
+  }
+  if (id && detailQuery.isPending) return <p>공지를 불러오는 중...</p>;
+  if (!id && listQuery.isPending) return <p>공지사항을 불러오는 중...</p>;
+  if (!id && listQuery.isError) return <p role="alert">공지사항을 불러오지 못했습니다.</p>;
+  if (id && detailQuery.isError) {
     return (
       <Card>
         <EmptyState
@@ -99,11 +105,13 @@ export function SupportNotices() {
     );
   }
 
-  return currentNotice ? (
+  const notices = listQuery.data ?? [];
+  const currentNotice = detailQuery.data;
+  return id && currentNotice ? (
     <Card>
       <CardHeader
         title={currentNotice.title}
-        subtitle={`${currentNotice.date} · Carbon Bridge 운영팀`}
+        subtitle={`${new Date(currentNotice.createdAt).toLocaleDateString('ko-KR')} · Carbon Bridge 운영팀`}
       />
       <p className={styles.noticeBody}>{currentNotice.body}</p>
       <div className={styles.detailFooter}>
@@ -125,7 +133,7 @@ export function SupportNotices() {
             {item.important && <Badge tone="amber">중요</Badge>}
             <strong>{item.title}</strong>
           </span>
-          <small>{item.date}</small>
+          <small>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</small>
           <ArrowRight size={13} />
         </button>
       ))}
