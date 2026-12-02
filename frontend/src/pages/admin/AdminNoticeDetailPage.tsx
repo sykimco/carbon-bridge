@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { usePrototype } from '../../app/PrototypeContext';
+import { useDeleteNotice, useNotice } from '../../features/notices/noticeQueries';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -14,11 +14,18 @@ import styles from './AdminNoticePages.module.css';
 export function AdminNoticeDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { notices, deleteNotice } = usePrototype();
+  const noticeId = Number(id);
+  const noticeQuery = useNotice(noticeId);
+  const deleteNotice = useDeleteNotice();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const notice = notices.find((item) => item.id === Number(id));
+  const notice = noticeQuery.data;
 
-  if (!notice) {
+  if (!Number.isSafeInteger(noticeId) || noticeId <= 0) {
+    return <p role="alert">올바르지 않은 공지 번호입니다.</p>;
+  }
+  if (noticeQuery.isPending) return <p>공지를 불러오는 중...</p>;
+
+  if (noticeQuery.isError || !notice) {
     return (
       <Card>
         <EmptyState
@@ -40,7 +47,7 @@ export function AdminNoticeDetailPage() {
       <Card>
         <CardHeader
           title={notice.title}
-          subtitle={`${notice.date} · Carbon Bridge 운영팀`}
+          subtitle={`${new Date(notice.createdAt).toLocaleDateString('ko-KR')} · Carbon Bridge 운영팀`}
           action={notice.important ? <Badge tone="amber">중요</Badge> : undefined}
         />
         <p className={styles.body}>{notice.body}</p>
@@ -69,14 +76,17 @@ export function AdminNoticeDetailPage() {
               </Button>
               <Button
                 variant="danger"
+                disabled={deleteNotice.isPending}
                 onClick={() => {
-                  deleteNotice(notice.id);
-                  navigate('/admin/notices');
+                  deleteNotice.mutate(notice.id, {
+                    onSuccess: () => navigate('/admin/notices'),
+                  });
                 }}
               >
-                삭제 확인
+                {deleteNotice.isPending ? '삭제 중...' : '삭제 확인'}
               </Button>
             </div>
+            {deleteNotice.isError && <p role="alert">공지를 삭제하지 못했습니다. 다시 시도해 주세요.</p>}
           </div>
         )}
       </Card>
