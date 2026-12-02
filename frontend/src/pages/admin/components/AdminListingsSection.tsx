@@ -91,17 +91,24 @@ export function AdminListingsSection() {
             </thead>
             <tbody>
               {filtered.map((item) => (
-                <tr key={item.id}>
+                <tr
+                  key={item.id}
+                  className={styles.listingRow}
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`${item.title} 상세 보기`}
+                  onClick={() => navigate(`/admin/listings/${item.id}`)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') navigate(`/admin/listings/${item.id}`);
+                  }}
+                >
                   <td>
-                    <button
-                      className={styles.titleButton}
-                      onClick={() => navigate(`/admin/listings/${item.id}`)}
-                    >
+                    <span className={styles.title}>
                       <strong>{item.title}</strong>
                       <small>
                         #{item.id} · KAU {item.vintageYear}
                       </small>
-                    </button>
+                    </span>
                   </td>
                   <td>{item.companyName}</td>
                   <td>{item.side}</td>
@@ -120,13 +127,7 @@ export function AdminListingsSection() {
                   </td>
                   <td>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td>
-                    <button
-                      className={styles.openButton}
-                      onClick={() => navigate(`/admin/listings/${item.id}`)}
-                      aria-label={`${item.title} 상세 보기`}
-                    >
-                      <ArrowRight size={14} />
-                    </button>
+                    <ArrowRight className={styles.openIcon} size={14} aria-hidden="true" />
                   </td>
                 </tr>
               ))}
