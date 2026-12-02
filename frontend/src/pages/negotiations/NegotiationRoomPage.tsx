@@ -40,6 +40,7 @@ export function NegotiationRoomPage() {
       .find((item) => item.proposerCompanyId !== roomQuery.data?.myCompanyId);
 
   const lastRequestedBatch = useRef('');
+  const initializedRoomIdRef = useRef<number | null>(null);
   const { connected, connectionError, send } = useChatSocket(
     roomId,
     roomQuery.data?.status === 'ACTIVE',
@@ -49,11 +50,40 @@ export function NegotiationRoomPage() {
   const [price, setPrice] = useState('');
   const [sendError, setSendError] = useState('');
 
+  
+
   useEffect(() => {
-    if (!roomQuery.data) return;
-    setQuantity(String(roomQuery.data.listingQuantity));
-    setPrice(String(roomQuery.data.listingUnitPrice));
-  }, [roomQuery.data]);
+    const room = roomQuery.data;
+
+    // 협의방 정보와 제안 이력이 모두 준비되어야 초기화
+    if (!room ||room.id !== roomId ||!proposalsQuery.isSuccess) {
+      return;
+    }
+
+    // 같은 협의방에서는 한 번만 초기화
+    if (initializedRoomIdRef.current === roomId) {
+      return;
+    }
+
+    // 내 최신 제안이 있으면 그 값을 사용
+    // 없으면 원본 매물의 수량과 단가를 사용
+    setQuantity(
+      String(myLatest?.quantity ?? room.listingQuantity)
+    );
+
+    setPrice(
+      String(myLatest?.unitPrice ?? room.listingUnitPrice)
+    );
+
+    initializedRoomIdRef.current = roomId;
+
+  }, [
+    roomId,
+    roomQuery.data,
+    proposalsQuery.isSuccess,
+    myLatest?.quantity,
+    myLatest?.unitPrice,
+  ]);
 
   useEffect(() => {
     if (
@@ -225,11 +255,19 @@ export function NegotiationRoomPage() {
             price={price}
             setQuantity={setQuantity}
             setPrice={setPrice}
-            disabled={false}
+            disabled={room.status !== 'ACTIVE'}
           />
           <div className={styles.actions}>
             <div className={styles.exchangeIcon}><ArrowLeftRight size={25} /></div>
-            <span className={styles.status}>협의 중</span>
+            <span className={styles.status}>
+                {room.status === 'ACTIVE'
+                  ? '협의 중'
+                  : room.status === 'AGREED'
+                    ? '조건 합의 완료'
+                    : room.status === 'CLOSED'
+                      ? '협의 종료'
+                      : '상태 확인'}
+              </span>
             <button
               className={styles.offerButton}
               type="button"
@@ -253,7 +291,7 @@ export function NegotiationRoomPage() {
             price={price}
             setQuantity={setQuantity}
             setPrice={setPrice}
-            disabled={false}
+            disabled={room.status !== 'ACTIVE'}
           />
           <NegotiationMemo
             messages={messagesQuery.data ?? []}
