@@ -1,5 +1,6 @@
 package com.carbonbridge.negotiation.service;
 
+import com.carbonbridge.negotiation.event.NegotiationEvent;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.listing.entity.TradePost;
@@ -11,8 +12,8 @@ import com.carbonbridge.negotiation.entity.NegotiationProposal;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
 import com.carbonbridge.negotiation.repository.NegotiationProposalRepository;
 import com.carbonbridge.negotiation.repository.NegotiationRoomRepository;
-import com.carbonbridge.trade.entity.TradeAgreement;
 import com.carbonbridge.trade.repository.TradeAgreementRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,18 +28,21 @@ public class ProposalService {
     private final NegotiationRoomRepository rooms;
     private final NegotiationProposalRepository proposals;
     private final TradeAgreementRepository agreements;
+    private final ApplicationEventPublisher events;
 
     public ProposalService(
             CompanyRepository companies,
             TradePostRepository posts,
             NegotiationRoomRepository rooms,
             NegotiationProposalRepository proposals,
-            TradeAgreementRepository agreements) {
+            TradeAgreementRepository agreements,
+            ApplicationEventPublisher events) {
         this.companies = companies;
         this.posts = posts;
         this.rooms = rooms;
         this.proposals = proposals;
         this.agreements = agreements;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -62,19 +66,14 @@ public class ProposalService {
             Long roomId,
             CreateProposalRequest request) {
         Company me = myCompany(loginId);
-
-        // 첫 조회는 변경하지 않는 post_id 조회
         NegotiationRoom existingRoom = rooms.findById(roomId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "협의방을 찾을 수 없습니다."));
 
-        // 모든 합의 시도가 같은 매물 행을 먼저 잠금
-        TradePost post = posts.findByIdForUpdate(
-                existingRoom.getPost().getId())
+        // 합의 처리와 같은 순서로 매물, 협의방을 잠근다.
+        TradePost post = posts.findByIdForUpdate(existingRoom.getPost().getId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다."));
-
-        // 잠금을 얻은 뒤 상태와 권한을 재검사
         NegotiationRoom room = rooms.findByIdForUpdate(roomId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "협의방을 찾을 수 없습니다."));
@@ -91,95 +90,43 @@ public class ProposalService {
                     "이미 종료되었거나 제안할 수 없는 협의입니다.");
         }
 
-        NegotiationProposal mine = proposals.saveAndFlush(
+        NegotiationProposal saved = proposals.saveAndFlush(
                 new NegotiationProposal(
                         room,
                         me,
                         request.quantity(),
                         request.unitPrice()));
 
-        Company other = room.getRequesterCompany().getId().equals(me.getId())
-                ? room.getRecipientCompany()
-                : room.getRequesterCompany();
+        events.publishEvent(new NegotiationEvent(
+                "PROPOSAL_SUBMITTED",
+                room.getId(),
+                post.getId(),
+                me.getId(),
+                saved.getId(),
+                List.of(
+                        room.getRequesterCompany().getUser().getLoginId(),
+                        room.getRecipientCompany().getUser().getLoginId())));
 
-        var theirLatest = proposals
-                .findFirstByRoom_IdAndProposerCompany_IdOrderByIdDesc(
-                        roomId, other.getId());
-
-        if (theirLatest.isEmpty()
-                || !sameTerms(mine, theirLatest.get())) {
-            return new SubmitProposalResponse(
-                    ProposalResponse.from(mine),
-                    false,
-                    null);
-        }
-
-        Company seller = post.getSide() == TradePost.Side.SELL
-                ? post.getCompany()
-                : otherCompany(post.getCompany(), room);
-        Company buyer = post.getSide() == TradePost.Side.BUY
-                ? post.getCompany()
-                : otherCompany(post.getCompany(), room);
-
-        TradeAgreement agreement = agreements.saveAndFlush(
-                new TradeAgreement(
-                        room,
-                        post,
-                        seller,
-                        buyer,
-                        mine.getQuantity(),
-                        mine.getUnitPrice()));
-
-        room.agree();
-
-        // 사용자 정책: 같은 매물의 나머지 방은 기존 상태와 관계없이 CLOSED.
-        for (NegotiationRoom otherRoom : rooms.findByPost_IdOrderByIdAsc(post.getId())) {
-            if (!otherRoom.getId().equals(roomId)) {
-                otherRoom.close();
-            }
-        }
-
-        post.close();
-
+        // 제안 저장만으로는 합의하지 않는다. 양쪽의 명시적 동의를 기다린다.
         return new SubmitProposalResponse(
-                ProposalResponse.from(mine),
-                true,
-                agreement.getId());
+                ProposalResponse.from(saved),
+                false,
+                null);
     }
 
-    private boolean sameTerms(
-            NegotiationProposal a,
-            NegotiationProposal b) {
-        return a.getQuantity().equals(b.getQuantity())
-                && a.getUnitPrice().compareTo(b.getUnitPrice()) == 0;
-    }
-
-    private Company otherCompany(
-            Company listingCompany,
-            NegotiationRoom room) {
-        return room.getRequesterCompany().getId()
-                .equals(listingCompany.getId())
-                        ? room.getRecipientCompany()
-                        : room.getRequesterCompany();
-    }
-
-    private void requireParticipant(
-            NegotiationRoom room,
-            Company me) {
+    private void requireParticipant(NegotiationRoom room, Company me) {
         boolean participant = room.getRequesterCompany().getId().equals(me.getId())
                 || room.getRecipientCompany().getId().equals(me.getId());
-
         if (!participant) {
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "이 협의방의 참여자가 아닙니다.");
+                    HttpStatus.FORBIDDEN, "이 협의방의 참여자가 아닙니다.");
         }
     }
 
     private Company myCompany(String loginId) {
         return companies.findByUser_LoginId(loginId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "기업 계정을 찾을 수 없습니다."));
+                        HttpStatus.FORBIDDEN, "기업 계정을 찾을 수 없습니다."));
     }
+
 }
