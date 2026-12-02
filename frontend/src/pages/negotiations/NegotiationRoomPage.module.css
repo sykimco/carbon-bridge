@@ -55,6 +55,10 @@
   color: #606660;
   padding: 8px;
 }
+.reportMenu { position: relative; }
+.reportMenuButton { display: grid; place-items: center; padding: 8px; border: 0; background: transparent; color: #606660; cursor: pointer; }
+.reportMenuItem { position: absolute; top: 100%; right: 0; z-index: 5; min-width: 130px; padding: 10px 12px; border: 1px solid var(--color-border); background: #fff; color: var(--color-text); text-align: left; box-shadow: 0 8px 20px rgb(0 0 0 / 12%); cursor: pointer; }
+.reportMenuItem:hover { background: var(--color-surface-subtle); }
 .surface {
   padding: 10px;
   border: 1px solid var(--color-border);
