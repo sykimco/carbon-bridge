@@ -9,6 +9,7 @@ import { useChatMessages, useChatRoom } from '../../features/chat/chatQueries';
 import { useChatSocket } from '../../features/chat/useChatSocket';
 import {
   useMarkRoomMessagesRead,
+  useMarkNotificationRead,
   useMarkRoomProposalsRead,
   useUnreadNotifications,
 } from '../../features/notifications/notificationQueries';
@@ -31,6 +32,7 @@ export function NegotiationRoomPage() {
   const unreadQuery = useUnreadNotifications(!!roomQuery.data);
   const markRoomRead = useMarkRoomMessagesRead();
   const markProposalsRead = useMarkRoomProposalsRead();
+  const markConsentNoticeRead = useMarkNotificationRead();
   const proposalsQuery = useProposals(roomId, !!roomQuery.data);
   const submitProposal = useSubmitProposal(roomId);
   const consentQuery = useConsentState(roomId, !!roomQuery.data);
@@ -42,6 +44,7 @@ export function NegotiationRoomPage() {
 
   const [toast, setToast] = useState('');
   const [newProposalNotice, setNewProposalNotice] = useState(false);
+  const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [proposalError, setProposalError] = useState('');
   const [consentError, setConsentError] = useState('');
 
@@ -50,6 +53,11 @@ export function NegotiationRoomPage() {
     roomQuery.data?.listingId,
     roomQuery.data?.myCompanyId,
     () => setNewProposalNotice(true),
+    () => {
+      setNewProposalNotice(false);
+      setShowAgreementModal(true);
+    },
+    () => setToast(`${roomQuery.data?.counterpartyCompanyName ?? '상대'} 기업이 거래 조건에 동의했습니다.`),
   );
 
   const proposals = proposalsQuery.data ?? [];
@@ -64,10 +72,11 @@ export function NegotiationRoomPage() {
 
   const lastRequestedBatch = useRef('');
   const lastProposalReadBatch = useRef('');
+  const lastConsentReadId = useRef<number | null>(null);
   const initializedRoomIdRef = useRef<number | null>(null);
   const { connected, connectionError, send } = useChatSocket(
     roomId,
-    roomQuery.data?.status === 'ACTIVE',
+    roomQuery.data?.status === 'ACTIVE' || roomQuery.data?.status === 'AGREED',
   );
   const [message, setMessage] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -115,6 +124,17 @@ export function NegotiationRoomPage() {
     const timer = window.setTimeout(() => setToast(''), 3500);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    const notice = unreadQuery.data?.find(
+      (item) => item.type === 'CONSENT_GIVEN' && item.roomId === roomId,
+    );
+    if (!notice || markConsentNoticeRead.isPending || lastConsentReadId.current === notice.id) return;
+    lastConsentReadId.current = notice.id;
+    markConsentNoticeRead.mutate(notice.id, {
+      onError: () => { lastConsentReadId.current = null; },
+    });
+  }, [roomId, unreadQuery.data, markConsentNoticeRead.isPending, markConsentNoticeRead.mutate]);
 
   useEffect(() => {
     if (
@@ -254,6 +274,19 @@ export function NegotiationRoomPage() {
     setSendError('');
   }
 
+  function applyTheirTerms() {
+    if (!theirLatest || roomQuery.data?.status !== 'ACTIVE') {
+      return;
+    }
+
+    setQuantity(String(theirLatest.quantity));
+    setPrice(String(theirLatest.unitPrice));
+
+    setToast(
+      '상대 조건을 입력창에 적용했습니다. 제안 보내기를 눌러 전송하세요.'
+    );
+  }
+
   function confirmProposal() {
     if (!confirmTerms) return;
 
@@ -282,6 +315,10 @@ export function NegotiationRoomPage() {
       { ownProposalId: myLatest.id, otherProposalId: theirLatest.id },
       {
         onSuccess: (result) => {
+          if (result.agreed) {
+            setNewProposalNotice(false);
+            setShowAgreementModal(true);
+          }
           setToast(
             result.agreed
               ? '조건 합의가 완료되었습니다.'
@@ -391,6 +428,13 @@ export function NegotiationRoomPage() {
               {submitProposal.isPending ? '제안 중...' : '제안 보내기'}
             </button>
             <button
+              type="button"
+              className={styles.agreeButton}
+              onClick={applyTheirTerms}
+              disabled={!theirLatest || room.status !== 'ACTIVE'}>
+                상대 조건 가져오기
+              </button>
+            <button
               className={styles.agreeButton}
               type="button"
               disabled={
@@ -446,6 +490,8 @@ export function NegotiationRoomPage() {
             messagesError={messagesQuery.isError}
             sendError={sendError}
             onSubmit={submitMessage}
+            agreement={room.status === 'AGREED' ? consentQuery.data : undefined}
+            consentNotice={room.status === 'ACTIVE' && !!consentQuery.data?.theirConsent}
           />
         </div>
       </div>
@@ -476,7 +522,24 @@ export function NegotiationRoomPage() {
       />
     )}
 
-    {newProposalNotice && (
+    {showAgreementModal && consentQuery.data?.agreed && consentQuery.data.agreedQuantity != null && consentQuery.data.agreedUnitPrice != null && (
+      <div className={styles.noticeBackdrop}>
+        <div className={styles.agreementDialog} role="alertdialog" aria-modal="true" aria-labelledby="agreement-title">
+          <Check className={styles.agreementIcon} size={30} />
+          <h2 id="agreement-title">거래 조건 합의 완료</h2>
+          <p>양측 기업이 동일한 거래 조건에 동의했습니다.</p>
+          <div className={styles.agreementTerms}>
+            <span>합의 수량 <strong>{consentQuery.data.agreedQuantity.toLocaleString()} t</strong></span>
+            <span>합의 단가 <strong>{Number(consentQuery.data.agreedUnitPrice).toLocaleString('ko-KR')}원/t</strong></span>
+            <span>총 합의 금액 <strong>{(consentQuery.data.agreedQuantity * Number(consentQuery.data.agreedUnitPrice)).toLocaleString('ko-KR')}원</strong></span>
+          </div>
+          <small>본 합의는 플랫폼 내 거래 조건 기록입니다. 실제 계약·배출권 이전·대금 지급은 별개입니다.</small>
+          <button onClick={() => setShowAgreementModal(false)}>합의 내역 확인</button>
+        </div>
+      </div>
+    )}
+
+    {newProposalNotice && !showAgreementModal && (
       <div className={styles.noticeBackdrop}>
         <div className={styles.noticeDialog} role="alertdialog" aria-modal="true">
           <h2>새 제안이 도착했습니다</h2>

@@ -20,13 +20,19 @@ export function useNegotiationEvents(
   postId: number | undefined,
   myCompanyId: number | undefined,
   onNewProposal: () => void,
+  onAgreementCompleted: () => void,
+  onOtherConsent: () => void,
 ) {
   const queryClient = useQueryClient();
   const callbackRef = useRef(onNewProposal);
+  const agreementCallbackRef = useRef(onAgreementCompleted);
+  const consentCallbackRef = useRef(onOtherConsent);
 
   useEffect(() => {
     callbackRef.current = onNewProposal;
-  }, [onNewProposal]);
+    agreementCallbackRef.current = onAgreementCompleted;
+    consentCallbackRef.current = onOtherConsent;
+  }, [onNewProposal, onAgreementCompleted, onOtherConsent]);
 
   useEffect(() => {
     if (!postId || !myCompanyId) return;
@@ -64,6 +70,12 @@ export function useNegotiationEvents(
                 event.actorCompanyId !== myCompanyId
               ) {
                 callbackRef.current();
+              }
+              if (event.type === 'AGREEMENT_COMPLETED' && event.roomId === roomId) {
+                agreementCallbackRef.current();
+              }
+              if (event.type === 'CONSENT_UPDATED' && event.roomId === roomId && event.actorCompanyId !== myCompanyId) {
+                consentCallbackRef.current();
               }
             });
 

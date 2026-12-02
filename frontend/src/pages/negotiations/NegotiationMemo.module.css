@@ -102,6 +102,37 @@
   margin: 4px 24px 0 0;
   background: #ebedeb;
 }
+.agreementSummary {
+  align-self: stretch;
+  padding: 16px 12px;
+  border: 1px solid #d8e8db;
+  background: #f7fbf8;
+  color: #253b2b;
+  text-align: center;
+  font-size: 11px;
+}
+.agreementSummary > p,
+.agreementSummary > small {
+  color: #68766b;
+  line-height: 1.5;
+}
+.agreementSummary dl {
+  margin: 14px 0;
+}
+.agreementSummary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e5eee7;
+}
+.agreementSummary dt,
+.agreementSummary dd {
+  margin: 0;
+}
+.agreementSummary dd {
+  font-weight: 700;
+}
 .chatForm {
   margin-top: auto;
   padding: 8px;

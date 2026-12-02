@@ -6,6 +6,9 @@ export interface ConsentState {
   theirConsent: boolean;
   agreed: boolean;
   agreementId: number | null;
+  agreedQuantity: number | null;
+  agreedUnitPrice: string | null;
+  agreedAt: string | null;
 }
 
 export async function getConsentState(roomId: number): Promise<ConsentState> {
