@@ -8,6 +8,7 @@ import { AdminDashboardSection } from './components/AdminDashboardSection';
 import { AdminInquiriesSection } from './components/AdminInquiriesSection';
 import { AdminListingsSection } from './components/AdminListingsSection';
 import { AdminNoticesSection } from './components/AdminNoticesSection';
+import { AdminReportsSection } from './components/AdminReportsSection';
 
 export default function AdminPage() {
   const { pathname: path } = useLocation();
@@ -41,6 +42,7 @@ export default function AdminPage() {
       {section === 'listings' && <AdminListingsSection />}
       {section === 'inquiries' && <AdminInquiriesSection />}
       {section === 'notices' && <AdminNoticesSection />}
+      {section === 'reports' && <AdminReportsSection/>}
     </>
   );
 }

@@ -17,6 +17,9 @@ const adminNavigation = [
   { path: '/admin/dashboard', label: '대시보드', icon: LayoutDashboard },
   { path: '/admin/companies', label: '기업 관리', icon: Building2 },
   { path: '/admin/listings', label: '게시물 관리', icon: SquareChartGantt },
+  {path:'/admin/reports', label:"신고 관리",
+    icon: CircleHelp
+  },
   { path: '/admin/inquiries', label: '문의 관리', icon: CircleHelp },
   { path: '/admin/notices', label: '공지 관리', icon: Megaphone },
 ];

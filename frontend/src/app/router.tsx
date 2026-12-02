@@ -99,6 +99,7 @@ export const router = createBrowserRouter([
               { path: 'notices/new', element: <AdminNoticeFormPage /> },
               { path: 'notices/:id', element: <AdminNoticeDetailPage /> },
               { path: 'notices/:id/edit', element: <AdminNoticeFormPage /> },
+              {path:'reports', element: <AdminPage/>},
               { path: '*', element: <NotFoundPage /> },
             ],
           },

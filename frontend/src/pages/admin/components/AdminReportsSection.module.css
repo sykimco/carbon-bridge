@@ -1,0 +1,150 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.stack > button {
+  align-self: flex-start;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 12px 18px;
+  color: var(--color-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tabs .active {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 18px;
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.facts dt,
+.description > strong {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.description,
+.resolution {
+  padding: 18px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.description p,
+.message p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+.messages {
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.message {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.message > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+}
+
+.message time,
+.description small {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.decisions {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.decisions label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid var(--color-border);
+  padding: 13px;
+  cursor: pointer;
+}
+
+.decisions span,
+.memo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.decisions strong,
+.memo strong {
+  font-size: 11px;
+}
+
+.decisions small {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.memo textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  font: inherit;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.messageText {
+  padding: 18px;
+}
+
+@media (max-width: 700px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+}
