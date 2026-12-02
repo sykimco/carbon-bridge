@@ -44,6 +44,16 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
       return;
     }
 
+    if (item.type === 'NEGOTIATION_ACCEPTED' || item.type === 'CONSENT_GIVEN') {
+      markOne.mutate(item.id, {
+        onSuccess: () => {
+          setShowNotifications(false);
+          navigate(`/negotiations/${item.roomId}`);
+        },
+      });
+      return;
+    }
+
     // 채팅 알림은 해당 방에서 메시지를 조회한 뒤 읽음 처리한다.
     setShowNotifications(false);
     navigate(`/negotiations/${item.roomId}`);
