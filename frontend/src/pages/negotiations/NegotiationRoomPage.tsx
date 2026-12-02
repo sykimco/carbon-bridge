@@ -127,7 +127,7 @@ export function NegotiationRoomPage() {
 
   useEffect(() => {
     const notice = unreadQuery.data?.find(
-      (item) => item.type === 'CONSENT_GIVEN' && item.roomId === roomId,
+      (item) => (item.type === 'CONSENT_GIVEN' || item.type === 'AGREEMENT_COMPLETED') && item.roomId === roomId,
     );
     if (!notice || markConsentNoticeRead.isPending || lastConsentReadId.current === notice.id) return;
     lastConsentReadId.current = notice.id;
@@ -448,7 +448,9 @@ export function NegotiationRoomPage() {
               onClick={consentToTerms}
             >
               <Check size={15} />
-              {giveConsent.isPending
+              {room.status === 'AGREED'
+                ? '거래 합의'
+                : giveConsent.isPending
                 ? '동의 처리 중...'
                 : consentQuery.data?.myConsent
                   ? '상대 동의 대기'
