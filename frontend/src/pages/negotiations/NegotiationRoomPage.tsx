@@ -9,6 +9,7 @@ import { useChatMessages, useChatRoom } from '../../features/chat/chatQueries';
 import { useChatSocket } from '../../features/chat/useChatSocket';
 import {
   useMarkRoomMessagesRead,
+  useMarkRoomProposalsRead,
   useUnreadNotifications,
 } from '../../features/notifications/notificationQueries';
 import { NegotiationCompanyCard } from './NegotiationCompanyCard';
@@ -29,6 +30,7 @@ export function NegotiationRoomPage() {
   const messagesQuery = useChatMessages(roomId, !!roomQuery.data);
   const unreadQuery = useUnreadNotifications(!!roomQuery.data);
   const markRoomRead = useMarkRoomMessagesRead();
+  const markProposalsRead = useMarkRoomProposalsRead();
   const proposalsQuery = useProposals(roomId, !!roomQuery.data);
   const submitProposal = useSubmitProposal(roomId);
   const consentQuery = useConsentState(roomId, !!roomQuery.data);
@@ -61,6 +63,7 @@ export function NegotiationRoomPage() {
       .find((item) => item.proposerCompanyId !== roomQuery.data?.myCompanyId);
 
   const lastRequestedBatch = useRef('');
+  const lastProposalReadBatch = useRef('');
   const initializedRoomIdRef = useRef<number | null>(null);
   const { connected, connectionError, send } = useChatSocket(
     roomId,
@@ -161,6 +164,52 @@ export function NegotiationRoomPage() {
     unreadQuery.data,
     markRoomRead.isPending,
     markRoomRead.mutate,
+  ]);
+
+  useEffect(() => {
+    if (
+      !validId ||
+      !proposalsQuery.isSuccess ||
+      !unreadQuery.isSuccess ||
+      newProposalNotice ||
+      markProposalsRead.isPending
+    ) {
+      return;
+    }
+
+    const visibleIds = new Set(proposalsQuery.data.map((item) => item.id));
+    const proposalIds = unreadQuery.data
+      .filter(
+        (item) =>
+          item.type === 'PROPOSAL_SUBMITTED' &&
+          item.roomId === roomId &&
+          item.proposalId !== null &&
+          visibleIds.has(item.proposalId),
+      )
+      .map((item) => item.proposalId as number);
+
+    if (proposalIds.length === 0) {
+      lastProposalReadBatch.current = '';
+      return;
+    }
+
+    const batch = `${roomId}:${proposalIds.join(',')}`;
+    if (lastProposalReadBatch.current === batch) return;
+    lastProposalReadBatch.current = batch;
+    markProposalsRead.mutate(
+      { roomId, proposalIds },
+      { onError: () => { lastProposalReadBatch.current = ''; } },
+    );
+  }, [
+    roomId,
+    validId,
+    proposalsQuery.isSuccess,
+    proposalsQuery.data,
+    unreadQuery.isSuccess,
+    unreadQuery.data,
+    newProposalNotice,
+    markProposalsRead.isPending,
+    markProposalsRead.mutate,
   ]);
 
   function toCardProposal(
