@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAdminListings } from '../../../features/admin/adminListingQueries';
 import { ArrowRight, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -7,28 +8,31 @@ import { Card } from '../../../components/ui/Card';
 import { CardHeader } from '../../../components/ui/CardHeader';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { amount, won } from '../../../shared/mockData';
-import type { Listing, ListingStatus, ListingVisibility } from '../../../shared/types';
 
 import styles from './AdminListingsSection.module.css';
 
-interface Props {
-  listings: Listing[];
-}
+type StatusFilter = 'ALL' | 'OPEN' | 'CLOSED';
+type VisibilityFilter = 'ALL' | 'PUBLIC' | 'HIDDEN';
 
-type StatusFilter = '전체' | ListingStatus;
-type VisibilityFilter = '전체' | ListingVisibility;
-
-export function AdminListingsSection({ listings }: Props) {
+export function AdminListingsSection() {
   const navigate = useNavigate();
+  const listingsQuery = useAdminListings();
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('전체');
-  const [visibility, setVisibility] = useState<VisibilityFilter>('전체');
+  const [status, setStatus] = useState<StatusFilter>('ALL');
+  const [visibility, setVisibility] = useState<VisibilityFilter>('ALL');
+
+  if (listingsQuery.isPending) return <p>게시물을 불러오는 중...</p>;
+  if (listingsQuery.isError) {
+    return <p role="alert">게시물을 불러오지 못했습니다.</p>;
+  }
+
+  const listings = listingsQuery.data;
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filtered = listings.filter(
     (item) =>
-      (status === '전체' || item.status === status) &&
-      (visibility === '전체' || (item.visibility ?? '공개') === visibility) &&
-      `${item.title} ${item.company} ${item.id} ${item.vintage}`
+      (status === 'ALL' || item.status === status) &&
+      (visibility === 'ALL' || item.visibility === visibility) &&
+      `${item.title} ${item.companyName} ${item.id} ${item.vintageYear}`
         .toLocaleLowerCase()
         .includes(normalizedQuery),
   );
@@ -95,26 +99,26 @@ export function AdminListingsSection({ listings }: Props) {
                     >
                       <strong>{item.title}</strong>
                       <small>
-                        #{item.id} · KAU {item.vintage}
+                        #{item.id} · KAU {item.vintageYear}
                       </small>
                     </button>
                   </td>
-                  <td>{item.company}</td>
+                  <td>{item.companyName}</td>
                   <td>{item.side}</td>
                   <td>
-                    {amount(item.quantity)}t / {won(item.price)}
+                    {amount(item.quantity)}t / {won(item.unitPrice)}
                   </td>
                   <td>
-                    <Badge tone={item.status === '모집 중' ? 'green' : 'neutral'}>
+                    <Badge tone={item.status === 'OPEN' ? 'green' : 'neutral'}>
                       {item.status}
                     </Badge>
                   </td>
                   <td>
-                    <Badge tone={item.visibility === '비공개' ? 'red' : 'neutral'}>
+                    <Badge tone={item.visibility ==='HIDDEN' ? 'red' : 'neutral'}>
                       {item.visibility ?? '공개'}
                     </Badge>
                   </td>
-                  <td>{item.date}</td>
+                  <td>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td>
                     <button
                       className={styles.openButton}

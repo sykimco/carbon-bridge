@@ -39,7 +39,7 @@ export default function AdminPage() {
           setSelectedCompany={setSelectedCompany}
         />
       )}
-      {section === 'listings' && <AdminListingsSection listings={listings} />}
+      {section === 'listings' && <AdminListingsSection />}
       {section === 'inquiries' && <AdminInquiriesSection />}
       {section === 'notices' && <AdminNoticesSection />}
     </>
