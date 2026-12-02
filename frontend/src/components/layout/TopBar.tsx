@@ -44,7 +44,7 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
       return;
     }
 
-    if (item.type === 'NEGOTIATION_ACCEPTED' || item.type === 'CONSENT_GIVEN') {
+    if (item.type === 'NEGOTIATION_ACCEPTED' || item.type === 'CONSENT_GIVEN' || item.type === 'AGREEMENT_COMPLETED') {
       markOne.mutate(item.id, {
         onSuccess: () => {
           setShowNotifications(false);

@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export interface NotificationItem {
   id: number;
-  type: 'NEGOTIATION_REQUEST' | 'NEGOTIATION_ACCEPTED' | 'CHAT_MESSAGE' | 'PROPOSAL_SUBMITTED' | 'CONSENT_GIVEN';
+  type: 'NEGOTIATION_REQUEST' | 'NEGOTIATION_ACCEPTED' | 'CHAT_MESSAGE' | 'PROPOSAL_SUBMITTED' | 'CONSENT_GIVEN' | 'AGREEMENT_COMPLETED';
   roomId: number;
   chatMessageId: number | null;
   proposalId: number | null;
