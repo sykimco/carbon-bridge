@@ -14,6 +14,9 @@ import {
 import { NegotiationCompanyCard } from './NegotiationCompanyCard';
 import { NegotiationMemo } from './NegotiationMemo';
 import { useProposals,useSubmitProposal } from '../../features/negotiations/proposalQueries';
+import { useConsentState, useGiveConsent } from '../../features/negotiations/consentQueries';
+import { useNegotiationEvents } from '../../features/negotiations/useNegotiationEvents';
+import { ProposalConfirmModal } from './component/ProposalConfirmModal';
 import styles from './NegotiationRoomPage.module.css';
 
 export function NegotiationRoomPage() {
@@ -28,6 +31,24 @@ export function NegotiationRoomPage() {
   const markRoomRead = useMarkRoomMessagesRead();
   const proposalsQuery = useProposals(roomId, !!roomQuery.data);
   const submitProposal = useSubmitProposal(roomId);
+  const consentQuery = useConsentState(roomId, !!roomQuery.data);
+  const giveConsent = useGiveConsent(roomId);
+  const [confirmTerms, setConfirmTerms] = useState<{
+    quantity: number;
+    unitPrice: string;
+  } | null>(null);
+
+  const [toast, setToast] = useState('');
+  const [newProposalNotice, setNewProposalNotice] = useState(false);
+  const [proposalError, setProposalError] = useState('');
+  const [consentError, setConsentError] = useState('');
+
+  useNegotiationEvents(
+    roomId,
+    roomQuery.data?.listingId,
+    roomQuery.data?.myCompanyId,
+    () => setNewProposalNotice(true),
+  );
 
   const proposals = proposalsQuery.data ?? [];
 
@@ -86,6 +107,13 @@ export function NegotiationRoomPage() {
   ]);
 
   useEffect(() => {
+    if (!toast) return;
+
+    const timer = window.setTimeout(() => setToast(''), 3500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
     if (
       !validId ||
       !messagesQuery.isSuccess ||
@@ -94,6 +122,7 @@ export function NegotiationRoomPage() {
     ) {
       return;
     }
+
 
     const visibleIds = new Set(messagesQuery.data.map((item) => item.id));
     const messageIds = unreadQuery.data
@@ -155,25 +184,15 @@ export function NegotiationRoomPage() {
       !/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(price) ||
       Number(price) <= 0
     ) {
-      setSendError('수량은 양의 정수, 단가는 양의 금액으로 입력해 주세요.');
+      setProposalError('수량은 양의 정수, 단가는 양의 금액으로 입력해 주세요.');
       return;
     }
 
-    submitProposal.mutate(
-      { quantity: parsedQuantity, unitPrice: price },
-      {
-        onSuccess: (result) => {
-          setSendError('');
-          if (result.agreed) {
-            // 합의 결과는 서버 응답으로 확인한다.
-            // Query 무효화 후 방 상태·매물 상태가 다시 조회된다.
-          }
-        },
-        onError: () => {
-          setSendError('제안을 저장하지 못했습니다. 협의 상태를 확인해 주세요.');
-        },
-      },
-    );
+    setProposalError('');
+    setConfirmTerms({
+      quantity: parsedQuantity,
+      unitPrice: price,
+    });
   }
 
   function submitMessage(event: FormEvent<HTMLFormElement>) {
@@ -184,6 +203,49 @@ export function NegotiationRoomPage() {
     }
     setMessage('');
     setSendError('');
+  }
+
+  function confirmProposal() {
+    if (!confirmTerms) return;
+
+    submitProposal.mutate(
+      {
+        quantity: confirmTerms.quantity,
+        unitPrice: confirmTerms.unitPrice,
+      },
+      {
+        onSuccess: () => {
+          setConfirmTerms(null);
+          setProposalError('');
+          setToast('거래 조건을 전송했습니다.');
+        },
+        onError: () => {
+          setProposalError('제안 전송에 실패했습니다. 다시 시도해 주세요.');
+        },
+      },
+    );
+  }
+
+  function consentToTerms() {
+    if (!myLatest || !theirLatest || !consentQuery.data?.termsMatch) return;
+    setConsentError('');
+    giveConsent.mutate(
+      { ownProposalId: myLatest.id, otherProposalId: theirLatest.id },
+      {
+        onSuccess: (result) => {
+          setToast(
+            result.agreed
+              ? '조건 합의가 완료되었습니다.'
+              : '상대 조건에 동의했습니다. 상대방의 동의를 기다립니다.',
+          );
+        },
+        onError: () => {
+          setConsentError('동의에 실패했습니다. 최신 제안을 다시 확인해 주세요.');
+          void proposalsQuery.refetch();
+          void consentQuery.refetch();
+        },
+      },
+    );
   }
 
   if (!validId) {
@@ -266,7 +328,9 @@ export function NegotiationRoomPage() {
                     ? '조건 합의 완료'
                     : room.status === 'CLOSED'
                       ? '협의 종료'
-                      : '상태 확인'}
+                      : room.status === 'PENDING'
+                        ? '수락 대기'
+                        : '거절됨'}
               </span>
             <button
               className={styles.offerButton}
@@ -277,10 +341,39 @@ export function NegotiationRoomPage() {
               <Send size={14} />
               {submitProposal.isPending ? '제안 중...' : '제안 보내기'}
             </button>
-            <button className={styles.agreeButton} disabled title="조건 합의 기능은 다음 단계에서 연결됩니다.">
-              <Check size={15} /> 상대 조건 동의
+            <button
+              className={styles.agreeButton}
+              type="button"
+              disabled={
+                room.status !== 'ACTIVE' ||
+                !myLatest ||
+                !theirLatest ||
+                !consentQuery.data?.termsMatch ||
+                consentQuery.data.myConsent ||
+                giveConsent.isPending
+              }
+              onClick={consentToTerms}
+            >
+              <Check size={15} />
+              {giveConsent.isPending
+                ? '동의 처리 중...'
+                : consentQuery.data?.myConsent
+                  ? '상대 동의 대기'
+                  : '상대 조건 동의'}
             </button>
-            <small>조건 제안 기능은 준비 중입니다.</small>
+            <small>
+              {room.status === 'AGREED'
+                ? '양측의 조건 합의가 기록되었습니다.'
+                : room.status === 'CLOSED'
+                  ? '다른 협의에서 합의되어 종료되었습니다.'
+                  : consentQuery.data?.termsMatch
+                    ? '양측이 동의하면 조건 합의가 기록됩니다.'
+                    : '양측의 최신 수량과 단가가 같아야 동의할 수 있습니다.'}
+            </small>
+            {!confirmTerms && proposalError && (
+              <p className={styles.error} role="alert">{proposalError}</p>
+            )}
+            {consentError && <p className={styles.error} role="alert">{consentError}</p>}
           </div>
           <NegotiationCompanyCard
             role="매수기업"
@@ -311,9 +404,40 @@ export function NegotiationRoomPage() {
       <footer className={styles.footer}>
         <div className={styles.disclaimer}>
           <ShieldCheck size={18} />
-          <span>채팅 내용은 저장됩니다. 수량·단가 입력값은 제안 기능이 연결되기 전까지 저장되지 않습니다.</span>
+          <span>채팅과 제안 이력은 저장됩니다. 조건 합의는 양측이 최신 조건에 동의하면 기록됩니다.</span>
         </div>
       </footer>
+      {toast && (
+  <div role="status" className={styles.toast}>
+    {toast}
+  </div>
+)}
+
+    {confirmTerms && (
+      <ProposalConfirmModal
+        quantity={confirmTerms.quantity}
+        unitPrice={confirmTerms.unitPrice}
+        pending={submitProposal.isPending}
+        error={proposalError}
+        onCancel={() => {
+          setProposalError('');
+          setConfirmTerms(null);
+        }}
+        onConfirm={confirmProposal}
+      />
+    )}
+
+    {newProposalNotice && (
+      <div className={styles.noticeBackdrop}>
+        <div className={styles.noticeDialog} role="alertdialog" aria-modal="true">
+          <h2>새 제안이 도착했습니다</h2>
+          <p>상대 기업의 최신 수량과 단가를 확인해 주세요.</p>
+          <button onClick={() => setNewProposalNotice(false)}>
+            확인
+          </button>
+        </div>
+      </div>
+    )}
     </div>
   );
 }

@@ -171,6 +171,10 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .offerButton {
   background: var(--color-accent);
   color: #fff;
@@ -188,6 +192,42 @@
   margin: 9px 0 0;
   font-size: 10px;
   color: #b5585e;
+}
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1100;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #243b2b;
+  color: #fff;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+.noticeBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 55%);
+}
+.noticeDialog {
+  width: min(100%, 400px);
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+}
+.noticeDialog button {
+  margin-top: 16px;
+  padding: 9px 28px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--color-accent);
+  color: #fff;
 }
 .footer {
   display: flex;
