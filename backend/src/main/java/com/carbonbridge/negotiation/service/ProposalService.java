@@ -1,6 +1,7 @@
 package com.carbonbridge.negotiation.service;
 
 import com.carbonbridge.negotiation.event.NegotiationEvent;
+import com.carbonbridge.notification.NotificationPublisher;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.listing.entity.TradePost;
@@ -29,6 +30,7 @@ public class ProposalService {
     private final NegotiationProposalRepository proposals;
     private final TradeAgreementRepository agreements;
     private final ApplicationEventPublisher events;
+    private final NotificationPublisher notifications;
 
     public ProposalService(
             CompanyRepository companies,
@@ -36,13 +38,15 @@ public class ProposalService {
             NegotiationRoomRepository rooms,
             NegotiationProposalRepository proposals,
             TradeAgreementRepository agreements,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            NotificationPublisher notifications) {
         this.companies = companies;
         this.posts = posts;
         this.rooms = rooms;
         this.proposals = proposals;
         this.agreements = agreements;
         this.events = events;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -96,6 +100,11 @@ public class ProposalService {
                         me,
                         request.quantity(),
                         request.unitPrice()));
+
+        Company recipient = room.getRequesterCompany().getId().equals(me.getId())
+                ? room.getRecipientCompany()
+                : room.getRequesterCompany();
+        notifications.proposalReceived(saved, recipient);
 
         events.publishEvent(new NegotiationEvent(
                 "PROPOSAL_SUBMITTED",

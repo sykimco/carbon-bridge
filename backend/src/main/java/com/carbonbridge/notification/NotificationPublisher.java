@@ -3,6 +3,7 @@ package com.carbonbridge.notification;
 import com.carbonbridge.chat.entity.ChatMessage;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import com.carbonbridge.negotiation.entity.NegotiationProposal;
 import com.carbonbridge.notification.dto.NotificationResponse;
 import com.carbonbridge.notification.entity.Notification;
 import com.carbonbridge.notification.repository.NotificationRepository;
@@ -48,6 +49,17 @@ public class NotificationPublisher {
         Notification saved = notifications.save(
                 Notification.chat(recipient, message));
 
+        events.publishEvent(new Delivery(
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void proposalReceived(
+            NegotiationProposal proposal,
+            Company recipient) {
+        Notification saved = notifications.save(
+                Notification.proposal(recipient, proposal));
         events.publishEvent(new Delivery(
                 recipient.getUser().getLoginId(),
                 NotificationResponse.from(saved)));
