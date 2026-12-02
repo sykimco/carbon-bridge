@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface TradePostRepository extends JpaRepository<TradePost, Long> {
+        long countByCompany_IdAndDeletedAtIsNull(Long companyId);
         List<TradePost> findByStatusAndVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
                         String status, String visibility);
 

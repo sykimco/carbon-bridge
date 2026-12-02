@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ReportRepository extends JpaRepository<Report, Long> {
+    long countByReportedCompany_Id(Long companyId);
     @EntityGraph(attributePaths = {
             "room", "reporterCompany", "reportedCompany"
     })
