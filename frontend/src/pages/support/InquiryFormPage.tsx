@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { usePrototype } from '../../app/PrototypeContext';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { CardHeader } from '../../components/ui/CardHeader';
@@ -10,22 +9,38 @@ import { Field } from '../../components/ui/Field';
 import { PageHeading } from '../../components/ui/PageHeading';
 
 import styles from './InquiryFormPage.module.css';
+import { useCreateInquiry } from '../../features/inquiries/inquiryQueries';
+
 export function InquiryFormPage() {
   const navigate = useNavigate();
-  const { createInquiry } = usePrototype();
+  const createInquiry = useCreateInquiry();
+
   const [type, setType] = useState('거래 협의');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
-  const submit = (event: FormEvent) => {
+
+  const submit = async(event: FormEvent) => {
     event.preventDefault();
+
     if (!title.trim() || !body.trim()) {
       setError('제목과 내용을 입력하세요.');
       return;
     }
-    createInquiry({ type, title: title.trim(), body: body.trim() });
-    navigate('/support/inquiries');
+    setError('');
+    try {
+      await createInquiry.mutateAsync({
+        category: type,
+        title: title.trim(),
+        body: body.trim(),
+      });
+      navigate('/support/inquiries');
+
+    } catch {
+        setError('문의 등록에 실패했습니다. 다시 시도해 주세요.')
+    }
   };
+
   return (
     <>
       <button className={styles.back} onClick={() => navigate('/support/inquiries')}>
@@ -71,7 +86,9 @@ export function InquiryFormPage() {
             >
               취소
             </Button>
-            <Button type="submit">문의 등록</Button>
+            <Button type="submit" disabled={createInquiry.isPending}>
+              {createInquiry.isPending ? '등록 중...' : '문의 등록'}
+              </Button>
           </div>
         </form>
       </Card>
