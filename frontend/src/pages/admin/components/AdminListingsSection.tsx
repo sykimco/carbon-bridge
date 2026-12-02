@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAdminListings } from '../../../features/admin/adminListingQueries';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { Badge } from '../../../components/ui/Badge';
@@ -8,6 +8,8 @@ import { Card } from '../../../components/ui/Card';
 import { CardHeader } from '../../../components/ui/CardHeader';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { amount, won } from '../../../shared/mockData';
+import { StatusFilter } from '../../../shared/components/StatusFilter';
+import { SearchInput } from '../../../shared/components/SearchInput';
 
 import styles from './AdminListingsSection.module.css';
 
@@ -44,33 +46,32 @@ export function AdminListingsSection() {
         subtitle={`전체 ${listings.length}건 · 검색 결과 ${filtered.length}건`}
       />
       <div className={styles.filters}>
-        <label className={styles.search}>
-          <Search size={14} />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="제목, 기업명, 게시물 번호 검색"
-            aria-label="게시물 검색"
-          />
-        </label>
-        <select
+        <SearchInput
+          label="게시물 검색"
+          placeholder="제목, 기업명, 게시물 번호 검색"
+          value={query}
+          onChange={setQuery}
+        />
+        <StatusFilter
+          label="모집 상태 필터"
+          options={[
+            { value: 'ALL', label: '모든 모집 상태' },
+            { value: 'OPEN', label: '모집 중' },
+            { value: 'CLOSED', label: '모집 종료' },
+          ] as const}
           value={status}
-          onChange={(event) => setStatus(event.target.value as StatusFilter)}
-          aria-label="모집 상태 필터"
-        >
-          <option value="전체">모든 모집 상태</option>
-          <option value="모집 중">모집 중</option>
-          <option value="모집 종료">모집 종료</option>
-        </select>
-        <select
+          onChange={setStatus}
+        />
+        <StatusFilter
+          label="공개 상태 필터"
+          options={[
+            { value: 'ALL', label: '모든 공개 상태' },
+            { value: 'PUBLIC', label: '공개' },
+            { value: 'HIDDEN', label: '비공개' },
+          ] as const}
           value={visibility}
-          onChange={(event) => setVisibility(event.target.value as VisibilityFilter)}
-          aria-label="공개 상태 필터"
-        >
-          <option value="전체">모든 공개 상태</option>
-          <option value="공개">공개</option>
-          <option value="비공개">비공개</option>
-        </select>
+          onChange={setVisibility}
+        />
       </div>
       {filtered.length ? (
         <div className={`${styles.tableWrap} u-scroll-x`}>
