@@ -187,6 +187,7 @@ public class ConsentService {
                 new TradeAgreement(room, post, seller, buyer,
                         mine.getQuantity(), mine.getUnitPrice()));
         room.agree();
+        notifications.agreementCompleted(room, other);
 
         List<NegotiationRoom> postRooms = rooms.findByPost_IdOrderByIdAsc(post.getId());
         Set<String> recipients = new LinkedHashSet<>();

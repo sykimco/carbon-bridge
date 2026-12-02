@@ -17,6 +17,7 @@ public record NotificationResponse(
         boolean request = notification.getType() == Notification.Type.NEGOTIATION_REQUEST;
         boolean accepted = notification.getType() == Notification.Type.NEGOTIATION_ACCEPTED;
         boolean consent = notification.getType() == Notification.Type.CONSENT_GIVEN;
+        boolean agreement = notification.getType() == Notification.Type.AGREEMENT_COMPLETED;
         boolean chat = notification.getType() == Notification.Type.CHAT_MESSAGE;
 
         return new NotificationResponse(
@@ -25,7 +26,7 @@ public record NotificationResponse(
                 notification.getRoom().getId(),
                 chat ? notification.getChatMessage().getId() : null,
                 notification.getProposal() == null ? null : notification.getProposal().getId(),
-                consent
+                (consent || agreement)
                         ? notification.getRoom().getRecipientCompany().getId()
                                 .equals(notification.getRecipientCompany().getId())
                                 ? notification.getRoom().getRequesterCompany().getCompanyName()
@@ -38,7 +39,9 @@ public record NotificationResponse(
                         : chat
                                 ? notification.getChatMessage().getSenderCompany().getCompanyName()
                                 : notification.getProposal().getProposerCompany().getCompanyName(),
-                consent
+                agreement
+                        ? "거래 조건 합의가 완료되었습니다."
+                        : consent
                         ? "기업이 거래 조건에 동의했습니다."
                         : accepted
                         ? "협의 요청을 수락했습니다. 협의가 시작되었습니다."

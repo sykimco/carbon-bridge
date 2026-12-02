@@ -82,6 +82,14 @@ public class NotificationPublisher {
                 NotificationResponse.from(saved)));
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void agreementCompleted(NegotiationRoom room, Company recipient) {
+        Notification saved = notifications.save(Notification.agreementCompleted(recipient, room));
+        events.publishEvent(new Delivery(
+                recipient.getUser().getLoginId(),
+                NotificationResponse.from(saved)));
+    }
+
     // 협의방·채팅 메시지·알림 저장이 모두 커밋된 뒤에만 전송한다.
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void deliver(Delivery delivery) {

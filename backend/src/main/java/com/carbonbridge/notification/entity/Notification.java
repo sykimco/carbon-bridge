@@ -18,7 +18,8 @@ public class Notification {
         NEGOTIATION_ACCEPTED,
         CHAT_MESSAGE,
         PROPOSAL_SUBMITTED,
-        CONSENT_GIVEN
+        CONSENT_GIVEN,
+        AGREEMENT_COMPLETED
     }
 
     @Id
@@ -98,6 +99,15 @@ public class Notification {
         notification.recipientCompany = recipient;
         notification.room = room;
         notification.type = Type.CONSENT_GIVEN;
+        notification.createdAt = LocalDateTime.now();
+        return notification;
+    }
+
+    public static Notification agreementCompleted(Company recipient, NegotiationRoom room) {
+        Notification notification = new Notification();
+        notification.recipientCompany = recipient;
+        notification.room = room;
+        notification.type = Type.AGREEMENT_COMPLETED;
         notification.createdAt = LocalDateTime.now();
         return notification;
     }
