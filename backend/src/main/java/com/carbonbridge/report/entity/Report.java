@@ -1,0 +1,110 @@
+package com.carbonbridge.report.entity;
+
+import com.carbonbridge.company.entity.Company;
+import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import com.carbonbridge.user.entity.User;
+import jakarta.persistence.*;
+import lombok.Getter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Entity
+@Table(name = "reports")
+public class Report {
+    public enum Reason {
+        FRAUD, SPAM, ABUSE, IMPERSONATION, OTHER
+    }
+
+    public enum Status {
+        PENDING, REVIEWING, RESOLVED
+    }
+
+    public enum Decision {
+        DISMISSED, WARNING, SUSPENDED, BANNED
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "report_id")
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "negotiation_id", nullable = false)
+    private NegotiationRoom room;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "reporter_company_id", nullable = false)
+    private Company reporterCompany;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "reported_company_id", nullable = false)
+    private Company reportedCompany;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private Reason reason;
+
+    @Column(nullable = false, length = 2000)
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Status status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Decision decision;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewer_user_id")
+    private User reviewer;
+
+    @Column(name = "review_started_at")
+    private LocalDateTime reviewStartedAt;
+
+    @Column(name = "resolution_note", length = 2000)
+    private String resolutionNote;
+
+    @Column(name = "resolved_at")
+    private LocalDateTime resolvedAt;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    protected Report() {
+    }
+
+    public Report(
+            NegotiationRoom room,
+            Company reporterCompany,
+            Company reportedCompany,
+            Reason reason,
+            String description) {
+        this.room = room;
+        this.reporterCompany = reporterCompany;
+        this.reportedCompany = reportedCompany;
+        this.reason = reason;
+        this.description = description;
+        this.status = Status.PENDING;
+    }
+
+    public void startReview(User admin) {
+        if (status != Status.PENDING) {
+            throw new IllegalStateException("검토 대기 신고만 검토를 시작할 수 있습니다.");
+        }
+        reviewer = admin;
+        reviewStartedAt = LocalDateTime.now();
+        status = Status.REVIEWING;
+    }
+
+    public void resolve(Decision decision, String note) {
+        if (status != Status.REVIEWING) {
+            throw new IllegalStateException("검토 중인 신고만 처리할 수 있습니다.");
+        }
+        this.decision = decision;
+        this.resolutionNote = note;
+        this.resolvedAt = LocalDateTime.now();
+        this.status = Status.RESOLVED;
+    }
+}
