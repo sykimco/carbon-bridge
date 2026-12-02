@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -12,7 +11,6 @@ import { PageHeading } from '../../components/ui/PageHeading';
 import styles from './CompanyPage.module.css';
 import { useMyCompany } from '../../features/company/companyQueries';
 export function CompanyPage() {
-  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [contact, setContact] = useState(
     () => localStorage.getItem('cb-contact') || '02-1234-5678',
@@ -103,21 +101,6 @@ export function CompanyPage() {
           </div>
         </Card>
       </div>
-      <Card>
-        <CardHeader title="인증 및 증빙" />
-        <div className={styles.verificationLink}>
-          <div>
-            <ShieldCheck size={18} />
-            <span>
-              <strong>기업 신원 인증 완료</strong>
-              <small>기업 신원과 거래 자격 확인 상태를 관리합니다.</small>
-            </span>
-          </div>
-          <Button variant="secondary" onClick={() => navigate('/company/verification')}>
-            인증 관리 보기
-          </Button>
-        </div>
-      </Card>
     </>
   );
 }

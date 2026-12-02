@@ -7,7 +7,6 @@ import {
   MessagesSquare,
   ReceiptText,
   Search,
-  ShieldCheck,
   SquareChartGantt,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -32,7 +31,6 @@ const navGroups = [
     label: '관리',
     items: [
       { path: '/company', label: '기업 정보', icon: CircleUserRound },
-      { path: '/company/verification', label: '인증·증빙', icon: ShieldCheck },
       { path: '/support/guide', label: '고객지원', icon: CircleHelp },
     ],
   },

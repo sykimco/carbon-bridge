@@ -11,7 +11,6 @@ import { AdminNoticeDetailPage } from '../pages/admin/AdminNoticeDetailPage';
 import { AdminNoticeFormPage } from '../pages/admin/AdminNoticeFormPage';
 import AuthPage from '../pages/auth/AuthPage';
 import { CompanyPage } from '../pages/company/CompanyPage';
-import { VerificationPage } from '../pages/company/VerificationPage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
 import MyListingsPage from '../pages/listings/MyListingsPage';
 import { ListingDetailPage } from '../pages/market/ListingDetailPage';
@@ -71,7 +70,6 @@ export const router = createBrowserRouter([
               { path: '/trades', element: <TradesPage /> },
               { path: '/trades/:id', element: <TradeDetailPage /> },
               { path: '/company', element: <CompanyPage /> },
-              { path: '/company/verification', element: <VerificationPage /> },
               { path: '/support/inquiries/new', element: <InquiryFormPage /> },
               { path: '/support/guide', element: <SupportPage /> },
               { path: '/support/faq', element: <SupportPage /> },
