@@ -9,6 +9,15 @@
   align-self: flex-start;
 }
 
+.headerActions { display: flex; align-items: center; gap: 8px; }
+.historyFilters { display: flex; gap: 6px; padding: 12px 18px; border-bottom: 1px solid var(--color-border); }
+.historyFilters button { padding: 7px 12px; border: 1px solid var(--color-border); background: #fff; color: var(--color-muted); cursor: pointer; }
+.historyFilters .selectedFilter { border-color: var(--color-accent); color: var(--color-accent); font-weight: 700; }
+.timeline { margin: 0; padding: 12px 20px 20px 38px; }
+.timeline li { padding: 10px 0; border-bottom: 1px solid var(--color-border-subtle); font-size: 11px; }
+.timeline li:last-child { border-bottom: 0; }
+.timeline time { display: block; margin-top: 4px; color: var(--color-muted); }
+
 .tabs {
   display: flex;
   border-bottom: 1px solid var(--color-border);

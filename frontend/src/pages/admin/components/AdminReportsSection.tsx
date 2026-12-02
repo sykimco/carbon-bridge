@@ -10,6 +10,7 @@ import {
   useAdminReport,
   useAdminReports,
   useResolveReport,
+  useStartReportReview,
 } from '../../../features/reports/reportQueries';
 import type { ReportDecision } from '../../../features/reports/reportApi';
 
@@ -17,6 +18,20 @@ import tableStyles from './AdminSections.module.css';
 import styles from './AdminReportsSection.module.css';
 
 type Tab = 'pending' | 'history';
+type HistoryFilter = 'ALL' | 'DISMISSED' | 'WARNING' | 'SUSPENDED';
+
+const statusLabel = {
+  PENDING: '검토대기',
+  REVIEWING: '검토중',
+  RESOLVED: '처리완료',
+} as const;
+
+const decisionLabel: Record<ReportDecision, string> = {
+  DISMISSED: '기각',
+  WARNING: '경고',
+  SUSPENDED: '계정정지',
+  BANNED: '영구이용제한',
+};
 
 const decisions: {
   value: ReportDecision;
@@ -43,9 +58,11 @@ const decisions: {
 export function AdminReportsSection() {
   const reportsQuery = useAdminReports();
   const [tab, setTab] = useState<Tab>('pending');
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('ALL');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const detailQuery = useAdminReport(selectedId);
   const resolveReport = useResolveReport();
+  const startReview = useStartReportReview();
 
   const [decision, setDecision] = useState<ReportDecision | null>(null);
   const [memo, setMemo] = useState('');
@@ -55,7 +72,8 @@ export function AdminReportsSection() {
   const visibleReports = reports.filter((report) =>
     tab === 'pending'
       ? report.status !== 'RESOLVED'
-      : report.status === 'RESOLVED',
+      : report.status === 'RESOLVED' &&
+        (historyFilter === 'ALL' || report.decision === historyFilter),
   );
   const selected = detailQuery.data;
 
@@ -68,7 +86,7 @@ export function AdminReportsSection() {
 
   async function submitResolution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || !decision || !memo.trim() || resolveReport.isPending) {
+    if (!selected || selected.status !== 'REVIEWING' || !decision || !memo.trim() || resolveReport.isPending) {
       return;
     }
 
@@ -104,9 +122,19 @@ export function AdminReportsSection() {
                 title={`신고 #${selected.id}`}
                 subtitle={`접수일 ${new Date(selected.createdAt).toLocaleString('ko-KR')}`}
                 action={
-                  <Badge tone={selected.status === 'RESOLVED' ? 'green' : 'amber'}>
-                    {selected.status === 'PENDING' ? '검토대기' : selected.status === 'REVIEWING' ? '검토중' : '처리완료'}
-                  </Badge>
+                  <div className={styles.headerActions}>
+                    <Badge tone={selected.status === 'RESOLVED' ? 'green' : 'amber'}>
+                      {statusLabel[selected.status]}
+                    </Badge>
+                    {selected.status === 'PENDING' && (
+                      <Button
+                        onClick={() => startReview.mutate(selected.id)}
+                        disabled={startReview.isPending}
+                      >
+                        {startReview.isPending ? '검토 시작 중...' : '검토시작'}
+                      </Button>
+                    )}
+                  </div>
                 }
               />
               <dl className={styles.facts}>
@@ -130,6 +158,7 @@ export function AdminReportsSection() {
               <div className={styles.description}>
                 <strong>신고내용</strong>
                 <p>{selected.description}</p>
+                {startReview.isError && <p role="alert">검토를 시작하지 못했습니다. 다시 시도해 주세요.</p>}
               </div>
             </Card>
 
@@ -157,7 +186,7 @@ export function AdminReportsSection() {
               </div>
             </Card>
 
-            {selected.status !== 'RESOLVED' ? (
+            {selected.status === 'REVIEWING' ? (
               <Card>
                 <CardHeader title="처리 결정" />
                 <form className={styles.resolution} onSubmit={submitResolution}>
@@ -208,14 +237,12 @@ export function AdminReportsSection() {
                   </div>
                 </form>
               </Card>
-            ) : (
+            ) : selected.status === 'RESOLVED' ? (
               <Card>
                 <CardHeader title="처리 결과" />
                 <div className={styles.description}>
                   <strong>
-                    {selected.decision === 'BANNED'
-                      ? '영구이용제한'
-                      : decisions.find((item) => item.value === selected.decision)?.title ?? '처리완료'}
+                    {selected.decision ? decisionLabel[selected.decision] : '처리완료'}
                   </strong>
                   <p>{selected.resolutionMemo}</p>
                   {selected.resolvedAt && (
@@ -225,7 +252,19 @@ export function AdminReportsSection() {
                   )}
                 </div>
               </Card>
-            )}
+            ) : null}
+            <Card>
+              <CardHeader title="처리 이력" />
+              <ol className={styles.timeline}>
+                <li><strong>신고 접수</strong><time>{new Date(selected.createdAt).toLocaleString('ko-KR')}</time></li>
+                {selected.reviewStartedAt && (
+                  <li><strong>검토 시작</strong><time>{new Date(selected.reviewStartedAt).toLocaleString('ko-KR')}</time></li>
+                )}
+                {selected.resolvedAt && (
+                  <li><strong>처리 완료 · {selected.decision ? decisionLabel[selected.decision] : ''}</strong><time>{new Date(selected.resolvedAt).toLocaleString('ko-KR')}</time></li>
+                )}
+              </ol>
+            </Card>
           </>
         )}
       </div>
@@ -236,7 +275,7 @@ export function AdminReportsSection() {
     <Card>
       <CardHeader
         title="신고 관리"
-        subtitle={`미처리 ${reports.filter((item) => item.status !== 'RESOLVED').length}건`}
+        subtitle={`검토 대기 ${reports.filter((item) => item.status === 'PENDING').length}건`}
       />
 
       <div className={styles.tabs} role="tablist" aria-label="신고 상태">
@@ -260,6 +299,27 @@ export function AdminReportsSection() {
         </button>
       </div>
 
+      {tab === 'history' && (
+        <div className={styles.historyFilters} aria-label="처리 결과 필터">
+          {([
+            ['ALL', '전체'],
+            ['DISMISSED', '기각'],
+            ['WARNING', '경고'],
+            ['SUSPENDED', '계정정지'],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={historyFilter === value}
+              className={historyFilter === value ? styles.selectedFilter : ''}
+              onClick={() => setHistoryFilter(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {reportsQuery.isPending ? (
         <p className={styles.messageText}>신고 목록을 불러오는 중...</p>
       ) : reportsQuery.isError ? (
@@ -275,8 +335,8 @@ export function AdminReportsSection() {
                 <th>신고대상 기업</th>
                 <th>신고사유</th>
                 <th>협의방 ID</th>
-                <th>접수일</th>
-                <th>상태</th>
+                <th>{tab === 'history' ? '처리결과' : '접수일'}</th>
+                <th>{tab === 'history' ? '처리일' : '상태'}</th>
                 <th><span className="u-sr-only">신고 상세</span></th>
               </tr>
             </thead>
@@ -290,11 +350,13 @@ export function AdminReportsSection() {
                   <td><strong>{report.targetCompanyName}</strong></td>
                   <td>{report.reason}</td>
                   <td>#{report.roomId}</td>
-                  <td>{new Date(report.createdAt).toLocaleDateString('ko-KR')}</td>
-                  <td>
-                    <Badge tone={report.status === 'RESOLVED' ? 'green' : 'amber'}>
-                      {report.status === 'PENDING' ? '검토대기' : report.status === 'REVIEWING' ? '검토중' : '처리완료'}
-                    </Badge>
+                  <td>{tab === 'history'
+                    ? report.decision ? decisionLabel[report.decision] : '-'
+                    : new Date(report.createdAt).toLocaleDateString('ko-KR')}
+                  </td>
+                  <td>{tab === 'history'
+                    ? report.resolvedAt ? new Date(report.resolvedAt).toLocaleDateString('ko-KR') : '-'
+                    : <Badge tone="amber">{statusLabel[report.status]}</Badge>}
                   </td>
                   <td><ArrowRight size={12} /></td>
                 </tr>
