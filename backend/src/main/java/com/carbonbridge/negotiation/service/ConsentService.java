@@ -15,6 +15,7 @@ import com.carbonbridge.negotiation.repository.NegotiationProposalRepository;
 import com.carbonbridge.negotiation.repository.NegotiationRoomRepository;
 import com.carbonbridge.trade.entity.TradeAgreement;
 import com.carbonbridge.trade.repository.TradeAgreementRepository;
+import com.carbonbridge.notification.NotificationPublisher;
 import jakarta.persistence.EntityManager;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,7 @@ public class ConsentService {
     private final NegotiationConsentRepository consents;
     private final ApplicationEventPublisher events;
     private final EntityManager entityManager;
+    private final NotificationPublisher notifications;
 
     public ConsentService(
             CompanyRepository companies,
@@ -45,7 +47,8 @@ public class ConsentService {
             TradeAgreementRepository agreements,
             NegotiationConsentRepository consents,
             ApplicationEventPublisher events,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            NotificationPublisher notifications) {
         this.companies = companies;
         this.posts = posts;
         this.rooms = rooms;
@@ -54,6 +57,7 @@ public class ConsentService {
         this.consents = consents;
         this.events = events;
         this.entityManager = entityManager;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -65,13 +69,15 @@ public class ConsentService {
         Company other = otherParticipant(room, me);
 
         if (room.getStatus() == NegotiationRoom.Status.AGREED) {
-            Long agreementId = agreements.findByRoom_Id(roomId)
-                    .map(TradeAgreement::getId)
-                    .orElse(null);
-            return new ConsentStateResponse(true, true, true, true, agreementId);
+            TradeAgreement agreement = agreements.findByRoom_Id(roomId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.CONFLICT, "합의 기록을 찾을 수 없습니다."));
+            return new ConsentStateResponse(true, true, true, true,
+                    agreement.getId(), agreement.getQuantity(),
+                    agreement.getUnitPrice(), agreement.getAgreedAt());
         }
         if (room.getStatus() != NegotiationRoom.Status.ACTIVE) {
-            return new ConsentStateResponse(false, false, false, false, null);
+            return new ConsentStateResponse(false, false, false, false, null, null, null, null);
         }
 
         var mine = proposals.findFirstByRoom_IdAndProposerCompany_IdOrderByIdDesc(
@@ -79,7 +85,7 @@ public class ConsentService {
         var theirs = proposals.findFirstByRoom_IdAndProposerCompany_IdOrderByIdDesc(
                 roomId, other.getId());
         if (mine.isEmpty() || theirs.isEmpty() || !sameTerms(mine.get(), theirs.get())) {
-            return new ConsentStateResponse(false, false, false, false, null);
+            return new ConsentStateResponse(false, false, false, false, null, null, null, null);
         }
 
         boolean myConsent = consents.findByRoom_IdAndCompany_Id(roomId, me.getId())
@@ -88,7 +94,7 @@ public class ConsentService {
         boolean theirConsent = consents.findByRoom_IdAndCompany_Id(roomId, other.getId())
                 .map(value -> value.matches(theirs.get().getId(), mine.get().getId()))
                 .orElse(false);
-        return new ConsentStateResponse(true, myConsent, theirConsent, false, null);
+        return new ConsentStateResponse(true, myConsent, theirConsent, false, null, null, null, null);
     }
 
     @Transactional
@@ -139,6 +145,9 @@ public class ConsentService {
         NegotiationConsent myConsent = consents
                 .findByRoom_IdAndCompany_Id(roomId, me.getId())
                 .orElse(null);
+        if (myConsent != null && myConsent.matches(mine.getId(), theirs.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 이 조건에 동의했습니다.");
+        }
         if (myConsent == null) {
             consents.save(new NegotiationConsent(room, me, mine, theirs));
         } else {
@@ -150,12 +159,13 @@ public class ConsentService {
                 .orElse(null);
         if (otherConsent == null
                 || !otherConsent.matches(theirs.getId(), mine.getId())) {
+            notifications.consentGiven(room, other);
             events.publishEvent(new NegotiationEvent(
                     "CONSENT_UPDATED", roomId, post.getId(), me.getId(), null,
                     List.of(
                             room.getRequesterCompany().getUser().getLoginId(),
                             room.getRecipientCompany().getUser().getLoginId())));
-            return new ConsentStateResponse(true, true, false, false, null);
+            return new ConsentStateResponse(true, true, false, false, null, null, null, null);
         }
 
         // 매물 소유 기업을 기준으로 매도·매수 당사자를 정한다.
@@ -192,7 +202,8 @@ public class ConsentService {
         events.publishEvent(new NegotiationEvent(
                 "AGREEMENT_COMPLETED", roomId, post.getId(), me.getId(), null,
                 List.copyOf(recipients)));
-        return new ConsentStateResponse(true, true, true, true, agreement.getId());
+        return new ConsentStateResponse(true, true, true, true, agreement.getId(),
+                agreement.getQuantity(), agreement.getUnitPrice(), agreement.getAgreedAt());
     }
 
     private Company otherParticipant(NegotiationRoom room, Company me) {
