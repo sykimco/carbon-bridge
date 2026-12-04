@@ -8,3 +8,11 @@ build/
 
 .prettierignore
 .prettierrc.json
+
+# Python AI Review
+/ai-review/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Trained model artifacts
+/ai-review/models/
