@@ -1,23 +1,10 @@
-from pathlib import Path
-
 import pandas as pd
 
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-DATA_VERSION = "v0.1"
-
-INPUT_PATH = (
-    BASE_DIR / "data" / "raw"
-    / DATA_VERSION / "conversations.jsonl"
+from src.config import (
+    INPUT_PATH,
+    PROCESSED_DIR,
+    OUTPUT_PATH
 )
-
-PROCESSED_DIR = (
-    BASE_DIR / "data" / "processed" / DATA_VERSION
-)
-
-OUTPUT_PATH = PROCESSED_DIR / "preprocessed.jsonl"
-
 
 def extract_messages(messages, reporter_id, reported_id):
 
