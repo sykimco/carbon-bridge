@@ -9,10 +9,16 @@ build/
 .prettierignore
 .prettierrc.json
 
-# Python AI Review
-/ai-review/.venv/
-**/__pycache__/
-*.py[cod]
+# Raw training data may contain sensitive conversations
+/ai-review/data/raw/
+
+# Generated datasets and analysis reports
+/ai-review/data/processed/
+/ai-review/reports/
 
 # Trained model artifacts
 /ai-review/models/
+# Python environment and bytecode
+/ai-review/.venv/
+**/__pycache__/
+*.py[cod]
