@@ -5,15 +5,32 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 
 from sklearn.compose import ColumnTransformer
-from src.preprocess import BASE_DIR, DATA_VERSION
 
+from src.config import MODEL_DIR, RANDOM_STATE
 
-MODEL_PATH = (
-    BASE_DIR / "models" / f"baseline_{DATA_VERSION}.joblib"
-)
+def get_model_path(experiment_id):
 
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-def train(train_df):
+    model_path = MODEL_DIR / f"{experiment_id}.joblib"
+
+    if model_path.exists():
+        raise FileExistsError(
+            f"이미 존재하는 실험 모델입니다: {model_path}"
+        )
+
+    return model_path
+
+def save_model(model, model_path):
+
+    joblib.dump(model, model_path)
+
+    print("모델 저장 경로:", model_path)
+
+def train(train_df, experiment_id):
+
+    model_path = get_model_path(experiment_id)
+
     X_train = train_df["reported_text"]
     y_train = train_df["label"]
 
@@ -31,27 +48,31 @@ def train(train_df):
             "classifier",
             LogisticRegression(
                 max_iter=1000,
-                random_state=42
+                random_state=RANDOM_STATE
             )
         )
     ])
 
-    print("\n=== 기본 모델 학습 시작 ===")
+    print(f"\n=== {experiment_id} 학습 시작 ===")
+
     model.fit(X_train, y_train)
 
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, MODEL_PATH)
-
-    print("=== 기본 모델 학습 완료 ===")
+    print("=== 모델 학습 완료 ===")
     print("학습 데이터:", len(X_train))
-    print("학습된 특징 개수:", len(model.named_steps["tfidf"].get_feature_names_out()))
-    print("모델 저장 경로:", MODEL_PATH)
+    print(
+        "학습된 특징 개수:",
+        len(model.named_steps["tfidf"].get_feature_names_out())
+    )
+
+    save_model(model, model_path)
 
     return model
 
 
-def train_with_context(train_df):
-    
+def train_with_context(train_df, experiment_id):
+
+    model_path = get_model_path(experiment_id)
+
     X_train = train_df[
         ["reported_text", "reporter_text"]
     ]
@@ -90,7 +111,7 @@ def train_with_context(train_df):
             "classifier",
             LogisticRegression(
                 max_iter=1000,
-                random_state=42
+                random_state=RANDOM_STATE
             )
         )
     ])
@@ -108,17 +129,7 @@ def train_with_context(train_df):
     print("학습 데이터:", len(X_train))
     print("학습된 특징 개수:", len(feature_names))
 
-    model_path = (
-        BASE_DIR / "models"
-        / f"context_{DATA_VERSION}.joblib"
-    )
-
-    model_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    joblib.dump(model, model_path)
+    save_model(model, model_path)
 
     print("모델 저장 경로:", model_path)
 
