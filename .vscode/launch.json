@@ -6,6 +6,14 @@
     "configurations": [
     
         {
+            "type": "debugpy",
+            "request": "launch",
+            "name": "AI Review: main.py",
+            "program": "${workspaceFolder}/ai-review/main.py",
+            "cwd": "${workspaceFolder}/ai-review",
+            "console": "integratedTerminal"
+        },
+        {
             "type": "editor-browser",
             "request": "launch",
             "name": "Carbon Bridge 개발 서버 열기",
