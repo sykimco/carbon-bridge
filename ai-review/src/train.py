@@ -116,8 +116,6 @@ def train_with_context(train_df, experiment_id):
         )
     ])
 
-    print("\n=== 문맥 포함 모델 학습 시작 ===")
-
     model.fit(X_train, y_train)
 
     feature_names = (
@@ -130,7 +128,5 @@ def train_with_context(train_df, experiment_id):
     print("학습된 특징 개수:", len(feature_names))
 
     save_model(model, model_path)
-
-    print("모델 저장 경로:", model_path)
 
     return model
