@@ -19,6 +19,8 @@ def prepare_datasets():
 
         return load_split_data()
 
+    print("\n=== 신규 데이터 준비 ===")
+
     raw_df = load_data()
 
     inspect_data(raw_df)
@@ -32,7 +34,7 @@ def main():
 
     train_df, val_df, test_df = prepare_datasets()
 
-    # EXP-001
+    # EXP-001: 피신고자 발언만
     baseline_id = "exp001_baseline"
 
     baseline_model = train(
@@ -46,7 +48,7 @@ def main():
         experiment_id=baseline_id
     )
 
-    # EXP-002
+    # EXP-002: 신고자 문맥 포함
     context_id = "exp002_context"
 
     context_model = train_with_context(
