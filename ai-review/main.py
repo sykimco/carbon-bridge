@@ -1,40 +1,15 @@
-from src.data_loader import (
-    load_data,
-    load_split_data,
-    split_files_exist
-)
+from src.data_loader import load_split_data
 
-from src.inspect_data import inspect_data
-from src.preprocess import preprocess
-from src.split_data import split_data
 from src.train import train, train_with_context
 from src.evaluate import evaluate
 
 
-def prepare_datasets():
-
-    if split_files_exist():
-
-        print("\n=== 기존 분할 데이터 로딩 ===")
-
-        return load_split_data()
-
-    print("\n=== 신규 데이터 준비 ===")
-
-    raw_df = load_data()
-
-    inspect_data(raw_df)
-
-    processed_df = preprocess(raw_df)
-
-    return split_data(processed_df)
-
-
 def main():
 
-    train_df, val_df, test_df = prepare_datasets()
+    # 1. 준비된 데이터 로딩
+    train_df, val_df, test_df = load_split_data()
 
-    # EXP-001: 피신고자 발언만
+    # 2. EXP-001: 피신고자 발언만 사용
     baseline_id = "exp001_baseline"
 
     baseline_model = train(
@@ -48,7 +23,7 @@ def main():
         experiment_id=baseline_id
     )
 
-    # EXP-002: 신고자 문맥 포함
+    # 3. EXP-002: 신고자 문맥 포함
     context_id = "exp002_context"
 
     context_model = train_with_context(
@@ -66,6 +41,7 @@ def main():
         ]
     )
 
+    # 4. 모델 성능 비교
     print("\n=== 모델 성능 비교 ===")
 
     print(

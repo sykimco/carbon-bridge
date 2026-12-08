@@ -116,6 +116,8 @@ def train_with_context(train_df, experiment_id):
         )
     ])
 
+    print(f"\n=== {experiment_id} 학습 시작 ===")
+
     model.fit(X_train, y_train)
 
     feature_names = (
