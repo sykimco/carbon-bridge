@@ -4,8 +4,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # 데이터셋 설정
-DATA_VERSION = "v0.1"
-PREVIOUS_DATA_VERSION = None
+DATA_VERSION = "v0.2"
+PREVIOUS_DATA_VERSION = "v0.1"
 
 RANDOM_STATE = 42
 
