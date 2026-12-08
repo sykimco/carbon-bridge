@@ -1,7 +1,6 @@
 import pandas as pd
 
 from src.config import (
-    INPUT_PATH,
     PROCESSED_DIR,
     OUTPUT_PATH
 )

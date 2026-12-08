@@ -1,8 +1,3 @@
-import pandas as pd
-
-from src.preprocess import INPUT_PATH
-
-
 def inspect_data(df):
     print("=== 데이터 미리보기 ===")
     print(df.head())
