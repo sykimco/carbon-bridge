@@ -11,6 +11,7 @@ Carbon Bridge 프로젝트의 개발 환경과 협업 규칙을 정리합니다.
 - Gradle (Gradle Wrapper 사용)
 - MySQL 8.4
 - Docker / Docker Compose
+- Python 3.13 (AI 모델 학습·평가 또는 FastAPI를 로컬에서 직접 실행할 때)
 
 패치 버전까지 완전히 같을 필요는 없지만, 팀에서 지정한 주요 버전을 기준으로 개발합니다.
 
@@ -34,14 +35,14 @@ npm run build
 npm run preview
 ```
 
-변경사항을 PR로 올리기 전에 다음 명령이 모두 성공해야 합니다.
+프론트엔드를 변경했다면 PR을 올리기 전에 빌드를 확인합니다. 프로젝트의 Prettier 설정을 로컬에 준비한 경우 포맷 검사도 실행합니다.
 
 ```bash
-npm run format:check
 npm run build
+npm run format:check
 ```
 
-코드 포맷팅은 Prettier를 따릅니다. 현재 `.prettierrc.json`과 `.prettierignore`는 Git에서 제외되어 있으므로 로컬 설정을 만들 때 `singleQuote: true`, `trailingComma: "all"`, `printWidth: 100`, `tabWidth: 2`, `semi: true`로 맞춥니다. `format:check`는 반드시 실행합니다.
+코드 포맷팅은 Prettier를 따릅니다. 현재 `.prettierrc.json`과 `.prettierignore`는 로컬에서 관리합니다. 설정을 만들 때 `singleQuote: true`, `trailingComma: "all"`, `printWidth: 100`, `tabWidth: 2`, `semi: true`로 맞춥니다. 포맷 검사를 실행할 환경이 없다면 PR에 그 사실을 기록합니다.
 
 ### Backend
 
@@ -79,10 +80,10 @@ Spring Boot 설정은 프로젝트에 포함된 Gradle 및 환경변수 설정�
 
 ### Docker로 시작하기
 
-Docker Desktop을 설치·실행한 뒤 Linux 엔진이 실행 중인지 확인합니다. 프로젝트 루트에서 다음 명령을 실행합니다. Docker Compose에는 MySQL과 백엔드만 포함되며, 프론트엔드는 Docker에서 실행하지 않습니다.
+Docker Desktop의 Linux 엔진을 실행합니다. 기본 Compose 실행은 MySQL과 Spring Boot를 시작합니다. 프론트엔드는 별도 터미널에서 Vite로 실행하며, FastAPI는 `ai` 프로필이 필요할 때 함께 켭니다.
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # .env에서 DB 비밀번호와 DEV_SEED_PASSWORD_HASH를 설정한 다음 실행
 docker compose up -d --build
 docker compose ps
@@ -90,7 +91,7 @@ docker compose ps
 
 `.env`는 각자 PC에서 사용하는 로컬 설정이며 Git에 올리지 않습니다. 기본값은 DB 이름 `carbon_bridge`, 사용자 `carbonbridge`, 호스트 포트 `3307`입니다. 비밀번호와 `DEV_SEED_PASSWORD_HASH`는 `.env`에서 각자 설정하세요. DB 관련 값은 같은 이름의 PowerShell/Windows 환경 변수가 있으면 `.env`보다 우선합니다. 계정이 예상과 다르면 `Get-ChildItem Env:DB_* | Select-Object Name`으로 설정된 변수 이름을 확인합니다. 이 명령은 비밀번호 값을 출력하지 않습니다. 시드 해시는 Compose의 `env_file`을 통해 `.env`에서만 백엔드에 전달합니다.
 
-Docker 백엔드는 `local` 프로필로 실행되어 기본 마이그레이션과 `db/dev-seed`를 적용합니다. 실행 전에 `.env`의 `DEV_SEED_PASSWORD_HASH`에 각자 정한 개발용 비밀번호의 `{bcrypt}` 해시를 넣으세요. `.env.example`에는 실제 해시를 넣지 않습니다. 이 계정들은 개발용 데이터일 뿐, 현재 백엔드 로그인 API는 아직 구현되지 않았습니다. 운영 환경에서는 `local` 프로필을 사용하지 않습니다.
+Docker 백엔드는 `local` 프로필로 실행되어 Flyway 기본 마이그레이션과 `db/dev-seed`를 적용합니다. `.env`의 `DEV_SEED_PASSWORD_HASH`에는 개발용 비밀번호의 `{bcrypt}` 해시를 설정합니다. 시드에 포함된 기업·관리자 계정은 로컬 로그인과 권한 검증에 사용합니다. 운영 환경에서는 `local` 프로필을 사용하지 않습니다.
 
 Compose는 MySQL 8.4 이미지를 내려받고 `backend/Dockerfile`로 백엔드를 빌드합니다. 팀원의 PC에 기존 DB 데이터까지 복사되지는 않습니다. DB 구조는 Git에 공유한 Flyway 마이그레이션으로 생성합니다.
 
@@ -120,6 +121,20 @@ EXIT;
 
 마이그레이션이 적용되면 `users`, `companies`, `company_managers`, `flyway_schema_history`가 보입니다. 컨테이너 셸에서는 `exit`로 나옵니다.
 
+### AI 신고 분석 실행
+
+1. [AI 실험 문서](ai-review/README.md)를 참고해 `ai-review/models/v0.2/exp002_context.joblib`을 준비합니다. Compose는 모델 폴더를 읽기 전용으로 연결하고, FastAPI는 저장된 모델로 추론합니다.
+2. 프로젝트 루트 `.env`에 `AI_REVIEW_ENABLED=true`와 직접 만든 `AI_REVIEW_API_KEY`를 설정합니다. 같은 키를 Spring Boot와 FastAPI가 사용합니다. 기본 개발에서 AI를 사용하지 않을 때는 `AI_REVIEW_ENABLED=false`로 둡니다.
+3. 프로젝트 루트에서 아래 명령을 실행합니다. `ai-review`가 `healthy`인지, 백엔드의 AI 설정이 `true`인지 확인합니다.
+
+```powershell
+docker compose --profile ai up --build -d backend ai-review
+docker compose --profile ai ps
+docker compose exec -T backend printenv AI_REVIEW_ENABLED
+```
+
+설정을 켠 뒤 피신고자 발언이 있는 협의방에서 새 신고를 접수하고, 관리자 **신고 관리 → 신고 상세**에서 결과를 확인합니다. 분석을 켜기 전에 접수된 신고는 자동으로 분석되지 않습니다. 추론 오류는 `docker compose --profile ai logs backend ai-review`로 확인할 수 있습니다. 로컬 `.env`, 학습 원본, 모델 파일과 평가 산출물은 로컬에서 관리합니다.
+
 ### 자주 쓰는 Docker 명령
 
 프로젝트 루트에서 실행합니다.
@@ -145,7 +160,6 @@ docker compose down               # 컨테이너 종료·제거, DB 볼륨은 �
 ```text
 src/
 ├─ app/          # 앱 설정, Router 및 Provider
-├─ api/          # 백엔드 연동 시 공통 Axios 설정
 ├─ pages/        # URL 단위 페이지
 ├─ features/     # 도메인별 API 및 기능 로직
 ├─ components/   # 공통 UI 및 레이아웃
@@ -162,8 +176,8 @@ src/
 
 - `App.tsx`
 - `router.tsx`
-- `queryClient.ts`
-- 인증 및 전역 Provider
+- `ProtectedRoute.tsx`
+- `App.tsx`의 `QueryClientProvider`
 
 ### pages
 
@@ -182,7 +196,7 @@ pages/admin/AdminPage.tsx
 
 ### features
 
-백엔드 연동 시 도메인별 API 요청, TanStack Query Hook 및 기능 관련 로직을 관리합니다.
+도메인별 API 요청, TanStack Query 훅 및 기능 관련 로직을 관리합니다.
 
 예:
 
@@ -218,14 +232,10 @@ features/
 
 ### State Management
 
-현재 프론트엔드는 Mock 데이터와 `localStorage`를 사용하는 프로토타입입니다. Axios와 TanStack Query는 의존성으로 설치됐지만 아직 API 호출이나 Provider에 연결되지 않았습니다. 백엔드 API 연동 작업을 시작할 때 둘을 함께 사용합니다.
-
-- Axios는 HTTP 요청, 공통 base URL, 쿠키 전송 및 오류 처리에 사용합니다. 공통 인스턴스는 `src/api/`에 둡니다.
-- TanStack Query는 Axios로 가져온 서버 데이터의 조회·캐시·로딩·오류 상태와 변경 후 재조회에 사용합니다. 도메인별 Hook은 `src/features/`에 둡니다.
-- 컴포넌트 내부 상태는 `useState`를 우선 사용합니다.
-- Redux Toolkit은 기본으로 사용하지 않습니다.
-- 채팅을 구현할 때 WebSocket 통신에는 STOMP 클라이언트를 사용할 계획입니다. 현재는 미구현입니다.
-- API 연동 후 서버 데이터는 가능한 한 TanStack Query 캐시를 통해 일관되게 관리합니다.
+- Axios는 HTTP 요청을 전송합니다. 도메인별 API 함수와 TanStack Query 훅은 `src/features/`에서 관리합니다.
+- TanStack Query로 서버 데이터 조회, 캐시, 변경 후 재조회를 처리합니다. 세션 복원은 `/api/auth/me` 응답을 기준으로 합니다.
+- 입력값과 모달처럼 화면 내부에서 쓰는 상태는 `useState`를 우선 사용합니다.
+- 실시간 채팅과 알림 이벤트는 WebSocket/STOMP로 받습니다. 이벤트에 해당하는 쿼리 캐시를 갱신하거나 다시 조회합니다.
 
 ## Backend Package Convention
 
@@ -241,6 +251,7 @@ com.carbonbridge/
 ├─ negotiation/
 ├─ chat/
 ├─ trade/
+├─ report/
 ├─ support/
 └─ admin/
 ```
@@ -309,7 +320,7 @@ V20261031122000__create_messages.sql
 
 - 마이그레이션 버전은 중복되지 않도록 관리합니다.
 - 이미 다른 환경에서 실행된 마이그레이션 파일은 수정하지 않습니다.
-- 새 버전은 기존 `db/dev-seed/V20261030111800__seed_test_accounts.sql`보다 뒤여야 합니다. `local` 프로필은 기본 마이그레이션과 개발용 시드를 함께 검증합니다.
+- `local` 프로필은 `db/migration/`과 `db/dev-seed/`를 함께 적용합니다. 새로 추가하는 버전은 두 폴더에 있는 기존 버전보다 커야 합니다. 이미 적용된 파일의 이름과 내용은 유지합니다.
 - 스키마 변경이 필요하면 새로운 마이그레이션 파일을 추가합니다.
 - 테이블 및 컬럼 이름에는 `snake_case`를 사용합니다.
 - DB 스키마는 Flyway가 관리하고 JPA는 `ddl-auto: validate`를 사용합니다.
@@ -325,7 +336,7 @@ API 기본 경로는 `/api`를 사용합니다.
 GET    /api/listings
 GET    /api/listings/{id}
 POST   /api/listings
-PATCH  /api/listings/{id}
+PUT    /api/listings/{id}
 DELETE /api/listings/{id}
 ```
 
@@ -344,29 +355,22 @@ Spring Security 기반 세션 인증을 사용합니다.
 - 관리자 API는 `ADMIN` 권한을 요구합니다.
 - 기업별 데이터 접근 권한을 서버에서 검증합니다.
 - 세션 인증에 필요한 CSRF 보호를 유지합니다.
+- STOMP 연결과 메시지 전송·구독 권한은 서버에서 검증합니다.
 - 개발용 인증 우회 기능은 운영 환경에 포함하지 않습니다.
 
 ## Branch Convention
 
-팀의 목표 브랜치 구조는 다음과 같습니다.
+GitHub 기본 브랜치는 `main`입니다. 작업을 시작하기 전에 PR 대상을 확인하고 해당 브랜치의 최신 커밋에서 작업 브랜치를 만듭니다.
 
 ```text
-main                  검증된 통합 버전
-└─ develop            기능 통합과 충돌·연동 검증
-   ├─ feature/auth
-   ├─ feature/listings
-   └─ feature/negotiation-chat
+main                  기본 브랜치 및 통합 버전
+develop               팀 작업의 기능 통합 및 연동 검증
+feature/*             개별 기능 작업
 ```
 
-현재 원격 기본 브랜치는 아직 `master`입니다. 저장소 관리자가 `master`를 `main`으로 전환하고 GitHub 기본 브랜치를 변경한 뒤 `develop`을 생성·공유해야 아래 절차를 사용합니다. 전환 전에는 존재하지 않는 `main`이나 `develop`에서 브랜치를 만들지 않습니다. 로컬 DB 볼륨과 `.env` 파일은 Git으로 공유되지 않습니다.
-
-- 기능 브랜치는 최신 `develop`에서 만듭니다. `main`과 `develop`에 직접 기능 작업을 커밋하지 않습니다.
-- 기능을 마치면 `develop`으로 Pull Request를 보냅니다. 충돌은 기능 브랜치에서 해결하고 리뷰·테스트 후 병합합니다.
-- `develop`에서 인증·기업·매물·협의·채팅의 연동과 빌드·테스트를 확인합니다.
-- 통합 검증이 끝나면 `develop`에서 `main`으로 Pull Request를 보내 병합합니다. 기능 브랜치를 `main`에 직접 병합하지 않습니다.
-- `main`에서 긴급 수정이 발생하면 수정 내용을 `develop`에도 반영해 두 브랜치가 벌어지지 않도록 합니다.
-
-협의·채팅 작업을 병렬로 시작하기 전에는 인증·기업·매물 담당자와 `userId`, `companyId`, `listingId`의 타입, 매물 소유 기업 식별 방법, 협의 참여자와 접근 권한, REST API 경로·DTO, WebSocket 연결 시 인증 방식을 문서로 합의합니다. 현재 프론트엔드의 협의·채팅은 `PrototypeContext`의 Mock 데이터와 `localStorage`로만 동작합니다.
+- 팀에서 여러 기능을 함께 통합하는 작업은 `develop`을 기준으로 진행합니다. 연동 검증을 마치면 `develop`에서 `main`으로 PR을 보냅니다.
+- 작업을 `main`에 직접 통합하기로 한 경우에는 `main`을 기준으로 브랜치를 만들고 PR도 `main`으로 보냅니다.
+- PR을 병합하기 전에 작업 브랜치에서 충돌을 해결하고 변경 영역의 빌드와 테스트를 확인합니다.
 
 브랜치 형식:
 
@@ -390,15 +394,15 @@ docs/update-contributing-guide
 chore/docker-setup
 ```
 
-브랜치 전환이 완료된 뒤 기능 브랜치를 만들 때:
+`main`을 대상으로 문서 변경을 시작하는 예시:
 
 ```bash
-git switch develop
-git pull origin develop
-git switch -c feature/negotiation-chat
+git switch main
+git pull --ff-only origin main
+git switch -c docs/update-contributing-guide
 ```
 
-작업 후 `git push -u origin feature/negotiation-chat`으로 공유하고 `develop`을 대상으로 Pull Request를 만듭니다.
+작업 후 `git push -u origin docs/update-contributing-guide`로 공유하고 대상 브랜치를 `main`으로 선택합니다.
 
 ## Commit Convention
 
@@ -447,6 +451,6 @@ PR에는 다음 내용을 작성합니다.
 
 병합 전 다른 팀원 1명 이상의 리뷰를 원칙으로 합니다.
 
-프론트엔드 변경 시 포맷 검사와 빌드를 수행하고, 백엔드 변경 시 관련 테스트를 실행합니다.
+프론트엔드 변경 시 빌드와 가능한 포맷 검사를 수행하고, 백엔드 변경 시 관련 테스트를 실행합니다. AI 연동을 변경했다면 모델이 로드되는지와 새 신고 결과가 관리자 상세에 표시되는지 확인합니다. 실행하지 못한 검증은 PR에 그 이유를 적습니다.
 
 API나 DB 구조가 변경됐다면 관련 문서도 함께 수정합니다.
