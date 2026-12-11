@@ -1,0 +1,23 @@
+.body {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px;
+  font-size: 12px;
+}
+
+.body p {
+  margin: 0;
+}
+
+.body small {
+  color: var(--color-muted);
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

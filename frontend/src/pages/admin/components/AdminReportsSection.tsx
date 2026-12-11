@@ -15,7 +15,7 @@ import {
 import type { ReportDecision } from '../../../features/reports/reportApi';
 import { SearchInput } from '../../../shared/components/SearchInput';
 import { StatusFilter } from '../../../shared/components/StatusFilter';
-
+import { ReportAiAnalysisCard } from './ReportAiAnalysisCard';
 import tableStyles from './AdminSections.module.css';
 import styles from './AdminReportsSection.module.css';
 
@@ -168,6 +168,8 @@ export function AdminReportsSection() {
                 {startReview.isError && <p role="alert">검토를 시작하지 못했습니다. 다시 시도해 주세요.</p>}
               </div>
             </Card>
+
+            <ReportAiAnalysisCard analysis={selected.aiAnalysis} />
 
             <Card>
               <CardHeader title="협의방 대화 내역" />

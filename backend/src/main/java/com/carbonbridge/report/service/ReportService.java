@@ -16,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.carbonbridge.report.dto.ReportAiAnalysisResponse;
+import com.carbonbridge.report.repository.ReportAiAnalysisRepository;
 
 import java.util.List;
 
@@ -26,18 +28,24 @@ public class ReportService {
     private final CompanyRepository companies;
     private final UserRepository users;
     private final ChatMessageRepository messages;
+    private final ReportAiAnalysisService aiAnalysisService;
+    private final ReportAiAnalysisRepository aiAnalyses;
 
     public ReportService(
             ReportRepository reports,
             NegotiationRoomRepository rooms,
             CompanyRepository companies,
             UserRepository users,
-            ChatMessageRepository messages) {
+            ChatMessageRepository messages,
+            ReportAiAnalysisService aiAnalysisService,
+            ReportAiAnalysisRepository aiAnalyses) {
         this.reports = reports;
         this.rooms = rooms;
         this.companies = companies;
         this.users = users;
         this.messages = messages;
+        this.aiAnalysisService = aiAnalysisService;
+        this.aiAnalyses = aiAnalyses;
     }
 
     @Transactional
@@ -66,6 +74,7 @@ public class ReportService {
                 target,
                 request.reason(),
                 request.description().trim()));
+        aiAnalysisService.requestAnalysis(report);
         return report.getId();
     }
 
@@ -73,7 +82,7 @@ public class ReportService {
     public List<ReportResponse> list() {
         return reports.findAllByOrderByCreatedAtDescIdDesc()
                 .stream()
-                .map(report -> ReportResponse.from(report, List.of()))
+                .map(report -> ReportResponse.from(report, List.of(), null))
                 .toList();
     }
 
@@ -82,9 +91,7 @@ public class ReportService {
         Report report = reports.findWithRoomById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        return ReportResponse.from(
-                report,
-                messages.findByRoom_IdOrderByIdAsc(report.getRoom().getId()));
+        return response(report);
     }
 
     @Transactional
@@ -130,9 +137,14 @@ public class ReportService {
     }
 
     private ReportResponse response(Report report) {
+        ReportAiAnalysisResponse aiAnalysis = aiAnalyses.findById(report.getId())
+                .map(ReportAiAnalysisResponse::from)
+                .orElse(null);
+
         return ReportResponse.from(
                 report,
-                messages.findByRoom_IdOrderByIdAsc(report.getRoom().getId()));
+                messages.findByRoom_IdOrderByIdAsc(report.getRoom().getId()),
+                aiAnalysis);
     }
 
     private Report lockedReport(Long id) {

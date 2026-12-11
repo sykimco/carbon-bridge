@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import type { CreateReportRequest, ReportReason } from '../../../features/reports/reportApi';
 
 import styles from './ReportModal.module.css';
@@ -36,7 +37,7 @@ export function ReportModal({ targetCompanyName, pending, onClose, onSubmit }: R
     }
   }
 
-  return (
+  return createPortal(
     <div className={styles.backdrop}>
       <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="report-title">
         <h2 id="report-title">상대 기업 신고</h2>
@@ -64,7 +65,7 @@ export function ReportModal({ targetCompanyName, pending, onClose, onSubmit }: R
               onChange={(event) => setDescription(event.target.value)}
               placeholder="신고 내용을 구체적으로 작성해 주세요."
               maxLength={2000}
-              rows={4}
+              rows={3}
               required
               disabled={pending}
             />
@@ -78,6 +79,7 @@ export function ReportModal({ targetCompanyName, pending, onClose, onSubmit }: R
           </div>
         </form>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
