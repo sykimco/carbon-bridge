@@ -12,3 +12,8 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+ai:
+  review:
+    enabled: ${AI_REVIEW_ENABLED:false}
+    base-url: ${AI_REVIEW_URL:http://127.0.0.1:8000}
+    api-key: ${AI_REVIEW_API_KEY:}
