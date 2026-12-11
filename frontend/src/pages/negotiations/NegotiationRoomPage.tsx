@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, CircleHelp, Leaf, MoreHorizontal, Send, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, CircleHelp, Leaf, Send, ShieldCheck, X, Siren } from 'lucide-react';
 import type { Proposal as CardProposal } from '../../shared/types';
 import type { Proposal as SavedProposal } from '../../features/negotiations/proposalApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -381,15 +381,14 @@ export function NegotiationRoomPage() {
           <p>{room.counterpartyCompanyName}과의 협의 공간입니다.</p>
         </div>
         <div className={styles.reportMenu}>
-          <button
+          <Button
             type="button"
-            className={styles.reportMenuButton}
-            aria-label="협의실 메뉴"
-            aria-expanded={reportMenuOpen}
-            onClick={() => setReportMenuOpen((open) => !open)}
+            variant="secondary"
+            onClick={() => setReportModalOpen(true)}
           >
-            <MoreHorizontal size={19} />
-          </button>
+            <Siren size={15} aria-hidden="true" />
+            신고
+          </Button>
           {reportMenuOpen && (
             <button
               type="button"

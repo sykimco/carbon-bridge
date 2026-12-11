@@ -19,7 +19,8 @@ public record ReportResponse(
         LocalDateTime reviewStartedAt,
         String resolutionMemo,
         LocalDateTime resolvedAt,
-        List<Message> messages) {
+        List<Message> messages,
+        ReportAiAnalysisResponse aiAnalysis) {
     public record Message(
             Long id,
             String senderCompanyName,
@@ -34,7 +35,10 @@ public record ReportResponse(
         }
     }
 
-    public static ReportResponse from(Report report, List<ChatMessage> messages) {
+    public static ReportResponse from(
+            Report report,
+            List<ChatMessage> messages,
+            ReportAiAnalysisResponse aiAnalysis) {
         return new ReportResponse(
                 report.getId(),
                 report.getReporterCompany().getCompanyName(),
@@ -48,6 +52,7 @@ public record ReportResponse(
                 report.getReviewStartedAt(),
                 report.getResolutionNote(),
                 report.getResolvedAt(),
-                messages.stream().map(Message::from).toList());
+                messages.stream().map(Message::from).toList(),
+                aiAnalysis);
     }
 }

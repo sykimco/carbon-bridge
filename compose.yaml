@@ -27,11 +27,36 @@ services:
       DB_URL: jdbc:mysql://db:3306/${DB_NAME:-carbon_bridge}
       DB_USERNAME: ${DB_USERNAME:-carbonbridge}
       DB_PASSWORD: ${DB_PASSWORD:-local-dev-only}
+      AI_REVIEW_ENABLED: ${AI_REVIEW_ENABLED:-false}
+      AI_REVIEW_URL: http://ai-review:8000
     ports:
       - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
+        
+  ai-review:
+    build: ./ai-review
+    profiles: ["ai"]
+    environment:
+      AI_REVIEW_API_KEY: ${AI_REVIEW_API_KEY:-}
+    volumes:
+      - type: bind
+        source: ./ai-review/models/v0.2
+        target: /app/models/v0.2
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 20s
 
 volumes:
   mysql-data:

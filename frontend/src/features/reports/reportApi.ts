@@ -3,6 +3,7 @@ import axios from 'axios';
 export type ReportStatus = 'PENDING' | 'REVIEWING' | 'RESOLVED';
 export type ReportDecision = 'DISMISSED' | 'WARNING' | 'SUSPENDED' | 'BANNED';
 export type ReportReason = 'FRAUD' | 'SPAM' | 'ABUSE' | 'IMPERSONATION' | 'OTHER';
+export type ReportAiLabel = 'FRAUD' | 'SPAM' | 'ABUSE' | 'IMPERSONATION';
 
 export interface CreateReportRequest {
   reason: ReportReason;
@@ -31,8 +32,17 @@ export interface ReportChatMessage {
   createdAt: string;
 }
 
+export interface ReportAiAnalysis {
+  status: 'PENDING' | 'READY' | 'FAILED' | 'SKIPPED';
+  outcome: 'DETECTED' | 'NONE' | 'UNCERTAIN' | null;
+  labelScores: Partial<Record<ReportAiLabel, number>>;
+  modelVersion: string | null;
+  analyzedAt: string | null;
+}
+
 export interface AdminReportDetail extends AdminReport {
   messages: ReportChatMessage[];
+  aiAnalysis: ReportAiAnalysis | null;
 }
 
 export interface ResolveReportRequest {

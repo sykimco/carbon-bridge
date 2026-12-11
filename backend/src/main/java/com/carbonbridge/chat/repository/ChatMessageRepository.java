@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
     List<ChatMessage> findByRoom_IdOrderByIdAsc(Long roomId);
+
+    List<ChatMessage> findTop500ByRoom_IdOrderByIdDesc(Long roomId);
 }
