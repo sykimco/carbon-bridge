@@ -1,39 +1,164 @@
 # Carbon Bridge
 
-기업 간 탄소배출권 장외거래 중개 플랫폼 프로젝트입니다. 현재 `frontend/`는 React + TypeScript + Vite 기반 화면 프로토타입이고, `backend/`는 Spring Boot 기본 프로젝트와 기능별 패키지 골격입니다.
+## 1. 프로젝트 소개
 
-## 폴더 구조
+Carbon Bridge는 기업 간 탄소배출권 장외거래(OTC)의 조건을 협의하고 기록하는 플랫폼입니다. 기업 사용자는 매수·매도 매물을 등록하고, 거래 상대와 1:1 채팅을 하며 수량과 단가를 제안할 수 있습니다. 양측이 같은 조건에 동의하면 합의 내역이 남습니다.
 
-- `frontend/`: 기업·관리자 화면, CSS Modules, 개발용 Mock 데이터
-- `backend/`: Spring Boot 앱과 향후 API 구현 위치
-- `docs/api/`: API 문서
-- `docs/database/`: 데이터베이스 설계 문서
-- `compose.yaml`: 로컬 MySQL과 백엔드 실행 구성
+관리자는 기업과 매물을 조회하고, 공지·문의·신고를 처리합니다. 협의방 신고는 AI로 대화를 분류해 관리자 검토에 참고할 수 있습니다.
 
-## 개발 환경 실행
+> 플랫폼에서 기록하는 범위는 거래 조건 합의까지입니다. 실제 계약 체결, 대금 결제, 배출권 이전, 규제 신고는 별도 절차입니다.
 
-프로젝트 루트에서 `.env.example`을 `.env`로 복사하고 `DEV_SEED_PASSWORD_HASH`에 개발용 `{bcrypt}` 해시를 입력한 뒤 Docker로 MySQL과 백엔드를 실행합니다. Docker 백엔드는 `local` 프로필로 개발용 테스트 계정을 생성합니다. PC에서 MySQL의 3306 포트를 이미 쓰고 있어도 기본 호스트 포트 3307로 접속할 수 있습니다.
+### 디렉토리 구조
+
+```text
+.
+├── frontend/                  # React 사용자·관리자 화면
+│   └── src/
+│       ├── pages/             # 사용자 화면과 관리자 화면
+│       └── features/          # 도메인별 API, TanStack Query, 실시간 이벤트
+├── backend/                   # Spring Boot API와 비즈니스 로직
+│   └── src/main/
+│       ├── java/com/carbonbridge/
+│       └── resources/db/      # Flyway 마이그레이션과 로컬 개발 시드
+├── ai-review/                 # 신고 분류 모델 학습, 평가, FastAPI 추론
+├── docs/                      # API·DB 문서
+├── compose.yaml               # MySQL, Spring Boot, 선택형 FastAPI 서비스
+└── CONTRIBUTING.md            # 개발 환경과 협업 규칙
+```
+
+## 2. 프로젝트 정보
+
+### 기술 및 사용 환경
+
+| 영역 | 기술 |
+| --- | --- |
+| 프론트엔드 | React 18, TypeScript, Vite, React Router, TanStack Query, Axios, CSS Modules |
+| 백엔드 | Java 21, Spring Boot 4.1.2, Spring Security 세션 인증·CSRF, Spring Data JPA, WebSocket/STOMP |
+| DB | MySQL 8.4, Flyway |
+| AI 신고 분석 | Python 3.13, scikit-learn, FastAPI, Uvicorn |
+| 로컬 실행 | Docker Compose로 서버와 DB 실행, Vite로 화면 실행 |
+
+로컬 개발에는 Node.js 22.x와 Docker Desktop을 사용합니다. Gradle을 호스트에서 실행할 때는 Java 21이 필요합니다. 아래 명령은 Windows PowerShell 기준이며, 브라우저는 로컬 시연에 사용한 Chrome을 기준으로 안내합니다.
+
+### 설치 및 실행
+
+프로젝트 루트에서 `.env`를 준비한 뒤 DB와 백엔드를 실행합니다. 처음 실행할 때는 `.env`의 DB 설정과 개발용 계정에 사용할 `DEV_SEED_PASSWORD_HASH`를 확인합니다. Docker 백엔드는 `local` 프로필에서 Flyway 마이그레이션과 개발 시드를 적용합니다. 환경변수 설정은 [기여 가이드](CONTRIBUTING.md)를 참고하세요.
 
 ```powershell
-Copy-Item .env.example .env
-docker compose up -d --build --remove-orphans
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up --build -d backend
 docker compose ps
 ```
 
-그다음 별도 터미널에서 프론트엔드 개발 서버를 실행합니다.
+새 터미널에서 프로젝트 루트를 기준으로 프론트엔드를 실행합니다.
 
-```bash
-cd frontend
+```powershell
+Set-Location frontend
 npm ci
 npm run dev
 ```
 
-프론트엔드는 `http://127.0.0.1:5173`, 백엔드는 `http://localhost:8080`에서 제공됩니다. Workbench에서는 MySQL을 `localhost:3307`로 연결합니다. 백엔드 컨테이너는 Docker 내부 주소 `db:3306`을 사용합니다. 다른 호스트 포트를 원하면 `.env`의 `DB_HOST_PORT`를 바꾸세요. 프론트엔드 개발 서버의 `/api` 요청은 백엔드로 프록시됩니다. 자세한 Docker 사용법은 `contributing_guide.md`를 참고하세요.
+| 접속 대상 | 주소 |
+| --- | --- |
+| 프론트엔드 | `http://127.0.0.1:5173` |
+| Spring Boot | `http://127.0.0.1:8080` |
+| MySQL | `127.0.0.1:3307` (기본값) |
 
-타입 검사와 프로덕션 빌드: `cd frontend` 후 `npm run build`
+Vite는 `/api`와 `/ws` 요청을 Spring Boot로 전달합니다.
 
-## 현재 구현 범위
+#### AI 신고 분석도 함께 실행하기
 
-프론트엔드의 매물, 협의, 문의 등은 브라우저 `localStorage`와 Mock 데이터로 동작합니다. 백엔드 API, 실제 인증, 실시간 통신, 배출권 이전 및 대금 지급은 아직 구현되지 않았습니다. 조건 합의 표시는 실제 계약 체결을 뜻하지 않습니다.
+1. 직접 학습한 모델 `ai-review/models/v0.2/exp002_context.joblib`을 준비합니다. 학습 및 평가 과정은 [AI 실험 문서](ai-review/README.md)에 있습니다.
+2. 루트 `.env`에 직접 생성한 `AI_REVIEW_API_KEY`와 `AI_REVIEW_ENABLED=true`를 설정합니다. API 키는 Spring Boot와 FastAPI가 내부 통신에 함께 사용합니다.
+3. 프로젝트 루트에서 아래 명령을 실행하고 `ai-review`가 `healthy`인지 확인합니다. AI 처리 대상은 기능을 켠 뒤 접수된 신고입니다.
 
-프론트엔드 라이브러리 출처는 `frontend/THIRD_PARTY_NOTICES.md`에 정리했습니다.
+```powershell
+docker compose --profile ai up --build -d backend ai-review
+docker compose --profile ai ps
+```
+
+### 빌드 및 테스트
+
+프로젝트 루트에서 실행합니다. 백엔드 테스트 환경은 [기여 가이드](CONTRIBUTING.md)를 참고하세요.
+
+```powershell
+npm --prefix frontend run build
+Push-Location backend
+.\gradlew.bat test
+Pop-Location
+```
+
+### 구현 목록
+
+| 영역 | 구현된 기능 |
+| --- | --- |
+| 계정·기업 | 기업 회원가입, 세션 로그인·로그아웃, 로그인 상태 복원, 기업 정보 조회 |
+| 거래 마켓 | 매물 목록·상세 조회, 매물 등록·수정·삭제, 내 매물 관리 |
+| 협의·채팅 | 협의 요청·수락·거절·취소, 참여 기업 간 실시간 채팅과 메시지 저장 |
+| 제안·합의 | 수량·단가 제안 이력, 양측 동의, 매물당 한 건의 최종 합의, 합의 내역 조회 |
+| 알림 | 협의·채팅·제안·합의 등 주요 이벤트의 알림 저장, 실시간 전달, 읽음 처리 |
+| 고객지원·관리자 | 공지 CRUD와 사용자 조회, 문의 접수·답변, 기업·매물 조회, 신고 검토와 처리 결정 기록 |
+| AI 신고 분석 | 신고 저장 후 FastAPI 호출, 분석 상태와 결과 저장, 관리자 상세 화면 표시 |
+
+현재 AI 모델은 대표 유형 한 개를 예측하며, 저장 구조와 관리 화면은 여러 유형을 담을 수 있습니다. 복수 라벨 모델 학습, 채팅 발송 규칙 검사, 행동 패턴 탐지, 위험도 산정은 후속 작업입니다. 신고의 정지 결정 기록과 실제 계정 이용 제한도 후속 연동 범위입니다. 사업자등록정보 외부 검증은 미연동 상태이며 일부 대시보드 값과 가격 차트는 시연용입니다.
+
+### 사용 예시
+
+1. 일반 창과 시크릿 창에서 기업 A와 B로 각각 로그인합니다.
+2. A가 매물을 등록하고 B가 거래 마켓에서 해당 매물에 협의를 요청합니다. A가 수락하면 양쪽에서 협의방을 열 수 있습니다.
+3. 채팅으로 협의하면서 양측이 같은 수량과 단가를 제안하고 각각 동의합니다. 매물 모집이 종료되고 거래 내역에 합의 조건이 표시됩니다.
+4. AI를 켠 상태에서 대화가 있는 협의방의 신고 버튼으로 새 신고를 접수합니다. 관리자 계정으로 신고 관리 → 신고 상세를 열면 AI 분석 결과를 확인할 수 있습니다.
+
+## 3. 프로젝트 결과물
+
+### 기능별 시연 화면
+
+| 화면 | 확인할 항목 |
+| --- | --- |
+| 거래 마켓 (`/market`) | 매수·매도 매물을 조회하고 다른 기업에 협의를 요청할 수 있습니다. |
+| 거래 협의 (`/negotiations`) | 두 계정으로 실시간 채팅, 조건 제안, 합의 완료, 상대 기업 신고를 확인할 수 있습니다. |
+| 거래 내역 (`/trades`) | 합의한 수량·단가와 합의 시점을 다시 확인할 수 있습니다. |
+| 고객지원 (`/support/inquiries`) | 문의를 작성한 기업이 관리자 답변을 확인할 수 있습니다. |
+| 관리자 신고 관리 (`/admin/reports`) | 신고 내용과 대화, AI 분석 결과, 처리 이력을 확인할 수 있습니다. |
+
+```mermaid
+flowchart LR
+    A[기업 A가 매물 등록] --> B[기업 B가 협의 요청]
+    B --> C[협의 수락 및 실시간 채팅]
+    C --> D[양측 수량·단가 제안 및 동의]
+    D --> E[조건 합의 기록 및 모집 종료]
+    C --> F[상대 기업 신고]
+    F --> G[신고 저장 후 AI 분석]
+    G --> H[관리자 검토]
+```
+
+### 구현에서 해결한 문제
+
+- 한 매물에 합의가 중복되는 문제 — 매물 행을 잠근 뒤 양측의 최신 제안과 동의를 검증합니다. 합의 생성, 매물 모집 종료, 관련 협의방 상태 변경을 하나의 트랜잭션에서 처리합니다. 합의 테이블의 매물 ID 고유 제약으로 중복 기록을 막습니다. [합의 서비스](backend/src/main/java/com/carbonbridge/negotiation/service/ConsentService.java)
+- AI 응답이 신고 접수를 늦추는 문제 — 신고를 먼저 저장하고 커밋이 끝난 뒤 백그라운드에서 FastAPI를 호출합니다. 관리자는 분석 상태와 결과를 검토하고 직접 처리 결정을 내립니다. [AI 분석 서비스](backend/src/main/java/com/carbonbridge/report/service/ReportAiAnalysisService.java)
+- 한쪽 발언만 보면 구분하기 어려운 신고 유형 — 피신고자 발언만 사용한 모델과 양쪽 발언을 함께 사용한 모델을 비교했습니다. 시나리오 단위로 분리한 v0.2 검증 데이터에서 Macro F1이 `0.8514 → 0.9041`로 올랐고, 선택한 모델은 별도 테스트 271건에서 Macro F1 `0.8931`을 기록했습니다. 이 수치는 개발용 데이터 기준입니다. [실험 및 평가 과정](ai-review/README.md)
+
+## 4. Contribute
+
+버그 재현 사례, 협의·합의 동시성 테스트, 권한 검증, 신고 분류 평가 개선을 기여로 다룰 수 있습니다.
+
+1. [CONTRIBUTING.md](CONTRIBUTING.md)의 브랜치·커밋 규칙을 확인합니다.
+2. 작업 범위가 드러나는 브랜치에서 수정하고, 관련 빌드나 테스트를 실행합니다.
+3. PR에 변경 이유, 재현 또는 시연 절차, 검증 결과를 적습니다. API·DB를 바꾸면 관련 문서도 함께 갱신합니다.
+
+API와 스키마 문서의 위치는 [API 문서](docs/api/README.md), [DB 문서](docs/database/README.md)에서 확인할 수 있습니다. 로컬 `.env`, 학습 원본, 모델 파일, 평가 산출물은 개발 환경에서 따로 관리합니다.
+
+## 5. LICENSE
+
+프로젝트 자체의 라이선스는 현재 미지정 상태입니다. 아래 외부 라이브러리는 각 프로젝트의 라이선스를 따릅니다.
+
+## 6. 외부 리소스
+
+| 리소스 | 사용처 | 라이선스 및 출처 |
+| --- | --- | --- |
+| TradingView Lightweight Charts | 대시보드의 시연용 가격 차트 | Apache-2.0 · [저장소 내 고지](frontend/THIRD_PARTY_NOTICES.md) |
+| Lucide | 사용자·관리자 UI 아이콘 | ISC, 일부 Feather 파생 아이콘은 MIT · [Lucide 라이선스](https://lucide.dev/license) |
+| scikit-learn | TF-IDF, 로지스틱 회귀, 모델 평가 | BSD 3-Clause · [scikit-learn 라이선스](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
+| FastAPI | 내부 AI 추론 API | MIT · [FastAPI 라이선스](https://github.com/fastapi/fastapi/blob/master/LICENSE) |
+
+README 구성은 [README 작성 가이드](https://yeongseungjeong.tistory.com/entry/GIT-github-README-%EC%9E%91%EC%84%B1%ED%95%98%EA%B8%B0)를 참고했습니다.
