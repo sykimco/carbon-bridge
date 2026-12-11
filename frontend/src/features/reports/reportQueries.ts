@@ -25,6 +25,8 @@ export function useAdminReport(id: number | null) {
     queryKey: reportKeys.detail(id ?? 0),
     queryFn: () => getAdminReport(id!),
     enabled: id !== null && Number.isSafeInteger(id) && id > 0,
+    refetchInterval: (query) =>
+      query.state.data?.aiAnalysis?.status === 'PENDING' ? 2_000 : false,
   });
 }
 
