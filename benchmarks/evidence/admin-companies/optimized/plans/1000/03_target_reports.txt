@@ -1,0 +1,12 @@
+# scale: 1000
+# category: target
+# table: reports
+# executions per request: 1
+# digest: 820111def1d16c4ef5b17e1e1e1478e7a9e89bf04e73a6073f02ae1e23507779
+# sample SQL:
+select r1_0.reported_company_id,count(r1_0.report_id) from reports r1_0 group by r1_0.reported_company_id
+
+# EXPLAIN ANALYZE:
+-> Group aggregate: count(r1_0.report_id)  (cost=40.8 rows=1) (actual time=0.0498..0.134 rows=183 loops=1)
+    -> Covering index scan on r1_0 using idx_reports_reported_created  (cost=20.8 rows=200) (actual time=0.0442..0.0871 rows=200 loops=1)
+
