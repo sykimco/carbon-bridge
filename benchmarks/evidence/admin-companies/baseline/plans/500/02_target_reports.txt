@@ -1,0 +1,12 @@
+# scale: 500
+# category: target
+# table: reports
+# executions per request: 500
+# digest: ce395366b51b41f63f7035a3baf6ab08c39257c352c8ea7f5fb9b47066b9fd88
+# sample SQL:
+select count(r1_0.report_id) from reports r1_0 where r1_0.reported_company_id=500
+
+# EXPLAIN ANALYZE:
+-> Aggregate: count(r1_0.report_id)  (cost=0.45 rows=1) (actual time=0.0345..0.0346 rows=1 loops=1)
+    -> Covering index lookup on r1_0 using idx_reports_reported_created (reported_company_id=500)  (cost=0.35 rows=1) (actual time=0.0278..0.0312 rows=1 loops=1)
+

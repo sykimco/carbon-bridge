@@ -1,0 +1,35 @@
+# scale: 1000
+# category: target
+# table: negotiation_rooms
+# executions per request: 1
+# digest: 93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40
+# sample SQL:
+SELECT roles.company_id AS companyId,
+        CAST(SUM(roles.room_count) AS SIGNED) AS total
+        FROM (
+                SELECT requester_company_id AS company_id, COUNT(*) AS room_count
+                FROM negotiation_rooms
+                WHERE status = 'ACTIVE'
+                GROUP BY requester_company_id
+
+                UNION ALL
+
+                SELECT recipient_company_id AS company_id, COUNT(*) AS room_count
+                FROM negotiation_rooms
+                WHERE status = 'ACTIVE'
+                GROUP BY recipient_company_id
+        ) roles
+        GROUP BY roles.company_id
+
+# EXPLAIN ANALYZE:
+-> Table scan on <temporary>  (actual time=3.61..3.79 rows=782 loops=1)
+    -> Aggregate using temporary table  (actual time=3.61..3.61 rows=782 loops=1)
+        -> Table scan on roles  (cost=637..646 rows=524) (actual time=2.62..2.83 rows=1040 loops=1)
+            -> Union all materialize  (cost=637..637 rows=524) (actual time=2.62..2.62 rows=1040 loops=1)
+                -> Group aggregate: count(0)  (cost=292 rows=262) (actual time=0.0811..1.13 rows=591 loops=1)
+                    -> Filter: (negotiation_rooms.`status` = 'ACTIVE')  (cost=266 rows=262) (actual time=0.0742..1 rows=925 loops=1)
+                        -> Covering index scan on negotiation_rooms using idx_negotiation_requester_status  (cost=266 rows=2620) (actual time=0.0713..0.704 rows=2620 loops=1)
+                -> Group aggregate: count(0)  (cost=292 rows=262) (actual time=0.191..1.32 rows=449 loops=1)
+                    -> Filter: (negotiation_rooms.`status` = 'ACTIVE')  (cost=266 rows=262) (actual time=0.188..1.19 rows=925 loops=1)
+                        -> Covering index scan on negotiation_rooms using idx_negotiation_recipient_status  (cost=266 rows=2620) (actual time=0.186..0.843 rows=2620 loops=1)
+

@@ -1,0 +1,15 @@
+# scale: 500
+# category: target
+# table: negotiation_rooms
+# executions per request: 500
+# digest: 45fa13acc9a095578b1d68224fcc5e33354a526f3d16e6e8656c48182dd27942
+# sample SQL:
+select count(nr1_0.negotiation_id) from negotiation_rooms nr1_0 where nr1_0.status='ACTIVE' and (nr1_0.requester_company_id=500 or nr1_0.recipient_company_id=500)
+
+# EXPLAIN ANALYZE:
+-> Aggregate: count(nr1_0.negotiation_id)  (cost=5.15 rows=1) (actual time=0.0953..0.0954 rows=1 loops=1)
+    -> Filter: ((nr1_0.`status` = 'ACTIVE') and ((nr1_0.requester_company_id = 500) or (nr1_0.recipient_company_id = 500)))  (cost=5.08 rows=0.7) (actual time=0.0852..0.0914 rows=1 loops=1)
+        -> Sort-deduplicate by row ID  (cost=5.08 rows=7) (actual time=0.0632..0.0836 rows=7 loops=1)
+            -> Index range scan on nr1_0 using idx_negotiation_requester_status over (requester_company_id = 500)  (cost=0.67 rows=4) (actual time=0.023..0.0296 rows=4 loops=1)
+            -> Index range scan on nr1_0 using idx_negotiation_recipient_status over (recipient_company_id = 500)  (cost=0.566 rows=3) (actual time=0.00656..0.00816 rows=3 loops=1)
+

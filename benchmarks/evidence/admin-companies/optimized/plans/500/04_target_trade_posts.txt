@@ -1,0 +1,13 @@
+# scale: 500
+# category: target
+# table: trade_posts
+# executions per request: 1
+# digest: 35b294e540afcb6027c9220732cff73604488e9c74c5fd01dea4bd5ac7782290
+# sample SQL:
+select tp1_0.company_id,count(tp1_0.post_id) from trade_posts tp1_0 where tp1_0.deleted_at is null group by tp1_0.company_id
+
+# EXPLAIN ANALYZE:
+-> Group aggregate: count(tp1_0.post_id)  (cost=129 rows=114) (actual time=0.177..3.25 rows=366 loops=1)
+    -> Filter: (tp1_0.deleted_at is null)  (cost=117 rows=114) (actual time=0.169..3.08 rows=966 loops=1)
+        -> Index scan on tp1_0 using idx_trade_posts_company_created  (cost=117 rows=1142) (actual time=0.167..2.95 rows=1142 loops=1)
+

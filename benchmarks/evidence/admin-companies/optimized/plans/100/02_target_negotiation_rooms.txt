@@ -1,0 +1,35 @@
+# scale: 100
+# category: target
+# table: negotiation_rooms
+# executions per request: 1
+# digest: 93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40
+# sample SQL:
+SELECT roles.company_id AS companyId,
+        CAST(SUM(roles.room_count) AS SIGNED) AS total
+        FROM (
+                SELECT requester_company_id AS company_id, COUNT(*) AS room_count
+                FROM negotiation_rooms
+                WHERE status = 'ACTIVE'
+                GROUP BY requester_company_id
+
+                UNION ALL
+
+                SELECT recipient_company_id AS company_id, COUNT(*) AS room_count
+                FROM negotiation_rooms
+                WHERE status = 'ACTIVE'
+                GROUP BY recipient_company_id
+        ) roles
+        GROUP BY roles.company_id
+
+# EXPLAIN ANALYZE:
+-> Table scan on <temporary>  (actual time=0.376..0.384 rows=71 loops=1)
+    -> Aggregate using temporary table  (actual time=0.375..0.375 rows=71 loops=1)
+        -> Table scan on roles  (cost=64.7..67.8 rows=52.6) (actual time=0.305..0.318 rows=100 loops=1)
+            -> Union all materialize  (cost=64.6..64.6 rows=52.6) (actual time=0.302..0.302 rows=100 loops=1)
+                -> Group aggregate: count(0)  (cost=29.7 rows=26.3) (actual time=0.0322..0.163 rows=58 loops=1)
+                    -> Filter: (negotiation_rooms.`status` = 'ACTIVE')  (cost=27.1 rows=26.3) (actual time=0.0287..0.145 rows=88 loops=1)
+                        -> Covering index scan on negotiation_rooms using idx_negotiation_requester_status  (cost=27.1 rows=263) (actual time=0.0237..0.105 rows=263 loops=1)
+                -> Group aggregate: count(0)  (cost=29.7 rows=26.3) (actual time=0.0134..0.111 rows=42 loops=1)
+                    -> Filter: (negotiation_rooms.`status` = 'ACTIVE')  (cost=27.1 rows=26.3) (actual time=0.0105..0.1 rows=88 loops=1)
+                        -> Covering index scan on negotiation_rooms using idx_negotiation_recipient_status  (cost=27.1 rows=263) (actual time=0.00927..0.0693 rows=263 loops=1)
+

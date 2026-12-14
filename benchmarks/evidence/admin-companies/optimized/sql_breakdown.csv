@@ -1,0 +1,25 @@
+scale,category,table,count_per_request,digest_text
+100,control,,2,SET `autocommit` = ?
+100,control,,1,SET SESSION TRANSACTION READ ONLY
+100,control,,1,COMMIT
+100,control,,1,SET SESSION TRANSACTION READ WRITE
+100,target,companies,1,"SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC"
+100,target,negotiation_rooms,1,"SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`"
+100,target,reports,1,"SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`"
+100,target,trade_posts,1,"SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`"
+500,control,,2,SET `autocommit` = ?
+500,control,,1,SET SESSION TRANSACTION READ ONLY
+500,control,,1,COMMIT
+500,control,,1,SET SESSION TRANSACTION READ WRITE
+500,target,companies,1,"SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC"
+500,target,negotiation_rooms,1,"SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`"
+500,target,reports,1,"SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`"
+500,target,trade_posts,1,"SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`"
+1000,control,,2,SET `autocommit` = ?
+1000,control,,1,SET SESSION TRANSACTION READ ONLY
+1000,control,,1,COMMIT
+1000,control,,1,SET SESSION TRANSACTION READ WRITE
+1000,target,companies,1,"SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC"
+1000,target,negotiation_rooms,1,"SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`"
+1000,target,reports,1,"SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`"
+1000,target,trade_posts,1,"SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`"

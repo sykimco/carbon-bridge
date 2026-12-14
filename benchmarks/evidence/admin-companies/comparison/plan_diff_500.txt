@@ -1,0 +1,43 @@
+--- baseline/20261214-130417_9fef9f6__evidence
++++ optimized/20261214-135159_9fef9f6__evidence
+@@ -1,20 +1,25 @@
+ ## target / companies x1
+--> Sort: c1_0.created_at DESC, c1_0.company_id DESC  (cost=51.2 rows=500) (actual time=0.71..0.804 rows=500 loops=1)
+-    -> Table scan on c1_0  (cost=51.2 rows=500) (actual time=0.0484..0.489 rows=500 loops=1)
++-> Sort: c1_0.created_at DESC, c1_0.company_id DESC  (cost=51.2 rows=500) (actual time=0.738..0.832 rows=500 loops=1)
++    -> Table scan on c1_0  (cost=51.2 rows=500) (actual time=0.0498..0.516 rows=500 loops=1)
+ 
+-## target / negotiation_rooms x500
+--> Aggregate: count(nr1_0.negotiation_id)  (cost=5.15 rows=1) (actual time=0.0953..0.0954 rows=1 loops=1)
+-    -> Filter: ((nr1_0.`status` = 'ACTIVE') and ((nr1_0.requester_company_id = 500) or (nr1_0.recipient_company_id = 500)))  (cost=5.08 rows=0.7) (actual time=0.0852..0.0914 rows=1 loops=1)
+-        -> Sort-deduplicate by row ID  (cost=5.08 rows=7) (actual time=0.0632..0.0836 rows=7 loops=1)
+-            -> Index range scan on nr1_0 using idx_negotiation_requester_status over (requester_company_id = 500)  (cost=0.67 rows=4) (actual time=0.023..0.0296 rows=4 loops=1)
+-            -> Index range scan on nr1_0 using idx_negotiation_recipient_status over (recipient_company_id = 500)  (cost=0.566 rows=3) (actual time=0.00656..0.00816 rows=3 loops=1)
++## target / negotiation_rooms x1
++-> Table scan on <temporary>  (actual time=2.6..2.68 rows=379 loops=1)
++    -> Aggregate using temporary table  (actual time=2.6..2.6 rows=379 loops=1)
++        -> Table scan on roles  (cost=280..281 rows=2) (actual time=2.11..2.22 rows=490 loops=1)
++            -> Union all materialize  (cost=279..279 rows=2) (actual time=2.11..2.11 rows=490 loops=1)
++                -> Group aggregate: count(0)  (cost=139 rows=1) (actual time=0.0703..0.895 rows=288 loops=1)
++                    -> Filter: (negotiation_rooms.`status` = 'ACTIVE')  (cost=127 rows=125) (actual time=0.0648..0.791 rows=428 loops=1)
++                        -> Covering index scan on negotiation_rooms using idx_negotiation_requester_status  (cost=127 rows=1245) (actual time=0.0573..0.561 rows=1245 loops=1)
++                -> Group aggregate: count(0)  (cost=139 rows=1) (actual time=0.0802..1.07 rows=202 loops=1)
++                    -> Filter: (negotiation_rooms.`status` = 'ACTIVE')  (cost=127 rows=125) (actual time=0.0741..0.946 rows=428 loops=1)
++                        -> Covering index scan on negotiation_rooms using idx_negotiation_recipient_status  (cost=127 rows=1245) (actual time=0.0479..0.584 rows=1245 loops=1)
+ 
+-## target / reports x500
+--> Aggregate: count(r1_0.report_id)  (cost=0.45 rows=1) (actual time=0.0345..0.0346 rows=1 loops=1)
+-    -> Covering index lookup on r1_0 using idx_reports_reported_created (reported_company_id=500)  (cost=0.35 rows=1) (actual time=0.0278..0.0312 rows=1 loops=1)
++## target / reports x1
++-> Group aggregate: count(r1_0.report_id)  (cost=18.4 rows=91) (actual time=0.0487..0.0848 rows=81 loops=1)
++    -> Covering index scan on r1_0 using idx_reports_reported_created  (cost=9.35 rows=91) (actual time=0.0423..0.059 rows=91 loops=1)
+ 
+-## target / trade_posts x500
+--> Aggregate: count(tp1_0.post_id)  (cost=0.54 rows=1) (actual time=0.041..0.0411 rows=1 loops=1)
+-    -> Filter: (tp1_0.deleted_at is null)  (cost=0.52 rows=0.2) (actual time=0.0361..0.0379 rows=1 loops=1)
+-        -> Index lookup on tp1_0 using idx_trade_posts_company_created (company_id=500)  (cost=0.52 rows=2) (actual time=0.0321..0.0352 rows=2 loops=1)
++## target / trade_posts x1
++-> Group aggregate: count(tp1_0.post_id)  (cost=129 rows=114) (actual time=0.177..3.25 rows=366 loops=1)
++    -> Filter: (tp1_0.deleted_at is null)  (cost=117 rows=114) (actual time=0.169..3.08 rows=966 loops=1)
++        -> Index scan on tp1_0 using idx_trade_posts_company_created  (cost=117 rows=1142) (actual time=0.167..2.95 rows=1142 loops=1)
+ 

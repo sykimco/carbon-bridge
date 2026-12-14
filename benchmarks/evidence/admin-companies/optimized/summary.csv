@@ -1,0 +1,4 @@
+scale,valid,api_total_sql,target_sql,other_data_sql,control_sql,ok_requests,failed_requests,median_ms,mean_ms,p95_ms,max_ms,accuracy_passed
+100,True,9,4,0,5,100,0,39.13,41.431,61.937,72.121,True
+500,True,9,4,0,5,100,0,158.018,213.985,519.257,1459.92,True
+1000,True,9,4,0,5,100,0,60.737,83.216,175.762,363.755,True

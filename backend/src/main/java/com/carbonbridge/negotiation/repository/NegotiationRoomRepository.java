@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import com.carbonbridge.company.dto.CompanyActivityCount;
 
 import java.util.Optional;
 
@@ -19,7 +20,7 @@ public interface NegotiationRoomRepository
 
         @Query("select count(room) from NegotiationRoom room where room.status = :status and (room.requesterCompany.id = :companyId or room.recipientCompany.id = :companyId)")
         long countForCompanyByStatus(@Param("companyId") Long companyId,
-                                     @Param("status") NegotiationRoom.Status status);
+                        @Param("status") NegotiationRoom.Status status);
 
         // 동일 매물에 대한 기업의 협의 요청 중복확인
         boolean existsByPost_IdAndRequesterCompany_Id(
@@ -45,4 +46,25 @@ public interface NegotiationRoomRepository
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("select room from NegotiationRoom room where room.id = :id")
         Optional<NegotiationRoom> findByIdForUpdate(@Param("id") Long id);
+
+        @Query(value = """
+                                SELECT roles.company_id AS companyId,
+                                CAST(SUM(roles.room_count) AS SIGNED) AS total
+                                FROM (
+                                        SELECT requester_company_id AS company_id, COUNT(*) AS room_count
+                                        FROM negotiation_rooms
+                                        WHERE status = :status
+                                        GROUP BY requester_company_id
+
+                                        UNION ALL
+
+                                        SELECT recipient_company_id AS company_id, COUNT(*) AS room_count
+                                        FROM negotiation_rooms
+                                        WHERE status = :status
+                                        GROUP BY recipient_company_id
+                                ) roles
+                                GROUP BY roles.company_id
+                        """, nativeQuery = true)
+        List<CompanyActivityCount> countParticipatingRoomsByCompany(
+                        @Param("status") String status);
 }

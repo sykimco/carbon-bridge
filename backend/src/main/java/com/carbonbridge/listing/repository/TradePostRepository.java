@@ -8,10 +8,12 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import com.carbonbridge.company.dto.CompanyActivityCount;
 import java.util.Optional;
 
 public interface TradePostRepository extends JpaRepository<TradePost, Long> {
         long countByCompany_IdAndDeletedAtIsNull(Long companyId);
+
         List<TradePost> findByStatusAndVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
                         String status, String visibility);
 
@@ -28,4 +30,12 @@ public interface TradePostRepository extends JpaRepository<TradePost, Long> {
 
         @EntityGraph(attributePaths = "company")
         Optional<TradePost> findByIdAndDeletedAtIsNull(Long id);
+
+        @Query("""
+                        select post.company.id as companyId, count(post) as total
+                        from TradePost post
+                        where post.deletedAt is null
+                        group by post.company.id
+                        """)
+        List<CompanyActivityCount> countActiveListingsByCompany();
 }

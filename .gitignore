@@ -20,5 +20,13 @@ build/
 /ai-review/models/
 # Python environment and bytecode
 /ai-review/.venv/
-**/__pycache__/
-*.py[cod]
+
+# Benchmark generated results
+/benchmarks/results/
+/benchmarks/.venv/
+/benchmarks/.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.py[od]

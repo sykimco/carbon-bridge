@@ -1,0 +1,1120 @@
+{
+  "schema_version": 1,
+  "run_id": "20261214-135159_9fef9f6__evidence",
+  "phase": "optimized",
+  "scenario": "admin_companies",
+  "endpoint": "/api/admin/companies",
+  "status": "completed",
+  "started_at": "2026-12-14T13:51:59",
+  "settings": {
+    "seed": 20261213,
+    "warmup": 10,
+    "iterations": 100,
+    "sql_count_requests": 3,
+    "idle_seconds": 5,
+    "scales": [
+      100,
+      500,
+      1000
+    ],
+    "data_params": {
+      "listing_count_weights": {
+        "0": 20,
+        "1": 20,
+        "2": 20,
+        "3": 15,
+        "4": 10,
+        "6": 10,
+        "10": 5
+      },
+      "listing_deleted_ratio": 0.15,
+      "requesters_per_listing_weights": {
+        "0": 35,
+        "1": 30,
+        "2": 20,
+        "3": 10,
+        "5": 5
+      },
+      "negotiation_status_weights": {
+        "PENDING": 25,
+        "ACTIVE": 35,
+        "REJECTED": 15,
+        "AGREED": 10,
+        "CLOSED": 15
+      },
+      "report_ratio_per_negotiation": 0.1,
+      "account_status_weights": {
+        "ACTIVE": 90,
+        "SUSPENDED": 7,
+        "BANNED": 3
+      }
+    },
+    "request_mode": "sequential, one keep-alive HTTP session"
+  },
+  "environment": {
+    "git": {
+      "commit_sha": "9fef9f68a8f180c9f18743721dab9c42d93ea498",
+      "branch": "perf/db-query-optimization",
+      "dirty": true,
+      "changed_paths": [
+        "ackend/src/main/java/com/carbonbridge/admin/service/AdminCompanyService.java",
+        "backend/src/main/java/com/carbonbridge/listing/repository/TradePostRepository.java",
+        "backend/src/main/java/com/carbonbridge/negotiation/repository/NegotiationRoomRepository.java",
+        "backend/src/main/java/com/carbonbridge/report/repository/ReportRepository.java",
+        "benchmarks/config/scenarios.json",
+        "ai-review/data/",
+        "backend/src/main/java/com/carbonbridge/company/dto/CompanyActivityCount.java",
+        "benchmarks/results/baseline/20261214-130417_9fef9f6__evidence/"
+      ]
+    },
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+      "logical_cpus": 8,
+      "ram_bytes": 8247582720,
+      "python": "3.13.17"
+    },
+    "docker": {
+      "server_version": "29.7.2",
+      "cpus": 8,
+      "mem_total_bytes": 3935965184,
+      "os": "Docker Desktop"
+    },
+    "mysql": {
+      "version": "8.4.13",
+      "version_comment": "MySQL Community Server - GPL",
+      "innodb_buffer_pool_size": "134217728",
+      "innodb_flush_log_at_trx_commit": "1",
+      "innodb_log_buffer_size": "67108864",
+      "max_connections": "151",
+      "transaction_isolation": "REPEATABLE-READ",
+      "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "character_set_server": "utf8mb4",
+      "collation_server": "utf8mb4_0900_ai_ci",
+      "performance_schema": "1",
+      "performance_schema_events_statements_history_long_size": "50000",
+      "performance_schema_max_sql_text_length": "4096",
+      "performance_schema_consumers": {
+        "events_stages_current": "NO",
+        "events_stages_history": "NO",
+        "events_stages_history_long": "NO",
+        "events_statements_cpu": "NO",
+        "events_statements_current": "YES",
+        "events_statements_history": "YES",
+        "events_statements_history_long": "NO",
+        "events_transactions_current": "YES",
+        "events_transactions_history": "YES",
+        "events_transactions_history_long": "NO",
+        "events_waits_current": "NO",
+        "events_waits_history": "NO",
+        "events_waits_history_long": "NO",
+        "global_instrumentation": "YES",
+        "statements_digest": "YES",
+        "thread_instrumentation": "YES"
+      }
+    },
+    "java": {
+      "java_version": "21.0.13.1",
+      "java_vm": "OpenJDK 64-Bit Server VM",
+      "java_vm_version": "21.0.13.1+2-LTS",
+      "java_vendor": "Eclipse Adoptium",
+      "jvm_options": "-Xms512m -Xmx512m",
+      "max_heap": null,
+      "spring_boot_version": "4.1.2",
+      "spring_profile": "benchmark"
+    }
+  },
+  "scales": {
+    "100": {
+      "valid": true,
+      "invalid_reasons": [],
+      "data": {
+        "table_counts": {
+          "users": 101,
+          "companies": 100,
+          "trade_posts": 257,
+          "negotiation_rooms": 263,
+          "reports": 22
+        },
+        "distribution": {
+          "companies_by_account_status": {
+            "ACTIVE": 91,
+            "BANNED": 2,
+            "SUSPENDED": 7
+          },
+          "listings_by_deleted": {
+            "active": 226,
+            "deleted": 31
+          },
+          "negotiations_by_status": {
+            "ACTIVE": 88,
+            "AGREED": 24,
+            "CLOSED": 48,
+            "PENDING": 63,
+            "REJECTED": 40
+          },
+          "reports_by_reason": {
+            "ABUSE": 4,
+            "FRAUD": 5,
+            "IMPERSONATION": 4,
+            "OTHER": 4,
+            "SPAM": 5
+          },
+          "per_company_listing_count": {
+            "min": 0,
+            "median": 2,
+            "p95": 7,
+            "max": 10,
+            "mean": 2.26,
+            "zero_companies": 19
+          },
+          "per_company_active_negotiation_count": {
+            "min": 0,
+            "median": 2,
+            "p95": 5,
+            "max": 7,
+            "mean": 1.76,
+            "zero_companies": 29
+          },
+          "per_company_received_report_count": {
+            "min": 0,
+            "median": 0,
+            "p95": 1,
+            "max": 2,
+            "mean": 0.22,
+            "zero_companies": 82
+          }
+        },
+        "dataset_fingerprint": "723231a2ef59a33bf4be5ec304b5c85fed1d4fd1618a6c0a39021d67849bcbcc"
+      },
+      "accuracy": {
+        "passed": true,
+        "company_count": 100,
+        "response_hash": "bc1f4655fcc959b13cafbd9aad85a643f4bc449526d9e058e6dc1f96dd55fc55",
+        "counts_hash": "59278c756eb1daf4ca3b6a03be5a23c5fa7f1a113e5784afc80ce5fdcddd1584",
+        "mismatch_count": 0,
+        "mismatches": [],
+        "ground_truth_vs_generator_mismatch": []
+      },
+      "background": {
+        "idle": {
+          "window_seconds": 5,
+          "sql_statements": 0,
+          "protocol_events": 0,
+          "digests": []
+        },
+        "during_sql_count_requests": [
+          0,
+          0,
+          0
+        ],
+        "async_features": "AI review disabled in benchmark profile; the GET endpoint publishes no events"
+      },
+      "sql": {
+        "requests": [
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 1,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          },
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 0,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          },
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 0,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          }
+        ],
+        "stable": true,
+        "api_total_sql": 9,
+        "target_sql": 4,
+        "other_data_sql": 0,
+        "control_sql": 5,
+        "target_sql_by_table": {
+          "companies": 1,
+          "negotiation_rooms": 1,
+          "reports": 1,
+          "trade_posts": 1
+        },
+        "digests": [
+          {
+            "digest": "158bfe3d4b4b0a372a4acdb38affe2cb4f6b3cb21a9af0ea9fad9a9a083ac18a",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET `autocommit` = ?",
+            "sample_sql": "SET autocommit=0",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 2
+          },
+          {
+            "digest": "9cf78ec1ee2746bb4c688b21593f69a1eba7026ba2277d7717cd8defb167449a",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET SESSION TRANSACTION READ ONLY",
+            "sample_sql": "SET SESSION TRANSACTION READ ONLY",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "f2b9be5f0f32ca7507e4ddf133cd2fad0993a1c26fde9caa6f067b1af2b7603c",
+            "category": "control",
+            "table": "",
+            "digest_text": "COMMIT",
+            "sample_sql": "COMMIT",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "664a2aec28f52c38fac12d5adf14d7f8da06346ba3a594072cc152ad9bcecb59",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET SESSION TRANSACTION READ WRITE",
+            "sample_sql": "SET SESSION TRANSACTION READ WRITE",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "6f2734ee0cebd0541bf3fbf84697cda4ae6631e99a7916c8e950768b848bd15c",
+            "category": "target",
+            "table": "companies",
+            "digest_text": "SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC",
+            "sample_sql": "select c1_0.company_id,c1_0.account_status,c1_0.address,c1_0.business_number,c1_0.company_name,c1_0.created_at,c1_0.representative_name,c1_0.user_id,c1_0.verification_status from companies c1_0 order by c1_0.created_at desc,c1_0.company_id desc",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40",
+            "category": "target",
+            "table": "negotiation_rooms",
+            "digest_text": "SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`",
+            "sample_sql": "SELECT roles.company_id AS companyId,\n        CAST(SUM(roles.room_count) AS SIGNED) AS total\n        FROM (\n                SELECT requester_company_id AS company_id, COUNT(*) AS room_count\n                FROM negotiation_rooms\n                WHERE status = 'ACTIVE'\n                GROUP BY requester_company_id\n\n                UNION ALL\n\n                SELECT recipient_company_id AS company_id, COUNT(*) AS room_count\n                FROM negotiation_rooms\n                WHERE status = 'ACTIVE'\n                GROUP BY recipient_company_id\n        ) roles\n        GROUP BY roles.company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "820111def1d16c4ef5b17e1e1e1478e7a9e89bf04e73a6073f02ae1e23507779",
+            "category": "target",
+            "table": "reports",
+            "digest_text": "SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`",
+            "sample_sql": "select r1_0.reported_company_id,count(r1_0.report_id) from reports r1_0 group by r1_0.reported_company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "35b294e540afcb6027c9220732cff73604488e9c74c5fd01dea4bd5ac7782290",
+            "category": "target",
+            "table": "trade_posts",
+            "digest_text": "SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`",
+            "sample_sql": "select tp1_0.company_id,count(tp1_0.post_id) from trade_posts tp1_0 where tp1_0.deleted_at is null group by tp1_0.company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          }
+        ]
+      },
+      "timing": {
+        "warmup": 10,
+        "iterations": 100,
+        "ok": 100,
+        "failed": 0,
+        "median_ms": 39.13,
+        "mean_ms": 41.431,
+        "p95_ms": 61.937,
+        "max_ms": 72.121,
+        "min_ms": 25.397,
+        "stdev_ms": 10.508,
+        "percentile_method": "nearest-rank"
+      },
+      "plans": [
+        {
+          "file": "plans/100/01_target_companies.txt",
+          "category": "target",
+          "table": "companies",
+          "count_per_request": 1,
+          "digest": "6f2734ee0cebd0541bf3fbf84697cda4ae6631e99a7916c8e950768b848bd15c"
+        },
+        {
+          "file": "plans/100/02_target_negotiation_rooms.txt",
+          "category": "target",
+          "table": "negotiation_rooms",
+          "count_per_request": 1,
+          "digest": "93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40"
+        },
+        {
+          "file": "plans/100/03_target_reports.txt",
+          "category": "target",
+          "table": "reports",
+          "count_per_request": 1,
+          "digest": "820111def1d16c4ef5b17e1e1e1478e7a9e89bf04e73a6073f02ae1e23507779"
+        },
+        {
+          "file": "plans/100/04_target_trade_posts.txt",
+          "category": "target",
+          "table": "trade_posts",
+          "count_per_request": 1,
+          "digest": "35b294e540afcb6027c9220732cff73604488e9c74c5fd01dea4bd5ac7782290"
+        }
+      ],
+      "conditions": {
+        "scenario": "admin_companies",
+        "endpoint": "/api/admin/companies",
+        "scale": 100,
+        "seed": 20261213,
+        "data_params": {
+          "listing_count_weights": {
+            "0": 20,
+            "1": 20,
+            "2": 20,
+            "3": 15,
+            "4": 10,
+            "6": 10,
+            "10": 5
+          },
+          "listing_deleted_ratio": 0.15,
+          "requesters_per_listing_weights": {
+            "0": 35,
+            "1": 30,
+            "2": 20,
+            "3": 10,
+            "5": 5
+          },
+          "negotiation_status_weights": {
+            "PENDING": 25,
+            "ACTIVE": 35,
+            "REJECTED": 15,
+            "AGREED": 10,
+            "CLOSED": 15
+          },
+          "report_ratio_per_negotiation": 0.1,
+          "account_status_weights": {
+            "ACTIVE": 90,
+            "SUSPENDED": 7,
+            "BANNED": 3
+          }
+        },
+        "dataset_fingerprint": "723231a2ef59a33bf4be5ec304b5c85fed1d4fd1618a6c0a39021d67849bcbcc",
+        "table_counts": {
+          "users": 101,
+          "companies": 100,
+          "trade_posts": 257,
+          "negotiation_rooms": 263,
+          "reports": 22
+        },
+        "warmup": 10,
+        "iterations": 100,
+        "sql_count_requests": 3,
+        "mysql": {
+          "version": "8.4.13",
+          "innodb_buffer_pool_size": "134217728",
+          "innodb_flush_log_at_trx_commit": "1",
+          "transaction_isolation": "REPEATABLE-READ",
+          "max_connections": "151",
+          "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+        },
+        "java": {
+          "java_version": "21.0.13.1",
+          "jvm_options": "-Xms512m -Xmx512m",
+          "max_heap": null,
+          "spring_profile": "benchmark"
+        },
+        "docker": {
+          "cpus": 8,
+          "mem_total_bytes": 3935965184
+        }
+      }
+    },
+    "500": {
+      "valid": true,
+      "invalid_reasons": [],
+      "data": {
+        "table_counts": {
+          "users": 501,
+          "companies": 500,
+          "trade_posts": 1142,
+          "negotiation_rooms": 1245,
+          "reports": 91
+        },
+        "distribution": {
+          "companies_by_account_status": {
+            "ACTIVE": 453,
+            "BANNED": 16,
+            "SUSPENDED": 31
+          },
+          "listings_by_deleted": {
+            "active": 966,
+            "deleted": 176
+          },
+          "negotiations_by_status": {
+            "ACTIVE": 428,
+            "AGREED": 133,
+            "CLOSED": 185,
+            "PENDING": 307,
+            "REJECTED": 192
+          },
+          "reports_by_reason": {
+            "ABUSE": 16,
+            "FRAUD": 18,
+            "IMPERSONATION": 20,
+            "OTHER": 24,
+            "SPAM": 13
+          },
+          "per_company_listing_count": {
+            "min": 0,
+            "median": 1,
+            "p95": 6,
+            "max": 10,
+            "mean": 1.932,
+            "zero_companies": 134
+          },
+          "per_company_active_negotiation_count": {
+            "min": 0,
+            "median": 1,
+            "p95": 5,
+            "max": 9,
+            "mean": 1.712,
+            "zero_companies": 121
+          },
+          "per_company_received_report_count": {
+            "min": 0,
+            "median": 0,
+            "p95": 1,
+            "max": 2,
+            "mean": 0.182,
+            "zero_companies": 419
+          }
+        },
+        "dataset_fingerprint": "830097e91c68e4cdc04fdb936b422d1e2baff12fe9d0b1b0873622330af27ea9"
+      },
+      "accuracy": {
+        "passed": true,
+        "company_count": 500,
+        "response_hash": "fb055bc03a84e174f259ae3a10ecbb0c66b730b11c7c268bc6783c439f5a2598",
+        "counts_hash": "d934ccfeaa35da4c2603f04bb25754526b8aa12d4b3f4f9cb5fb082e2af73ba1",
+        "mismatch_count": 0,
+        "mismatches": [],
+        "ground_truth_vs_generator_mismatch": []
+      },
+      "background": {
+        "idle": {
+          "window_seconds": 5,
+          "sql_statements": 0,
+          "protocol_events": 0,
+          "digests": []
+        },
+        "during_sql_count_requests": [
+          0,
+          0,
+          0
+        ],
+        "async_features": "AI review disabled in benchmark profile; the GET endpoint publishes no events"
+      },
+      "sql": {
+        "requests": [
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 1,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          },
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 1,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          },
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 0,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          }
+        ],
+        "stable": true,
+        "api_total_sql": 9,
+        "target_sql": 4,
+        "other_data_sql": 0,
+        "control_sql": 5,
+        "target_sql_by_table": {
+          "companies": 1,
+          "negotiation_rooms": 1,
+          "reports": 1,
+          "trade_posts": 1
+        },
+        "digests": [
+          {
+            "digest": "158bfe3d4b4b0a372a4acdb38affe2cb4f6b3cb21a9af0ea9fad9a9a083ac18a",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET `autocommit` = ?",
+            "sample_sql": "SET autocommit=0",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 2
+          },
+          {
+            "digest": "9cf78ec1ee2746bb4c688b21593f69a1eba7026ba2277d7717cd8defb167449a",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET SESSION TRANSACTION READ ONLY",
+            "sample_sql": "SET SESSION TRANSACTION READ ONLY",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "f2b9be5f0f32ca7507e4ddf133cd2fad0993a1c26fde9caa6f067b1af2b7603c",
+            "category": "control",
+            "table": "",
+            "digest_text": "COMMIT",
+            "sample_sql": "COMMIT",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "664a2aec28f52c38fac12d5adf14d7f8da06346ba3a594072cc152ad9bcecb59",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET SESSION TRANSACTION READ WRITE",
+            "sample_sql": "SET SESSION TRANSACTION READ WRITE",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "6f2734ee0cebd0541bf3fbf84697cda4ae6631e99a7916c8e950768b848bd15c",
+            "category": "target",
+            "table": "companies",
+            "digest_text": "SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC",
+            "sample_sql": "select c1_0.company_id,c1_0.account_status,c1_0.address,c1_0.business_number,c1_0.company_name,c1_0.created_at,c1_0.representative_name,c1_0.user_id,c1_0.verification_status from companies c1_0 order by c1_0.created_at desc,c1_0.company_id desc",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40",
+            "category": "target",
+            "table": "negotiation_rooms",
+            "digest_text": "SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`",
+            "sample_sql": "SELECT roles.company_id AS companyId,\n        CAST(SUM(roles.room_count) AS SIGNED) AS total\n        FROM (\n                SELECT requester_company_id AS company_id, COUNT(*) AS room_count\n                FROM negotiation_rooms\n                WHERE status = 'ACTIVE'\n                GROUP BY requester_company_id\n\n                UNION ALL\n\n                SELECT recipient_company_id AS company_id, COUNT(*) AS room_count\n                FROM negotiation_rooms\n                WHERE status = 'ACTIVE'\n                GROUP BY recipient_company_id\n        ) roles\n        GROUP BY roles.company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "820111def1d16c4ef5b17e1e1e1478e7a9e89bf04e73a6073f02ae1e23507779",
+            "category": "target",
+            "table": "reports",
+            "digest_text": "SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`",
+            "sample_sql": "select r1_0.reported_company_id,count(r1_0.report_id) from reports r1_0 group by r1_0.reported_company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "35b294e540afcb6027c9220732cff73604488e9c74c5fd01dea4bd5ac7782290",
+            "category": "target",
+            "table": "trade_posts",
+            "digest_text": "SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`",
+            "sample_sql": "select tp1_0.company_id,count(tp1_0.post_id) from trade_posts tp1_0 where tp1_0.deleted_at is null group by tp1_0.company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          }
+        ]
+      },
+      "timing": {
+        "warmup": 10,
+        "iterations": 100,
+        "ok": 100,
+        "failed": 0,
+        "median_ms": 158.018,
+        "mean_ms": 213.985,
+        "p95_ms": 519.257,
+        "max_ms": 1459.92,
+        "min_ms": 42.638,
+        "stdev_ms": 209.81,
+        "percentile_method": "nearest-rank"
+      },
+      "plans": [
+        {
+          "file": "plans/500/01_target_companies.txt",
+          "category": "target",
+          "table": "companies",
+          "count_per_request": 1,
+          "digest": "6f2734ee0cebd0541bf3fbf84697cda4ae6631e99a7916c8e950768b848bd15c"
+        },
+        {
+          "file": "plans/500/02_target_negotiation_rooms.txt",
+          "category": "target",
+          "table": "negotiation_rooms",
+          "count_per_request": 1,
+          "digest": "93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40"
+        },
+        {
+          "file": "plans/500/03_target_reports.txt",
+          "category": "target",
+          "table": "reports",
+          "count_per_request": 1,
+          "digest": "820111def1d16c4ef5b17e1e1e1478e7a9e89bf04e73a6073f02ae1e23507779"
+        },
+        {
+          "file": "plans/500/04_target_trade_posts.txt",
+          "category": "target",
+          "table": "trade_posts",
+          "count_per_request": 1,
+          "digest": "35b294e540afcb6027c9220732cff73604488e9c74c5fd01dea4bd5ac7782290"
+        }
+      ],
+      "conditions": {
+        "scenario": "admin_companies",
+        "endpoint": "/api/admin/companies",
+        "scale": 500,
+        "seed": 20261213,
+        "data_params": {
+          "listing_count_weights": {
+            "0": 20,
+            "1": 20,
+            "2": 20,
+            "3": 15,
+            "4": 10,
+            "6": 10,
+            "10": 5
+          },
+          "listing_deleted_ratio": 0.15,
+          "requesters_per_listing_weights": {
+            "0": 35,
+            "1": 30,
+            "2": 20,
+            "3": 10,
+            "5": 5
+          },
+          "negotiation_status_weights": {
+            "PENDING": 25,
+            "ACTIVE": 35,
+            "REJECTED": 15,
+            "AGREED": 10,
+            "CLOSED": 15
+          },
+          "report_ratio_per_negotiation": 0.1,
+          "account_status_weights": {
+            "ACTIVE": 90,
+            "SUSPENDED": 7,
+            "BANNED": 3
+          }
+        },
+        "dataset_fingerprint": "830097e91c68e4cdc04fdb936b422d1e2baff12fe9d0b1b0873622330af27ea9",
+        "table_counts": {
+          "users": 501,
+          "companies": 500,
+          "trade_posts": 1142,
+          "negotiation_rooms": 1245,
+          "reports": 91
+        },
+        "warmup": 10,
+        "iterations": 100,
+        "sql_count_requests": 3,
+        "mysql": {
+          "version": "8.4.13",
+          "innodb_buffer_pool_size": "134217728",
+          "innodb_flush_log_at_trx_commit": "1",
+          "transaction_isolation": "REPEATABLE-READ",
+          "max_connections": "151",
+          "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+        },
+        "java": {
+          "java_version": "21.0.13.1",
+          "jvm_options": "-Xms512m -Xmx512m",
+          "max_heap": null,
+          "spring_profile": "benchmark"
+        },
+        "docker": {
+          "cpus": 8,
+          "mem_total_bytes": 3935965184
+        }
+      }
+    },
+    "1000": {
+      "valid": true,
+      "invalid_reasons": [],
+      "data": {
+        "table_counts": {
+          "users": 1001,
+          "companies": 1000,
+          "trade_posts": 2520,
+          "negotiation_rooms": 2620,
+          "reports": 200
+        },
+        "distribution": {
+          "companies_by_account_status": {
+            "ACTIVE": 901,
+            "BANNED": 33,
+            "SUSPENDED": 66
+          },
+          "listings_by_deleted": {
+            "active": 2153,
+            "deleted": 367
+          },
+          "negotiations_by_status": {
+            "ACTIVE": 925,
+            "AGREED": 251,
+            "CLOSED": 408,
+            "PENDING": 624,
+            "REJECTED": 412
+          },
+          "reports_by_reason": {
+            "ABUSE": 53,
+            "FRAUD": 35,
+            "IMPERSONATION": 43,
+            "OTHER": 33,
+            "SPAM": 36
+          },
+          "per_company_listing_count": {
+            "min": 0,
+            "median": 2,
+            "p95": 7,
+            "max": 10,
+            "mean": 2.153,
+            "zero_companies": 251
+          },
+          "per_company_active_negotiation_count": {
+            "min": 0,
+            "median": 1,
+            "p95": 5,
+            "max": 11,
+            "mean": 1.85,
+            "zero_companies": 218
+          },
+          "per_company_received_report_count": {
+            "min": 0,
+            "median": 0,
+            "p95": 1,
+            "max": 3,
+            "mean": 0.2,
+            "zero_companies": 817
+          }
+        },
+        "dataset_fingerprint": "a197988670af6d4e6e415c69d4a8a28456bf08e615e4930b9ab52fd093748a2a"
+      },
+      "accuracy": {
+        "passed": true,
+        "company_count": 1000,
+        "response_hash": "f5c9e0487f4e2dcb80f2f74cb80641ceabb457b119747f4b1b5288049446fc73",
+        "counts_hash": "3525ba1e5957d57b1c9d846b62c4718efb42a68d898ca655a85de9611e16bad9",
+        "mismatch_count": 0,
+        "mismatches": [],
+        "ground_truth_vs_generator_mismatch": []
+      },
+      "background": {
+        "idle": {
+          "window_seconds": 5,
+          "sql_statements": 0,
+          "protocol_events": 0,
+          "digests": []
+        },
+        "during_sql_count_requests": [
+          0,
+          0,
+          0
+        ],
+        "async_features": "AI review disabled in benchmark profile; the GET endpoint publishes no events"
+      },
+      "sql": {
+        "requests": [
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 1,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          },
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 0,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          },
+          {
+            "api_total_sql": 9,
+            "target_sql": 4,
+            "other_data_sql": 0,
+            "control_sql": 5,
+            "protocol_events": 0,
+            "target_sql_by_table": {
+              "companies": 1,
+              "negotiation_rooms": 1,
+              "reports": 1,
+              "trade_posts": 1
+            },
+            "request_threads": 1,
+            "background_sql_on_other_threads": 0
+          }
+        ],
+        "stable": true,
+        "api_total_sql": 9,
+        "target_sql": 4,
+        "other_data_sql": 0,
+        "control_sql": 5,
+        "target_sql_by_table": {
+          "companies": 1,
+          "negotiation_rooms": 1,
+          "reports": 1,
+          "trade_posts": 1
+        },
+        "digests": [
+          {
+            "digest": "158bfe3d4b4b0a372a4acdb38affe2cb4f6b3cb21a9af0ea9fad9a9a083ac18a",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET `autocommit` = ?",
+            "sample_sql": "SET autocommit=0",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 2
+          },
+          {
+            "digest": "9cf78ec1ee2746bb4c688b21593f69a1eba7026ba2277d7717cd8defb167449a",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET SESSION TRANSACTION READ ONLY",
+            "sample_sql": "SET SESSION TRANSACTION READ ONLY",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "f2b9be5f0f32ca7507e4ddf133cd2fad0993a1c26fde9caa6f067b1af2b7603c",
+            "category": "control",
+            "table": "",
+            "digest_text": "COMMIT",
+            "sample_sql": "COMMIT",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "664a2aec28f52c38fac12d5adf14d7f8da06346ba3a594072cc152ad9bcecb59",
+            "category": "control",
+            "table": "",
+            "digest_text": "SET SESSION TRANSACTION READ WRITE",
+            "sample_sql": "SET SESSION TRANSACTION READ WRITE",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "6f2734ee0cebd0541bf3fbf84697cda4ae6631e99a7916c8e950768b848bd15c",
+            "category": "target",
+            "table": "companies",
+            "digest_text": "SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC",
+            "sample_sql": "select c1_0.company_id,c1_0.account_status,c1_0.address,c1_0.business_number,c1_0.company_name,c1_0.created_at,c1_0.representative_name,c1_0.user_id,c1_0.verification_status from companies c1_0 order by c1_0.created_at desc,c1_0.company_id desc",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40",
+            "category": "target",
+            "table": "negotiation_rooms",
+            "digest_text": "SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`",
+            "sample_sql": "SELECT roles.company_id AS companyId,\n        CAST(SUM(roles.room_count) AS SIGNED) AS total\n        FROM (\n                SELECT requester_company_id AS company_id, COUNT(*) AS room_count\n                FROM negotiation_rooms\n                WHERE status = 'ACTIVE'\n                GROUP BY requester_company_id\n\n                UNION ALL\n\n                SELECT recipient_company_id AS company_id, COUNT(*) AS room_count\n                FROM negotiation_rooms\n                WHERE status = 'ACTIVE'\n                GROUP BY recipient_company_id\n        ) roles\n        GROUP BY roles.company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "820111def1d16c4ef5b17e1e1e1478e7a9e89bf04e73a6073f02ae1e23507779",
+            "category": "target",
+            "table": "reports",
+            "digest_text": "SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`",
+            "sample_sql": "select r1_0.reported_company_id,count(r1_0.report_id) from reports r1_0 group by r1_0.reported_company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          },
+          {
+            "digest": "35b294e540afcb6027c9220732cff73604488e9c74c5fd01dea4bd5ac7782290",
+            "category": "target",
+            "table": "trade_posts",
+            "digest_text": "SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`",
+            "sample_sql": "select tp1_0.company_id,count(tp1_0.post_id) from trade_posts tp1_0 where tp1_0.deleted_at is null group by tp1_0.company_id",
+            "sample_schema": "carbon_bridge_bench",
+            "count": 1
+          }
+        ]
+      },
+      "timing": {
+        "warmup": 10,
+        "iterations": 100,
+        "ok": 100,
+        "failed": 0,
+        "median_ms": 60.737,
+        "mean_ms": 83.216,
+        "p95_ms": 175.762,
+        "max_ms": 363.755,
+        "min_ms": 39.884,
+        "stdev_ms": 54.85,
+        "percentile_method": "nearest-rank"
+      },
+      "plans": [
+        {
+          "file": "plans/1000/01_target_companies.txt",
+          "category": "target",
+          "table": "companies",
+          "count_per_request": 1,
+          "digest": "6f2734ee0cebd0541bf3fbf84697cda4ae6631e99a7916c8e950768b848bd15c"
+        },
+        {
+          "file": "plans/1000/02_target_negotiation_rooms.txt",
+          "category": "target",
+          "table": "negotiation_rooms",
+          "count_per_request": 1,
+          "digest": "93e3fd9d37c243e6d3d0d4e9bf74f7068255bcc586017a55b176ac0bebd61c40"
+        },
+        {
+          "file": "plans/1000/03_target_reports.txt",
+          "category": "target",
+          "table": "reports",
+          "count_per_request": 1,
+          "digest": "820111def1d16c4ef5b17e1e1e1478e7a9e89bf04e73a6073f02ae1e23507779"
+        },
+        {
+          "file": "plans/1000/04_target_trade_posts.txt",
+          "category": "target",
+          "table": "trade_posts",
+          "count_per_request": 1,
+          "digest": "35b294e540afcb6027c9220732cff73604488e9c74c5fd01dea4bd5ac7782290"
+        }
+      ],
+      "conditions": {
+        "scenario": "admin_companies",
+        "endpoint": "/api/admin/companies",
+        "scale": 1000,
+        "seed": 20261213,
+        "data_params": {
+          "listing_count_weights": {
+            "0": 20,
+            "1": 20,
+            "2": 20,
+            "3": 15,
+            "4": 10,
+            "6": 10,
+            "10": 5
+          },
+          "listing_deleted_ratio": 0.15,
+          "requesters_per_listing_weights": {
+            "0": 35,
+            "1": 30,
+            "2": 20,
+            "3": 10,
+            "5": 5
+          },
+          "negotiation_status_weights": {
+            "PENDING": 25,
+            "ACTIVE": 35,
+            "REJECTED": 15,
+            "AGREED": 10,
+            "CLOSED": 15
+          },
+          "report_ratio_per_negotiation": 0.1,
+          "account_status_weights": {
+            "ACTIVE": 90,
+            "SUSPENDED": 7,
+            "BANNED": 3
+          }
+        },
+        "dataset_fingerprint": "a197988670af6d4e6e415c69d4a8a28456bf08e615e4930b9ab52fd093748a2a",
+        "table_counts": {
+          "users": 1001,
+          "companies": 1000,
+          "trade_posts": 2520,
+          "negotiation_rooms": 2620,
+          "reports": 200
+        },
+        "warmup": 10,
+        "iterations": 100,
+        "sql_count_requests": 3,
+        "mysql": {
+          "version": "8.4.13",
+          "innodb_buffer_pool_size": "134217728",
+          "innodb_flush_log_at_trx_commit": "1",
+          "transaction_isolation": "REPEATABLE-READ",
+          "max_connections": "151",
+          "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+        },
+        "java": {
+          "java_version": "21.0.13.1",
+          "jvm_options": "-Xms512m -Xmx512m",
+          "max_heap": null,
+          "spring_profile": "benchmark"
+        },
+        "docker": {
+          "cpus": 8,
+          "mem_total_bytes": 3935965184
+        }
+      }
+    }
+  },
+  "finished_at": "2026-12-14T14:01:34"
+}

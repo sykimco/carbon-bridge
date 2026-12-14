@@ -11,6 +11,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.carbonbridge.company.dto.CompanyActivityCount;
+
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import java.util.List;
 
@@ -34,9 +38,33 @@ public class AdminCompanyService {
 
     @Transactional(readOnly = true)
     public List<AdminCompanyResponse> all() {
-        return companies.findAllByOrderByCreatedAtDescIdDesc().stream()
-                .map(this::response)
+        List<Company> companyList = companies.findAllByOrderByCreatedAtDescIdDesc();
+        if (companyList.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, Long> listingCounts = toCountMap(posts.countActiveListingsByCompany());
+        Map<Long, Long> negotiationCounts = toCountMap(
+                rooms.countParticipatingRoomsByCompany(NegotiationRoom.Status.ACTIVE.name()));
+        Map<Long, Long> reportCounts = toCountMap(reports.countReceivedReportsByCompany());
+
+        return companyList.stream()
+                .map(company -> {
+                    Long companyId = company.getId();
+                    return AdminCompanyResponse.from(
+                            company,
+                            listingCounts.getOrDefault(companyId, 0L),
+                            negotiationCounts.getOrDefault(companyId, 0L),
+                            reportCounts.getOrDefault(companyId, 0L));
+                })
                 .toList();
+    }
+
+    private static Map<Long, Long> toCountMap(List<CompanyActivityCount> rows) {
+        return rows.stream()
+                .collect(Collectors.toMap(
+                        CompanyActivityCount::getCompanyId,
+                        CompanyActivityCount::getTotal));
     }
 
     @Transactional(readOnly = true)
