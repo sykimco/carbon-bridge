@@ -25,6 +25,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from core.evidence import archive_evidence
+
 BENCH_DIR = Path(__file__).resolve().parent
 RESULTS = BENCH_DIR / "results"
 METRICS = [("sql", "api_total_sql"), ("sql", "target_sql"),
@@ -150,7 +152,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Compare baseline and optimized benchmark runs")
     p.add_argument("--baseline", type=Path, help="baseline run folder (default: latest completed)")
     p.add_argument("--optimized", type=Path, help="optimized run folder (default: latest completed)")
-    p.add_argument("--evidence", action="store_true", help="keep this comparison in git")
+    p.add_argument("--evidence", action="store_true", help="archive a verified comparison in benchmarks/evidence")
     args = p.parse_args()
 
     bdir = (args.baseline or latest_run("baseline")).resolve()
@@ -168,14 +170,16 @@ def main() -> int:
             warnings.append(f"{name} run had uncommitted changes")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    out_dir = RESULTS / "comparisons" / (f"{stamp}_{bdir.name[:24]}_vs_{odir.name[:24]}"
-                                         + ("__evidence" if args.evidence else ""))
+    baseline_id, optimized_id = b["run_id"], o["run_id"]
+    out_dir = RESULTS / "comparisons" / f"{stamp}_{baseline_id[:24]}_vs_{optimized_id[:24]}"
     report = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "scenario": b["scenario"],
-        "baseline": {"run": str(bdir.relative_to(BENCH_DIR.parent)), "commit_sha": bgit["commit_sha"],
+        "baseline": {"run": bdir.relative_to(BENCH_DIR.parent).as_posix(), "run_id": baseline_id,
+                     "commit_sha": bgit["commit_sha"],
                      "dirty": bgit["dirty"]},
-        "optimized": {"run": str(odir.relative_to(BENCH_DIR.parent)), "commit_sha": ogit["commit_sha"],
+        "optimized": {"run": odir.relative_to(BENCH_DIR.parent).as_posix(), "run_id": optimized_id,
+                      "commit_sha": ogit["commit_sha"],
                       "dirty": ogit["dirty"]},
         "warnings": warnings,
         "scales": {},
@@ -218,6 +222,13 @@ def main() -> int:
     if missing:
         print(f"scales present in only one run (skipped): {', '.join(missing)}")
     print(f"\ncomparison: {out_dir.relative_to(BENCH_DIR.parent)}")
+    if args.evidence:
+        try:
+            archived = archive_evidence(BENCH_DIR, bdir, odir, out_dir)
+        except (ValueError, OSError) as error:
+            print(f"evidence not saved: {error}", file=sys.stderr)
+            return 1
+        print(f"evidence: {archived.relative_to(BENCH_DIR.parent)}")
     return 0
 
 
