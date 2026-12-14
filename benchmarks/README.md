@@ -22,7 +22,6 @@ python benchmarks/compare_results.py                     # 각 phase의 최신 �
 | `--warmup` / `--iterations` | `10` / `100` | 워밍업, 측정 요청 수 |
 | `--sql-count-requests` | `3` | SQL 수 측정 요청 수 (요청 간 값이 다르면 결과 무효) |
 | `--seed` | `20261213` | 데이터 생성 seed |
-| `--evidence` | 꺼짐 | 결과 폴더 이름 끝에 `__evidence`를 붙여 git에 남김 |
 | `--skip-build` | 꺼짐 | backend-bench 이미지를 다시 빌드하지 않음 |
 
 비교할 결과를 직접 고를 때:
@@ -70,13 +69,13 @@ SQL은 다음처럼 나눠 셉니다.
 
 ## 결과 파일
 
-`results/<phase>/<날짜-시간>_<커밋>/`
+`benchmarks/results/<phase>/<날짜-시간>_<커밋>/`는 반복 실험을 저장하는 로컬 폴더입니다. Git에서는 `results/` 전체를 제외합니다.
 
 | 파일 | 내용 |
 | --- | --- |
 | `result.json` | 실행 환경, 실험 조건, 데이터 분포, 정확성, SQL 수, 응답시간 통계 전체 |
 | `summary.csv` | 규모별 SQL 수와 응답시간 요약 |
-| `timings.csv` | 요청별 원본 응답시간 |
+| `requests.csv` | 요청별 원본 응답시간 (기존 실행에서는 `timings.csv`) |
 | `sql_breakdown.csv` | 쿼리 형태(digest)별 요청당 실행 횟수 |
 | `company_counts/<규모>.csv` | API가 돌려준 기업별 세 가지 집계 값 |
 | `plans/<규모>/*.txt` | 쿼리별 실제 SQL 한 건과 EXPLAIN ANALYZE 결과 |
@@ -97,14 +96,33 @@ SQL은 다음처럼 나눠 셉니다.
 
 출력: `results/comparisons/<시간>_<baseline>_vs_<optimized>/`에 `comparison.json`, `comparison.csv`, 규모별 실행 계획 diff(`plan_diff_<규모>.txt`).
 
-## 포트폴리오 근거 남기기
+## 검증된 결과 보존
 
-결과 폴더는 기본적으로 git에서 제외됩니다. 대표 실험은 `--evidence`로 실행하면 폴더 이름이 `*__evidence`가 되어 커밋할 수 있습니다.
+`run_benchmark.py`는 항상 `results/`에 기록합니다. 기준선과 개선 후 결과를 확인한 뒤, 비교할 실행 경로를 지정해 `evidence/`에 검증된 결과 한 쌍을 보존할 수 있습니다.
 
 ```powershell
-python benchmarks/run_benchmark.py --phase baseline --evidence
-python benchmarks/run_benchmark.py --phase optimized --evidence
-python benchmarks/compare_results.py --evidence
+python benchmarks/run_benchmark.py --phase baseline
+python benchmarks/run_benchmark.py --phase optimized
+python benchmarks/compare_results.py --baseline benchmarks/results/baseline/<run> --optimized benchmarks/results/optimized/<run> --evidence
+```
+
+`--evidence`는 양쪽 실행이 같은 전체 규모에서 유효하고 모든 비교가 통과했을 때만 보존합니다. 로컬 원본은 `results/`에 남고, 기존 보존본이 있으면 덮어쓰기를 중단합니다.
+
+```text
+benchmarks/
+├── evidence/                       # Git에 보존하는 검증 결과
+│   └── admin-companies/
+│       ├── README.md               # 실험 ID, 원래 경로, Git 상태
+│       ├── baseline/               # result.json, summary.csv, requests.csv, plans/
+│       ├── optimized/              # result.json, summary.csv, requests.csv, plans/
+│       └── comparison/             # comparison.json, comparison.csv, 실행 계획 diff
+└── results/                        # Git에서 제외하는 로컬 실험 공간
+```
+
+현재 보존된 [관리자 기업 목록 비교](evidence/admin-companies/README.md)에는 기업별 집계 CSV와 SQL 실행 횟수 자료도 포함되어 있습니다. 원본 실험 폴더 없이 비교를 다시 만들려면 아래처럼 보존본을 지정합니다.
+
+```powershell
+python benchmarks/compare_results.py --baseline benchmarks/evidence/admin-companies/baseline --optimized benchmarks/evidence/admin-companies/optimized
 ```
 
 ## 다른 API 추가
