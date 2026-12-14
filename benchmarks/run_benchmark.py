@@ -42,8 +42,6 @@ def parse_args(config: dict) -> argparse.Namespace:
     p.add_argument("--iterations", type=int, default=d["iterations"])
     p.add_argument("--sql-count-requests", type=int, default=d["sql_count_requests"])
     p.add_argument("--idle-seconds", type=float, default=d["idle_window_seconds"])
-    p.add_argument("--evidence", action="store_true",
-                   help="name the run folder *__evidence so it is tracked by git (portfolio evidence)")
     p.add_argument("--skip-build", action="store_true", help="reuse the existing backend-bench image")
     return p.parse_args()
 
@@ -135,7 +133,7 @@ def run_scale(args, scenario_cfg: dict, scenario, settings, guard, scale: int) -
 
 
 def write_outputs(writer: ResultWriter, result: dict, extras: dict) -> None:
-    """summary.csv, timings.csv, sql_breakdown.csv, company_counts/, plans/, result.json을 만든다."""
+    """summary.csv, requests.csv, sql_breakdown.csv, company_counts/, plans/, result.json을 만든다."""
     summary, timings, breakdown = [], [], []
     for scale, data in result["scales"].items():
         extra = extras.get(scale)
@@ -162,7 +160,7 @@ def write_outputs(writer: ResultWriter, result: dict, extras: dict) -> None:
     writer.csv("summary.csv", ["scale", "valid", "api_total_sql", "target_sql", "other_data_sql",
                                "control_sql", "ok_requests", "failed_requests", "median_ms", "mean_ms",
                                "p95_ms", "max_ms", "accuracy_passed"], summary)
-    writer.csv("timings.csv", ["scale", "iteration", "elapsed_ms", "ok", "error", "response_bytes"], timings)
+    writer.csv("requests.csv", ["scale", "iteration", "elapsed_ms", "ok", "error", "response_bytes"], timings)
     writer.csv("sql_breakdown.csv", ["scale", "category", "table", "count_per_request", "digest_text"],
                breakdown)
     writer.json("result.json", result)
@@ -181,7 +179,7 @@ def main() -> int:
     if git["dirty"]:
         print(f"WARNING: working tree has {len(git['changed_paths'])} uncommitted change(s); recorded in result.json")
     started = datetime.now()
-    run_id = f"{started:%Y%m%d-%H%M%S}_{(git['commit_sha'] or 'nogit')[:7]}" + ("__evidence" if args.evidence else "")
+    run_id = f"{started:%Y%m%d-%H%M%S}_{(git['commit_sha'] or 'nogit')[:7]}"
     run_dir = infra.BENCH_DIR / "results" / args.phase / run_id
     writer = ResultWriter(run_dir, guard)
 
