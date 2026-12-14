@@ -58,5 +58,45 @@ services:
       retries: 5
       start_period: 20s
 
+  # 벤치마크 전용 서비스. docker compose --profile bench ... 로만 실행된다.
+  # 개발 DB와 컨테이너, 볼륨, 포트, DB 이름, 앱 계정을 모두 분리한다.
+  db-bench:
+    image: mysql:8.4
+    profiles: ["bench"]
+    environment:
+      MYSQL_DATABASE: carbon_bridge_bench
+      MYSQL_USER: ${BENCH_DB_APP_USERNAME:-cb_bench_app}
+      MYSQL_PASSWORD: ${BENCH_DB_APP_PASSWORD:-bench-app-local-only}
+      MYSQL_ROOT_PASSWORD: ${BENCH_DB_ROOT_PASSWORD:-bench-root-local-only}
+    command:
+      - --performance-schema-events-statements-history-long-size=50000
+      - --performance-schema-max-sql-text-length=4096
+    ports:
+      - "127.0.0.1:${BENCH_DB_HOST_PORT:-3308}:3306"
+    volumes:
+      - mysql-bench-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend-bench:
+    build: ./backend
+    profiles: ["bench"]
+    environment:
+      SPRING_PROFILES_ACTIVE: benchmark
+      DB_URL: jdbc:mysql://db-bench:3306/carbon_bridge_bench
+      DB_USERNAME: ${BENCH_DB_APP_USERNAME:-cb_bench_app}
+      DB_PASSWORD: ${BENCH_DB_APP_PASSWORD:-bench-app-local-only}
+      AI_REVIEW_ENABLED: "false"
+      JAVA_TOOL_OPTIONS: ${BENCH_JAVA_OPTS:--Xms512m -Xmx512m}
+    ports:
+      - "127.0.0.1:${BENCH_BACKEND_HOST_PORT:-8081}:8080"
+    depends_on:
+      db-bench:
+        condition: service_healthy
+
 volumes:
   mysql-data:
+  mysql-bench-data:
