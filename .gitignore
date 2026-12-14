@@ -22,3 +22,9 @@ build/
 /ai-review/.venv/
 **/__pycache__/
 *.py[cod]
+
+# 벤치마크 결과: --evidence로 저장한 실행만 git에 남긴다
+/benchmarks/results/*/*
+!/benchmarks/results/*/*__evidence/
+!/benchmarks/results/*/.gitkeep
+/benchmarks/.venv/
