@@ -1,0 +1,299 @@
+{
+  "generated_at": "2026-12-14T14:07:23",
+  "scenario": "admin_companies",
+  "baseline": {
+    "run": "benchmarks\\results\\baseline\\20261214-130417_9fef9f6__evidence",
+    "commit_sha": "9fef9f68a8f180c9f18743721dab9c42d93ea498",
+    "dirty": true
+  },
+  "optimized": {
+    "run": "benchmarks\\results\\optimized\\20261214-135159_9fef9f6__evidence",
+    "commit_sha": "9fef9f68a8f180c9f18743721dab9c42d93ea498",
+    "dirty": true
+  },
+  "warnings": [
+    "baseline run had uncommitted changes",
+    "optimized run had uncommitted changes"
+  ],
+  "scales": {
+    "100": {
+      "comparable": true,
+      "not_comparable_reasons": [],
+      "condition_differences": [],
+      "metrics": [
+        {
+          "metric": "api_total_sql",
+          "baseline": 306,
+          "optimized": 9,
+          "reduction_pct": 97.06
+        },
+        {
+          "metric": "target_sql",
+          "baseline": 301,
+          "optimized": 4,
+          "reduction_pct": 98.67
+        },
+        {
+          "metric": "median_ms",
+          "baseline": 596.591,
+          "optimized": 39.13,
+          "reduction_pct": 93.44
+        },
+        {
+          "metric": "p95_ms",
+          "baseline": 1089.105,
+          "optimized": 61.937,
+          "reduction_pct": 94.31
+        },
+        {
+          "metric": "mean_ms",
+          "baseline": 759.334,
+          "optimized": 41.431,
+          "reduction_pct": 94.54
+        },
+        {
+          "metric": "max_ms",
+          "baseline": 7307.102,
+          "optimized": 72.121,
+          "reduction_pct": 99.01
+        }
+      ],
+      "accuracy": {
+        "same_response_hash": true,
+        "same_counts_hash": true,
+        "companies_compared": 100,
+        "companies_with_different_counts": 0,
+        "different_company_ids": []
+      },
+      "plans": {
+        "plan_shape_changed": true,
+        "removed_queries": [
+          {
+            "category": "target",
+            "table": "negotiation_rooms",
+            "count": 100,
+            "digest_text": "SELECT COUNT ( `nr1_0` . `negotiation_id` ) FROM `negotiation_rooms` `nr1_0` WHERE `nr1_0` . `status` = ? AND ( `nr1_0` . `requester_company_id` = ? OR `nr1_0` . `recipient_company_id` = ? )"
+          },
+          {
+            "category": "target",
+            "table": "reports",
+            "count": 100,
+            "digest_text": "SELECT COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` WHERE `r1_0` . `reported_company_id` = ?"
+          },
+          {
+            "category": "target",
+            "table": "trade_posts",
+            "count": 100,
+            "digest_text": "SELECT COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `company_id` = ? AND `tp1_0` . `deleted_at` IS NULL"
+          }
+        ],
+        "added_queries": [
+          {
+            "category": "target",
+            "table": "negotiation_rooms",
+            "count": 1,
+            "digest_text": "SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`"
+          },
+          {
+            "category": "target",
+            "table": "reports",
+            "count": 1,
+            "digest_text": "SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`"
+          },
+          {
+            "category": "target",
+            "table": "trade_posts",
+            "count": 1,
+            "digest_text": "SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`"
+          }
+        ]
+      }
+    },
+    "500": {
+      "comparable": true,
+      "not_comparable_reasons": [],
+      "condition_differences": [],
+      "metrics": [
+        {
+          "metric": "api_total_sql",
+          "baseline": 1506,
+          "optimized": 9,
+          "reduction_pct": 99.4
+        },
+        {
+          "metric": "target_sql",
+          "baseline": 1501,
+          "optimized": 4,
+          "reduction_pct": 99.73
+        },
+        {
+          "metric": "median_ms",
+          "baseline": 1387.473,
+          "optimized": 158.018,
+          "reduction_pct": 88.61
+        },
+        {
+          "metric": "p95_ms",
+          "baseline": 2468.743,
+          "optimized": 519.257,
+          "reduction_pct": 78.97
+        },
+        {
+          "metric": "mean_ms",
+          "baseline": 1519.127,
+          "optimized": 213.985,
+          "reduction_pct": 85.91
+        },
+        {
+          "metric": "max_ms",
+          "baseline": 5584.491,
+          "optimized": 1459.92,
+          "reduction_pct": 73.86
+        }
+      ],
+      "accuracy": {
+        "same_response_hash": true,
+        "same_counts_hash": true,
+        "companies_compared": 500,
+        "companies_with_different_counts": 0,
+        "different_company_ids": []
+      },
+      "plans": {
+        "plan_shape_changed": true,
+        "removed_queries": [
+          {
+            "category": "target",
+            "table": "negotiation_rooms",
+            "count": 500,
+            "digest_text": "SELECT COUNT ( `nr1_0` . `negotiation_id` ) FROM `negotiation_rooms` `nr1_0` WHERE `nr1_0` . `status` = ? AND ( `nr1_0` . `requester_company_id` = ? OR `nr1_0` . `recipient_company_id` = ? )"
+          },
+          {
+            "category": "target",
+            "table": "reports",
+            "count": 500,
+            "digest_text": "SELECT COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` WHERE `r1_0` . `reported_company_id` = ?"
+          },
+          {
+            "category": "target",
+            "table": "trade_posts",
+            "count": 500,
+            "digest_text": "SELECT COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `company_id` = ? AND `tp1_0` . `deleted_at` IS NULL"
+          }
+        ],
+        "added_queries": [
+          {
+            "category": "target",
+            "table": "negotiation_rooms",
+            "count": 1,
+            "digest_text": "SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`"
+          },
+          {
+            "category": "target",
+            "table": "reports",
+            "count": 1,
+            "digest_text": "SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`"
+          },
+          {
+            "category": "target",
+            "table": "trade_posts",
+            "count": 1,
+            "digest_text": "SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`"
+          }
+        ]
+      }
+    },
+    "1000": {
+      "comparable": true,
+      "not_comparable_reasons": [],
+      "condition_differences": [],
+      "metrics": [
+        {
+          "metric": "api_total_sql",
+          "baseline": 3006,
+          "optimized": 9,
+          "reduction_pct": 99.7
+        },
+        {
+          "metric": "target_sql",
+          "baseline": 3001,
+          "optimized": 4,
+          "reduction_pct": 99.87
+        },
+        {
+          "metric": "median_ms",
+          "baseline": 1731.193,
+          "optimized": 60.737,
+          "reduction_pct": 96.49
+        },
+        {
+          "metric": "p95_ms",
+          "baseline": 4784.137,
+          "optimized": 175.762,
+          "reduction_pct": 96.33
+        },
+        {
+          "metric": "mean_ms",
+          "baseline": 2300.548,
+          "optimized": 83.216,
+          "reduction_pct": 96.38
+        },
+        {
+          "metric": "max_ms",
+          "baseline": 6943.351,
+          "optimized": 363.755,
+          "reduction_pct": 94.76
+        }
+      ],
+      "accuracy": {
+        "same_response_hash": true,
+        "same_counts_hash": true,
+        "companies_compared": 1000,
+        "companies_with_different_counts": 0,
+        "different_company_ids": []
+      },
+      "plans": {
+        "plan_shape_changed": true,
+        "removed_queries": [
+          {
+            "category": "target",
+            "table": "negotiation_rooms",
+            "count": 1000,
+            "digest_text": "SELECT COUNT ( `nr1_0` . `negotiation_id` ) FROM `negotiation_rooms` `nr1_0` WHERE `nr1_0` . `status` = ? AND ( `nr1_0` . `requester_company_id` = ? OR `nr1_0` . `recipient_company_id` = ? )"
+          },
+          {
+            "category": "target",
+            "table": "reports",
+            "count": 1000,
+            "digest_text": "SELECT COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` WHERE `r1_0` . `reported_company_id` = ?"
+          },
+          {
+            "category": "target",
+            "table": "trade_posts",
+            "count": 1000,
+            "digest_text": "SELECT COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `company_id` = ? AND `tp1_0` . `deleted_at` IS NULL"
+          }
+        ],
+        "added_queries": [
+          {
+            "category": "target",
+            "table": "negotiation_rooms",
+            "count": 1,
+            "digest_text": "SELECT `roles` . `company_id` AS `companyId` , CAST ( SUM ( `roles` . `room_count` ) AS SIGNED ) AS `total` FROM ( SELECT `requester_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `requester_company_id` UNION ALL SELECT `recipient_company_id` AS `company_id` , COUNT ( * ) AS `room_count` FROM `negotiation_rooms` WHERE STATUS = ? GROUP BY `recipient_company_id` ) `roles` GROUP BY `roles` . `company_id`"
+          },
+          {
+            "category": "target",
+            "table": "reports",
+            "count": 1,
+            "digest_text": "SELECT `r1_0` . `reported_company_id` , COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` GROUP BY `r1_0` . `reported_company_id`"
+          },
+          {
+            "category": "target",
+            "table": "trade_posts",
+            "count": 1,
+            "digest_text": "SELECT `tp1_0` . `company_id` , COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `deleted_at` IS NULL GROUP BY `tp1_0` . `company_id`"
+          }
+        ]
+      }
+    }
+  }
+}
