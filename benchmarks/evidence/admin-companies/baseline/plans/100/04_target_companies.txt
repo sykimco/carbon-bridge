@@ -1,0 +1,12 @@
+# scale: 100
+# category: target
+# table: companies
+# executions per request: 1
+# digest: 6f2734ee0cebd0541bf3fbf84697cda4ae6631e99a7916c8e950768b848bd15c
+# sample SQL:
+select c1_0.company_id,c1_0.account_status,c1_0.address,c1_0.business_number,c1_0.company_name,c1_0.created_at,c1_0.representative_name,c1_0.user_id,c1_0.verification_status from companies c1_0 order by c1_0.created_at desc,c1_0.company_id desc
+
+# EXPLAIN ANALYZE:
+-> Sort: c1_0.created_at DESC, c1_0.company_id DESC  (cost=10.2 rows=100) (actual time=0.177..0.194 rows=100 loops=1)
+    -> Table scan on c1_0  (cost=10.2 rows=100) (actual time=0.0357..0.117 rows=100 loops=1)
+

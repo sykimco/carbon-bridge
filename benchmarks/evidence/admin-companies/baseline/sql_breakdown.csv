@@ -1,0 +1,25 @@
+scale,category,table,count_per_request,digest_text
+100,target,negotiation_rooms,100,SELECT COUNT ( `nr1_0` . `negotiation_id` ) FROM `negotiation_rooms` `nr1_0` WHERE `nr1_0` . `status` = ? AND ( `nr1_0` . `requester_company_id` = ? OR `nr1_0` . `recipient_company_id` = ? )
+100,target,reports,100,SELECT COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` WHERE `r1_0` . `reported_company_id` = ?
+100,target,trade_posts,100,SELECT COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `company_id` = ? AND `tp1_0` . `deleted_at` IS NULL
+100,control,,2,SET `autocommit` = ?
+100,control,,1,SET SESSION TRANSACTION READ ONLY
+100,control,,1,COMMIT
+100,control,,1,SET SESSION TRANSACTION READ WRITE
+100,target,companies,1,"SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC"
+500,target,negotiation_rooms,500,SELECT COUNT ( `nr1_0` . `negotiation_id` ) FROM `negotiation_rooms` `nr1_0` WHERE `nr1_0` . `status` = ? AND ( `nr1_0` . `requester_company_id` = ? OR `nr1_0` . `recipient_company_id` = ? )
+500,target,reports,500,SELECT COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` WHERE `r1_0` . `reported_company_id` = ?
+500,target,trade_posts,500,SELECT COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `company_id` = ? AND `tp1_0` . `deleted_at` IS NULL
+500,control,,2,SET `autocommit` = ?
+500,control,,1,SET SESSION TRANSACTION READ ONLY
+500,control,,1,COMMIT
+500,control,,1,SET SESSION TRANSACTION READ WRITE
+500,target,companies,1,"SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC"
+1000,target,negotiation_rooms,1000,SELECT COUNT ( `nr1_0` . `negotiation_id` ) FROM `negotiation_rooms` `nr1_0` WHERE `nr1_0` . `status` = ? AND ( `nr1_0` . `requester_company_id` = ? OR `nr1_0` . `recipient_company_id` = ? )
+1000,target,reports,1000,SELECT COUNT ( `r1_0` . `report_id` ) FROM `reports` `r1_0` WHERE `r1_0` . `reported_company_id` = ?
+1000,target,trade_posts,1000,SELECT COUNT ( `tp1_0` . `post_id` ) FROM `trade_posts` `tp1_0` WHERE `tp1_0` . `company_id` = ? AND `tp1_0` . `deleted_at` IS NULL
+1000,control,,2,SET `autocommit` = ?
+1000,control,,1,SET SESSION TRANSACTION READ ONLY
+1000,control,,1,COMMIT
+1000,control,,1,SET SESSION TRANSACTION READ WRITE
+1000,target,companies,1,"SELECT `c1_0` . `company_id` , `c1_0` . `account_status` , `c1_0` . `address` , `c1_0` . `business_number` , `c1_0` . `company_name` , `c1_0` . `created_at` , `c1_0` . `representative_name` , `c1_0` . `user_id` , `c1_0` . `verification_status` FROM `companies` `c1_0` ORDER BY `c1_0` . `created_at` DESC , `c1_0` . `company_id` DESC"
