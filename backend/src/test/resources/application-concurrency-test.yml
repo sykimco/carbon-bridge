@@ -1,8 +1,9 @@
 spring:
   datasource:
-    url: ${CONCURRENCY_TEST_DB_URL:${DB_URL:jdbc:mysql://127.0.0.1:3310/carbon_bridge_concurrency_test}}
-    username: ${CONCURRENCY_TEST_DB_USERNAME:${DB_USERNAME:carbonbridge}}
-    password: ${CONCURRENCY_TEST_DB_PASSWORD:${DB_PASSWORD:concurrency-test-only}}
+    url: ${CONCURRENCY_TEST_DB_URL:}
+    username: ${CONCURRENCY_TEST_DB_USERNAME:}
+    password: ${CONCURRENCY_TEST_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
   flyway:
     locations: classpath:db/migration
 

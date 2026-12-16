@@ -34,6 +34,11 @@ jobs:
       DB_URL: jdbc:mysql://127.0.0.1:3306/carbon_bridge
       DB_USERNAME: carbonbridge
       DB_PASSWORD: ci-only-password
+      CONCURRENCY_TEST_DB_TARGET: ci
+      CONCURRENCY_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/carbon_bridge
+      CONCURRENCY_TEST_DB_USERNAME: carbonbridge
+      CONCURRENCY_TEST_DB_PASSWORD: ci-only-password
+      RUN_CONSENT_EXPERIMENT: 'false'
     services:
       mysql:
         image: mysql:8.4

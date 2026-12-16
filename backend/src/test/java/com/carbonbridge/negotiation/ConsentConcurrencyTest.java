@@ -4,6 +4,7 @@ import com.carbonbridge.negotiation.dto.ConsentStateResponse;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
 import com.carbonbridge.negotiation.service.ConsentService;
 import com.carbonbridge.support.ConcurrencyResult;
+import com.carbonbridge.support.ConcurrencyDatabaseGuard;
 import com.carbonbridge.support.ConcurrentRequestRunner;
 import com.carbonbridge.support.TradeTestFixture;
 import com.carbonbridge.support.TradeTestFixture.Candidate;
@@ -17,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -30,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("concurrency-test")
+@ContextConfiguration(initializers = ConcurrencyDatabaseGuard.class)
 class ConsentConcurrencyTest {
 
         @Autowired
