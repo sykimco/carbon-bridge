@@ -3,6 +3,8 @@ package com.carbonbridge.negotiation;
 import com.carbonbridge.negotiation.dto.ConsentStateResponse;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
 import com.carbonbridge.negotiation.service.ConsentService;
+import com.carbonbridge.support.ConcurrencyResult;
+import com.carbonbridge.support.ConcurrentRequestRunner;
 import com.carbonbridge.support.TradeTestFixture;
 import com.carbonbridge.support.TradeTestFixture.Candidate;
 import jakarta.persistence.EntityManager;
@@ -22,13 +24,7 @@ import com.carbonbridge.negotiation.dto.ConsentRequest;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.util.concurrent.ExecutionException;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -62,30 +58,12 @@ class ConsentConcurrencyTest {
         }
 
         @Test
-        void concurrentFinalConsentsCommitOnlyOneAgreement() throws Exception {
-                CountDownLatch ready = new CountDownLatch(2);
-                CountDownLatch start = new CountDownLatch(1);
-                ExecutorService executor = Executors.newFixedThreadPool(2);
-
-                Attempt first;
-                Attempt second;
-
-                try {
-                        Future<Attempt> firstFuture = executor.submit(
-                                        () -> consent(fixture.first(), ready, start));
-                        Future<Attempt> secondFuture = executor.submit(
-                                        () -> consent(fixture.second(), ready, start));
-
-                        assertTrue(ready.await(10, TimeUnit.SECONDS),
-                                        "두 트랜잭션 모두 협의방을 읽어야 합니다.");
-                        start.countDown();
-
-                        first = firstFuture.get(25, TimeUnit.SECONDS);
-                        second = secondFuture.get(25, TimeUnit.SECONDS);
-                } finally {
-                        start.countDown();
-                        executor.shutdownNow();
-                }
+        void concurrentFinalConsentsCommitOnlyOneAgreement() {
+                List<ConcurrencyResult<Attempt>> results = ConcurrentRequestRunner.run(List.of(
+                                start -> consent(fixture.first(), start),
+                                start -> consent(fixture.second(), start)));
+                Attempt first = results.getFirst().valueOrThrow();
+                Attempt second = results.get(1).valueOrThrow();
 
                 List<Attempt> successful = List.of(first, second).stream()
                                 .filter(attempt -> attempt.response() != null)
@@ -133,7 +111,7 @@ class ConsentConcurrencyTest {
         }
 
         @Test
-        void concurrentConsentsInTheSameRoomCommitTwoConsentsAndOneAgreement() throws Exception {
+        void concurrentConsentsInTheSameRoomCommitTwoConsentsAndOneAgreement() {
                 Candidate room = fixture.first();
 
                 transactions.executeWithoutResult(status -> {
@@ -152,47 +130,34 @@ class ConsentConcurrencyTest {
                                 """, String.class, fixture.sellerId());
                 ConsentRequest sellerRequest = new ConsentRequest(
                                 room.request().otherProposalId(), room.request().ownProposalId());
-                CountDownLatch ready = new CountDownLatch(2);
-                CountDownLatch start = new CountDownLatch(1);
-                ExecutorService executor = Executors.newFixedThreadPool(2);
+                List<ConcurrencyResult<Attempt>> results = ConcurrentRequestRunner.run(List.of(
+                                start -> consent(room, sellerLoginId, sellerRequest, start),
+                                start -> consent(room, start)));
+                Attempt[] attempts = new Attempt[2];
+                assertAll("두 동의 요청의 작업 결과",
+                                () -> attempts[0] = results.getFirst().valueOrThrow(),
+                                () -> attempts[1] = results.get(1).valueOrThrow());
 
-                try {
-                        Future<Attempt> seller = executor.submit(
-                                        () -> consent(room, sellerLoginId, sellerRequest, ready, start));
-                        Future<Attempt> buyer = executor.submit(() -> consent(room, ready, start));
+                long completedResponses = List.of(attempts).stream()
+                                .map(Attempt::response)
+                                .filter(response -> response != null && response.agreed())
+                                .count();
 
-                        assertTrue(ready.await(10, TimeUnit.SECONDS), "양쪽 트랜잭션 모두 협의방을 읽어야 합니다.");
-                        start.countDown();
-
-                        Attempt[] attempts = new Attempt[2];
-                        assertAll("두 동의 요청의 작업 결과",
-                                        () -> attempts[0] = seller.get(25, TimeUnit.SECONDS),
-                                        () -> attempts[1] = buyer.get(25, TimeUnit.SECONDS));
-
-                        long completedResponses = List.of(attempts).stream()
-                                        .map(Attempt::response)
-                                        .filter(response -> response != null && response.agreed())
-                                        .count();
-
-                        assertAll("응답과 커밋된 DB 상태",
-                                        () -> assertNotNull(attempts[0].response(),
-                                                        "판매자 동의가 거절됨: " + attempts[0].rejection()),
-                                        () -> assertNotNull(attempts[1].response(),
-                                                        "구매자 동의가 거절됨: " + attempts[1].rejection()),
-                                        () -> assertEquals(1L, completedResponses, "합의 완료 응답은 한 건이어야 합니다."),
-                                        () -> assertEquals(2L, consentCount(room.roomId())),
-                                        () -> assertEquals(List.of(room.roomId()), jdbc.queryForList("""
-                                                        SELECT negotiation_id FROM trade_agreements WHERE post_id = ?
-                                                        """, Long.class, fixture.postId())),
-                                        () -> assertEquals("AGREED", roomStatus(room.roomId())),
-                                        () -> assertEquals("CLOSED", roomStatus(fixture.second().roomId())),
-                                        () -> assertEquals("CLOSED", jdbc.queryForObject(
-                                                        "SELECT status FROM trade_posts WHERE post_id = ?",
-                                                        String.class, fixture.postId())));
-                } finally {
-                        start.countDown();
-                        executor.shutdownNow();
-                }
+                assertAll("응답과 커밋된 DB 상태",
+                                () -> assertNotNull(attempts[0].response(),
+                                                "판매자 동의가 거절됨: " + attempts[0].rejection()),
+                                () -> assertNotNull(attempts[1].response(),
+                                                "구매자 동의가 거절됨: " + attempts[1].rejection()),
+                                () -> assertEquals(1L, completedResponses, "합의 완료 응답은 한 건이어야 합니다."),
+                                () -> assertEquals(2L, consentCount(room.roomId())),
+                                () -> assertEquals(List.of(room.roomId()), jdbc.queryForList("""
+                                                SELECT negotiation_id FROM trade_agreements WHERE post_id = ?
+                                                """, Long.class, fixture.postId())),
+                                () -> assertEquals("AGREED", roomStatus(room.roomId())),
+                                () -> assertEquals("CLOSED", roomStatus(fixture.second().roomId())),
+                                () -> assertEquals("CLOSED", jdbc.queryForObject(
+                                                "SELECT status FROM trade_posts WHERE post_id = ?",
+                                                String.class, fixture.postId())));
         }
 
         @Test
@@ -245,45 +210,30 @@ class ConsentConcurrencyTest {
                 });
                 assertEquals(0L, consentCount(room.roomId()));
 
-                CountDownLatch ready = new CountDownLatch(2);
-                CountDownLatch start = new CountDownLatch(1);
-                ExecutorService executor = Executors.newFixedThreadPool(2);
+                List<ConcurrencyResult<Attempt>> results = ConcurrentRequestRunner.run(List.of(
+                                start -> consent(room, start),
+                                start -> consent(room, start)));
 
-                try {
-                        Future<Attempt> first = executor.submit(() -> consent(room, ready, start));
-                        Future<Attempt> second = executor.submit(() -> consent(room, ready, start));
-
-                        assertTrue(ready.await(10, TimeUnit.SECONDS),
-                                        "두 트랜잭션 모두 협의방을 읽어야 합니다.");
-                        start.countDown();
-
-                        assertAll("동시 중복 동의의 응답과 DB 상태",
-                                        () -> assertDuplicateConsentOutcomes(first, second),
-                                        () -> assertEquals(List.of(room.buyerId()), jdbc.queryForList("""
-                                                        SELECT company_id
-                                                        FROM negotiation_consents
-                                                        WHERE negotiation_id = ?
-                                                        """, Long.class, room.roomId())),
-                                        () -> assertEquals("ACTIVE", roomStatus(room.roomId())),
-                                        () -> assertEquals(Long.valueOf(0), jdbc.queryForObject("""
-                                                        SELECT COUNT(*) FROM trade_agreements WHERE post_id = ?
-                                                        """, Long.class, fixture.postId())));
-                } catch (InterruptedException error) {
-                        Thread.currentThread().interrupt();
-                        fail("동시 동의 테스트 스레드가 중단됐습니다.", error);
-                } finally {
-                        start.countDown();
-                        executor.shutdownNow();
-                }
+                assertAll("동시 중복 동의의 응답과 DB 상태",
+                                () -> assertDuplicateConsentOutcomes(results),
+                                () -> assertEquals(List.of(room.buyerId()), jdbc.queryForList("""
+                                                SELECT company_id
+                                                FROM negotiation_consents
+                                                WHERE negotiation_id = ?
+                                                """, Long.class, room.roomId())),
+                                () -> assertEquals("ACTIVE", roomStatus(room.roomId())),
+                                () -> assertEquals(Long.valueOf(0), jdbc.queryForObject("""
+                                                SELECT COUNT(*) FROM trade_agreements WHERE post_id = ?
+                                                """, Long.class, fixture.postId())));
         }
 
         private void assertDuplicateConsentOutcomes(
-                        Future<Attempt> first, Future<Attempt> second) {
+                        List<ConcurrencyResult<Attempt>> results) {
                 Attempt[] attempts = new Attempt[2];
 
                 assertAll("두 요청의 실행 결과",
-                                () -> attempts[0] = getDuplicateConsentAttempt(first),
-                                () -> attempts[1] = getDuplicateConsentAttempt(second));
+                                () -> attempts[0] = getDuplicateConsentAttempt(results.getFirst()),
+                                () -> attempts[1] = getDuplicateConsentAttempt(results.get(1)));
 
                 List<Attempt> successful = List.of(attempts).stream()
                                 .filter(attempt -> attempt.response() != null)
@@ -300,59 +250,40 @@ class ConsentConcurrencyTest {
                 assertEquals("이미 이 조건에 동의했습니다.", rejected.rejectionReason());
         }
 
-        private Attempt getDuplicateConsentAttempt(Future<Attempt> future) throws Exception {
-                try {
-                        return future.get(25, TimeUnit.SECONDS);
-                } catch (ExecutionException error) {
-                        for (Throwable cause = error.getCause(); cause != null; cause = cause.getCause()) {
-                                if (cause instanceof SQLException sqlError
-                                                && sqlError.getErrorCode() == 1062
-                                                && sqlError.getMessage() != null
-                                                && sqlError.getMessage()
-                                                                .contains("uk_negotiation_consents_room_company")) {
-                                        throw new AssertionError(
-                                                        "서비스의 중복 동의 409가 발생하지 않고 DB 고유 제약에서 차단됐습니다.",
-                                                        error.getCause());
-                                }
+        private Attempt getDuplicateConsentAttempt(ConcurrencyResult<Attempt> result) {
+                for (Throwable cause = result.failure(); cause != null; cause = cause.getCause()) {
+                        if (cause instanceof SQLException sqlError
+                                        && sqlError.getErrorCode() == 1062
+                                        && sqlError.getMessage() != null
+                                        && sqlError.getMessage().contains("uk_negotiation_consents_room_company")) {
+                                throw new AssertionError(
+                                                "서비스의 중복 동의 409가 발생하지 않고 DB 고유 제약에서 차단됐습니다.",
+                                                result.failure());
                         }
-                        throw error;
-                } catch (InterruptedException error) {
-                        Thread.currentThread().interrupt();
-                        throw error;
                 }
+                return result.valueOrThrow();
         }
 
-        private Attempt consent(Candidate candidate, CountDownLatch ready, CountDownLatch start) {
-                return consent(candidate, candidate.loginId(), candidate.request(), ready, start);
+        private Attempt consent(Candidate candidate, Runnable awaitStart) {
+                return consent(candidate, candidate.loginId(), candidate.request(), awaitStart);
         }
 
         private Attempt consent(
                         Candidate candidate, String loginId, ConsentRequest request,
-                        CountDownLatch ready, CountDownLatch start) {
+                        Runnable awaitStart) {
                 try {
                         ConsentStateResponse response = transactions.execute(status -> {
                                 NegotiationRoom room = entityManager.find(
                                                 NegotiationRoom.class, candidate.roomId());
                                 assertEquals(NegotiationRoom.Status.ACTIVE, room.getStatus());
 
-                                ready.countDown();
-                                awaitStart(start);
+                                awaitStart.run();
 
                                 return consentService.consent(loginId, candidate.roomId(), request);
                         });
                         return new Attempt(candidate, response, null, null);
                 } catch (ResponseStatusException error) {
                         return new Attempt(candidate, null, error.getStatusCode(), error.getReason());
-                }
-        }
-
-        private static void awaitStart(CountDownLatch start) {
-                try {
-                        assertTrue(start.await(15, TimeUnit.SECONDS),
-                                        "동시 요청 시작 신호를 받지 못했습니다.");
-                } catch (InterruptedException error) {
-                        Thread.currentThread().interrupt();
-                        throw new AssertionError("동의 테스트 스레드가 중단됐습니다.", error);
                 }
         }
 
