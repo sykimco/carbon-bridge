@@ -173,6 +173,13 @@ def main() -> int:
     scenario = importlib.import_module(f"scenarios.{args.scenario}")
     scales = [int(s) for s in args.scales.split(",")] if args.scales else scenario_cfg["scales"]
     settings = infra.BenchSettings.load()
+    print("start db-bench")
+    infra.start_db(settings)
+    with infra.experiment_lock(settings):
+        return run_benchmark(args, scenario_cfg, scenario, scales, settings)
+
+
+def run_benchmark(args, scenario_cfg, scenario, scales, settings) -> int:
     guard = SecretGuard(settings.secrets())
 
     git = environment.git_info()
@@ -183,8 +190,6 @@ def main() -> int:
     run_dir = infra.BENCH_DIR / "results" / args.phase / run_id
     writer = ResultWriter(run_dir, guard)
 
-    print("start db-bench")
-    infra.start_db(settings)
     if not args.skip_build:
         print("build backend-bench from the current working tree")
         infra.build_backend()
