@@ -33,10 +33,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicReferenceArray;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,6 +52,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ContextConfiguration(initializers = ConcurrencyDatabaseGuard.class)
 @EnabledIfEnvironmentVariable(named = "RUN_CONSENT_EXPERIMENT", matches = "true")
 class ConsentConcurrencyExperimentTest {
+
+    private final ConcurrentMap<DatabaseSession, LongAdder> databaseSessions = new ConcurrentHashMap<>();
 
     @Autowired
     private ConsentService consentService;
@@ -98,6 +104,15 @@ class ConsentConcurrencyExperimentTest {
                     }
                 }
             }
+        } finally {
+            var sessions = databaseSessions.entrySet().stream()
+                    .map(entry -> new ObservedDatabaseSession(entry.getKey().version(),
+                            entry.getKey().isolation(), entry.getValue().sum()))
+                    .sorted(Comparator.comparing(ObservedDatabaseSession::version)
+                            .thenComparing(ObservedDatabaseSession::sessionIsolation))
+                    .toList();
+            json.writeValue(resultDir.resolve("mysql.json").toFile(),
+                    Map.of("observed_request_sessions", sessions));
         }
         assertEquals(0, invalidRounds, "자세한 실패 결과는 raw_results.jsonl을 확인하세요.");
     }
@@ -221,6 +236,9 @@ class ConsentConcurrencyExperimentTest {
         Failure failure = null;
         try {
             var response = transactions.execute(status -> {
+                DatabaseSession session = jdbc.queryForObject("SELECT VERSION(), @@SESSION.transaction_isolation",
+                        (row, index) -> new DatabaseSession(row.getString(1), row.getString(2)));
+                databaseSessions.computeIfAbsent(session, key -> new LongAdder()).increment();
                 var room = entityManager.find(NegotiationRoom.class, submission.roomId());
                 assertNotNull(room);
                 assertEquals(NegotiationRoom.Status.ACTIVE, room.getStatus());
@@ -405,6 +423,12 @@ class ConsentConcurrencyExperimentTest {
     private record RoomRow(Long roomId, String status, List<ConsentRow> consents) {}
 
     private record DatabaseSnapshot(String postStatus, List<AgreementRow> agreements, List<RoomRow> rooms) {}
+
+    private record DatabaseSession(String version, String isolation) {}
+
+    private record ObservedDatabaseSession(String version,
+            @JsonProperty("session_isolation") String sessionIsolation,
+            @JsonProperty("request_transactions") long requestTransactions) {}
 
     private record RoundResult(String experimentId, String scenario, int iteration, Long postId,
             DatabaseSnapshot database, boolean responseValid, boolean databaseValid,

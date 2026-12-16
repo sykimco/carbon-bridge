@@ -82,15 +82,24 @@ def run_experiment(config_path: Path, iterations: int | None) -> int:
             jvm = json.loads(jvm_path.read_text(encoding="utf-8")) if jvm_path.exists() else None
         except json.JSONDecodeError:
             jvm = None
+        mysql_path = staging / "mysql.json"
+        try:
+            mysql = json.loads(mysql_path.read_text(encoding="utf-8")) if mysql_path.exists() else None
+        except json.JSONDecodeError:
+            mysql = None
         execution_log = log_path.read_text(encoding="utf-8")
 
     summary = summarize(config, rounds)
-    completed = (gradle_exit == 0 and not invalid_lines and jvm is not None and all(row["valid"] for row in summary)
+    observed = (mysql or {}).get("observed_request_sessions", [])
+    completed = (gradle_exit == 0 and not invalid_lines and jvm is not None and observed
+                 and sum(session["request_transactions"] for session in observed)
+                 == sum(row["requests"] for row in summary) and all(row["valid"] for row in summary)
                  and len(rounds) == sum(row["completed_rounds"] for row in summary))
     status = "completed" if completed else "failed"
-    recorded_environment = {"git": git, "host": environment.host_info(), "docker": environment.docker_info(), "jvm": jvm}
+    recorded_environment = {"git": git, "host": environment.host_info(), "docker": environment.docker_info(),
+                            "jvm": jvm, "mysql": mysql}
     writer.json("result.json", {
-        "schema_version": 2,
+        "schema_version": 3,
         "run_id": run_id,
         "status": status,
         "started_at": started.isoformat(),

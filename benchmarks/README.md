@@ -64,7 +64,7 @@ python benchmarks/run_consent_experiment.py --regression
 | `raw_results.jsonl` | JUnit이 기록한 회차별 요청 결과와 정리 전 DB 스냅샷. 매물·협의방 상태, 합의·동의 행, 예외 유형과 SQL 오류 정보 포함 |
 | `raw_results.csv` / `requests.csv` | 회차별 실제 DB 상태와 요청별 결과를 각각 CSV로 변환 |
 | `summary.csv` | 실험 조건별 합의, 정상 충돌, 예외, 미관측 수와 실행 검증 상태 |
-| `environment.json` / `execution.log` | Git·호스트·Docker·실제 JUnit JVM 정보와 Gradle 실행 로그 |
+| `environment.json` / `execution.log` | Git·호스트·Docker·실제 JUnit JVM·MySQL 요청 세션 정보와 Gradle 실행 로그 |
 | `result.json` / `charts/` | 전체 실행 상태와 종료 코드, 요청 결과 SVG 그래프 |
 
 요청 시간은 JUnit의 시작 신호를 지난 시점부터 서비스 트랜잭션이 끝날 때까지입니다. DB 조회 자체가 실패한 회차는 미관측으로 표시하고, 조회 결과가 0건인 회차와 구분합니다. Gradle이 실패하거나 결과가 불완전하면 원본과 진단 집계를 저장한 뒤 실행을 실패로 표시합니다.
@@ -74,7 +74,7 @@ python benchmarks/analyze_concurrency.py benchmarks/results/concurrency/<실험-
 python benchmarks/analyze_concurrency.py benchmarks/results/concurrency/<실험-ID> --evidence
 ```
 
-`--evidence`는 모든 회차가 검증된 실행만 `evidence/trade-concurrency/<실험 ID>/`에 보존합니다.
+`--evidence`는 깨끗한 Git 체크아웃에서 모든 회차를 검증하고, 실제 요청 트랜잭션의 MySQL 버전과 세션 격리 수준을 기록한 실행만 `evidence/trade-concurrency/<실험 ID>/`에 보존합니다. 로컬에 실험과 무관한 수정이나 미추적 파일이 있으면 커밋된 코드를 별도 Git worktree에서 실행할 수 있습니다.
 
 로컬 협의 테스트는 실행기를 통해 시작합니다. 실행기는 Gradle 테스트 프로세스에 전달하는 환경에서 기존 `SPRING_DATASOURCE_*`와 `SPRING_FLYWAY_*`를 제거합니다. JUnit은 연결 대상이 벤치 전용 루프백 포트와 스키마인지, 실행기가 잠금을 보유했는지 확인한 뒤 시작합니다. GitHub Actions의 일반 JUnit 작업은 워크플로에 명시된 CI MySQL 서비스의 접속 정보를 사용합니다.
 

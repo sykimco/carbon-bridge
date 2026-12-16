@@ -165,8 +165,15 @@ def main() -> int:
               f"{row['completed_rounds']}/{row['expected_rounds']} rounds, "
               f"{row['business_conflicts']} conflicts, {row['invalid_rounds']} invalid rounds")
     if args.evidence:
-        if not valid or result.get("schema_version") != 2:
+        if not valid or result.get("schema_version") != 3:
             parser.error("only a completed, fully verified run with database snapshots can be preserved")
+        git = result["environment"]["git"]
+        if git.get("dirty") is not False or not git.get("commit_sha"):
+            parser.error("evidence requires a run from a clean, committed Git checkout")
+        sessions = (result["environment"].get("mysql") or {}).get("observed_request_sessions", [])
+        if (not sessions or any(not session.get("version") or not session.get("session_isolation") for session in sessions)
+                or sum(session["request_transactions"] for session in sessions) != sum(row["requests"] for row in summary)):
+            parser.error("evidence requires MySQL version and isolation recorded by all request transactions")
         root = BENCH_DIR / "results" / "concurrency"
         if run.parent != root or run.name != result["run_id"]:
             parser.error("evidence must be sourced from a generated concurrency run")
@@ -179,8 +186,10 @@ def main() -> int:
         write_reports(writer, rounds, summary, "completed")
         writer.text("README.md", f"# {run.name}\n\n"
                     f"- Original run: `{run.relative_to(BENCH_DIR.parent).as_posix()}`\n"
-                    f"- Git commit: `{result['environment']['git']['commit_sha']}`\n"
-                    f"- Working tree dirty: `{result['environment']['git']['dirty']}`\n")
+                    f"- Git commit: `{git['commit_sha']}`\n"
+                    f"- Working tree dirty: `{git['dirty']}`\n"
+                    + "".join(f"- MySQL `{session['version']}`, session isolation `{session['session_isolation']}`, "
+                              f"{session['request_transactions']} request transactions\n" for session in sessions))
         destination.mkdir(parents=True, exist_ok=False)
         writer.flush()
         print(f"Evidence: {destination}")
