@@ -142,8 +142,9 @@ public class ConsentService {
                     HttpStatus.CONFLICT, "조건이 변경되었습니다. 최신 제안을 다시 확인해 주세요.");
         }
 
+        // 협의방 잠금을 기다리는 동안 커밋된 동의도 조회한다.
         NegotiationConsent myConsent = consents
-                .findByRoom_IdAndCompany_Id(roomId, me.getId())
+                .findByRoomAndCompanyForUpdate(roomId, me.getId())
                 .orElse(null);
         if (myConsent != null && myConsent.matches(mine.getId(), theirs.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 이 조건에 동의했습니다.");
@@ -155,7 +156,7 @@ public class ConsentService {
         }
 
         NegotiationConsent otherConsent = consents
-                .findByRoom_IdAndCompany_Id(roomId, other.getId())
+                .findByRoomAndCompanyForUpdate(roomId, other.getId())
                 .orElse(null);
         if (otherConsent == null
                 || !otherConsent.matches(theirs.getId(), mine.getId())) {

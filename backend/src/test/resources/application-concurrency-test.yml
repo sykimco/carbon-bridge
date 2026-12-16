@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${CONCURRENCY_TEST_DB_URL:}
+    username: ${CONCURRENCY_TEST_DB_USERNAME:}
+    password: ${CONCURRENCY_TEST_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    locations: classpath:db/migration
+
+ai:
+  review:
+    enabled: false

@@ -45,6 +45,41 @@ python benchmarks/compare_results.py --baseline benchmarks/results/baseline/<run
 - JVM 옵션은 `BENCH_JAVA_OPTS`(기본 `-Xms512m -Xmx512m`)로 고정합니다.
 - 다 쓰면 `docker compose --profile bench down`으로 벤치 컨테이너를 내립니다.
 
+## 협의 동시성 실험
+
+같은 `db-bench`의 `carbon_bridge_concurrency_bench` 스키마를 사용합니다. 실행기는 이 스키마를 초기화하고 JUnit이 Flyway 마이그레이션을 적용합니다. 관리자 목록 벤치마크와 협의 실험은 같은 MySQL 잠금을 사용하므로, 한쪽이 실행 중이면 다른 쪽은 시작을 중단합니다.
+
+```powershell
+python benchmarks/run_concurrency.py --iterations 3     # 예비 실험
+python benchmarks/run_concurrency.py --iterations 100   # 설정된 실험마다 100회
+python benchmarks/run_consent_experiment.py --regression
+```
+
+실험 조건은 [config/concurrency.json](config/concurrency.json)에서 관리합니다. TC-01은 같은 매물에 방 2·5·10개를 만들고, TC-02는 한 방에서 서로 다른 두 기업이 동의하며, TC-03은 한 기업이 같은 방에 동의 요청을 10번 동시에 보냅니다. Python은 설정과 결과 경로를 JUnit에 전달해 Gradle을 한 번 실행합니다. JUnit은 회차마다 새 데이터를 생성하고 커밋한 뒤 요청을 실행하고, 검증 후 데이터를 정리합니다.
+
+결과는 `results/concurrency/<실험 ID>/`에 저장합니다.
+
+| 파일 | 내용 |
+| --- | --- |
+| `raw_results.jsonl` | JUnit이 기록한 회차별 요청 결과와 정리 전 DB 스냅샷. 매물·협의방 상태, 합의·동의 행, 예외 유형과 SQL 오류 정보 포함 |
+| `raw_results.csv` / `requests.csv` | 회차별 실제 DB 상태와 요청별 결과를 각각 CSV로 변환 |
+| `summary.csv` | 실험 조건별 합의, 정상 충돌, 예외, 미관측 수와 실행 검증 상태 |
+| `environment.json` / `execution.log` | Git·호스트·Docker·실제 JUnit JVM·MySQL 요청 세션 정보와 Gradle 실행 로그 |
+| `result.json` / `charts/` | 전체 실행 상태와 종료 코드, 요청 결과 SVG 그래프 |
+
+요청 시간은 JUnit의 시작 신호를 지난 시점부터 서비스 트랜잭션이 끝날 때까지입니다. DB 조회 자체가 실패한 회차는 미관측으로 표시하고, 조회 결과가 0건인 회차와 구분합니다. Gradle이 실패하거나 결과가 불완전하면 원본과 진단 집계를 저장한 뒤 실행을 실패로 표시합니다.
+
+```powershell
+python benchmarks/analyze_concurrency.py benchmarks/results/concurrency/<실험-ID>
+python benchmarks/analyze_concurrency.py benchmarks/results/concurrency/<실험-ID> --evidence
+```
+
+`--evidence`는 깨끗한 Git 체크아웃에서 모든 회차를 검증하고, 실제 요청 트랜잭션의 MySQL 버전과 세션 격리 수준을 기록한 실행만 [evidence/trade-concurrency/](evidence/trade-concurrency/README.md)에 보존합니다. 보존 폴더에는 최종 실행 한 건의 파일을 바로 두고, 회차별 DB 상태 CSV는 `rounds.csv`로 저장합니다. 실행 ID, 원본 경로, 커밋 SHA는 보존 폴더의 README에 기록합니다. 기존 증거 폴더가 있으면 저장을 중단합니다.
+
+`results/`의 예비·중간 실행과 `backend/build/`의 Gradle 산출물은 Git에서 제외합니다. 로컬에 실험과 무관한 수정이나 미추적 파일이 있으면 커밋된 코드를 별도 Git worktree에서 실행할 수 있습니다.
+
+로컬 협의 테스트는 실행기를 통해 시작합니다. 실행기는 Gradle 테스트 프로세스에 전달하는 환경에서 기존 `SPRING_DATASOURCE_*`와 `SPRING_FLYWAY_*`를 제거합니다. JUnit은 연결 대상이 벤치 전용 루프백 포트와 스키마인지, 실행기가 잠금을 보유했는지 확인한 뒤 시작합니다. GitHub Actions의 일반 JUnit 작업은 워크플로에 명시된 CI MySQL 서비스의 접속 정보를 사용합니다.
+
 ## 측정 순서 (규모마다)
 
 1. 벤치 DB 초기화 → backend-bench 재시작 (Flyway 마이그레이션)

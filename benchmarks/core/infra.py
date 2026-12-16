@@ -2,7 +2,7 @@
 
 - 벤치 설정 읽기: 루트 .env의 BENCH_* 값(없으면 로컬 전용 기본값)
 - docker compose `bench` 프로필 제어: db-bench(MySQL), backend-bench(Spring Boot)
-- 벤치 DB 초기화: 규모마다 carbon_bridge_bench를 지우고 새로 만든 뒤 백엔드를 재시작(Flyway 적용)
+- 실험 DB 초기화 및 실행 조율: 벤치 전용 스키마를 재생성하고 MySQL 잠금으로 실행을 조율
 - 백엔드 준비 대기, root 계정 DB 연결
 
 벤치 전용 서비스만 다루며 개발 DB(db, carbon_bridge)는 건드리지 않는다.
@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import subprocess
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,6 +24,9 @@ BENCH_DIR = REPO_ROOT / "benchmarks"
 
 DB_SERVICE = "db-bench"
 APP_SERVICE = "backend-bench"
+ADMIN_BENCH_DATABASE = "carbon_bridge_bench"
+CONSENT_BENCH_DATABASE = "carbon_bridge_concurrency_bench"
+EXPERIMENT_LOCK = "carbon_bridge_bench_experiment"
 
 
 def _read_dotenv(path: Path) -> dict[str, str]:
@@ -60,7 +64,7 @@ class BenchSettings:
         env = _read_dotenv(REPO_ROOT / ".env")
         env.update({k: v for k, v in os.environ.items() if k.startswith(("BENCH_", "DB_HOST_PORT"))})
         settings = cls(
-            db_name="carbon_bridge_bench",
+            db_name=ADMIN_BENCH_DATABASE,
             db_host="127.0.0.1",
             db_port=int(env.get("BENCH_DB_HOST_PORT", "3308")),
             root_password=env.get("BENCH_DB_ROOT_PASSWORD", "bench-root-local-only"),
@@ -71,8 +75,6 @@ class BenchSettings:
             dev_db_port=int(env.get("DB_HOST_PORT", "3307")),
         )
         # 안전장치: 개발 DB를 벤치 대상으로 잘못 지정하면 바로 중단한다.
-        if not settings.db_name.endswith("_bench"):
-            raise SystemExit("benchmark DB name must end with _bench")
         if settings.db_port == settings.dev_db_port:
             raise SystemExit("BENCH_DB_HOST_PORT must differ from the dev DB_HOST_PORT")
         return settings
@@ -109,13 +111,16 @@ def root_connection(settings: BenchSettings, database: str | None = None) -> pym
     return pymysql.connect(
         host=settings.db_host, port=settings.db_port, user="root",
         password=settings.root_password, database=database,
-        autocommit=True, charset="utf8mb4",
+        autocommit=True, charset="utf8mb4", connect_timeout=5,
     )
 
 
 def start_db(settings: BenchSettings, timeout: float = 180) -> None:
     """db-bench를 띄우고 접속될 때까지 기다린다."""
-    compose("up", "-d", DB_SERVICE)
+    compose("up", "-d", "--no-recreate", DB_SERVICE)
+    published = compose("port", DB_SERVICE, "3306", capture=True).strip()
+    if published != f"{settings.db_host}:{settings.db_port}":
+        raise RuntimeError("db-bench does not publish the configured loopback port")
     deadline = time.monotonic() + timeout
     while True:
         try:
@@ -132,17 +137,36 @@ def build_backend() -> None:
     compose("build", APP_SERVICE)
 
 
+@contextmanager
+def experiment_lock(settings: BenchSettings):
+    """Keep a dedicated MySQL session open for the full experiment."""
+    with root_connection(settings) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT GET_LOCK(%s, 0), CONNECTION_ID()", (EXPERIMENT_LOCK,))
+            acquired, owner = cur.fetchone()
+            if acquired != 1:
+                raise RuntimeError("Another Carbon Bridge experiment is using db-bench")
+        yield owner
+
+
+def reset_schema(settings: BenchSettings, database: str) -> None:
+    """Reset only a disposable experiment schema and grant its app account access."""
+    if database not in {ADMIN_BENCH_DATABASE, CONSENT_BENCH_DATABASE}:
+        raise ValueError("Only the designated benchmark schemas can be reset")
+    if settings.db_host != "127.0.0.1" or settings.db_port == settings.dev_db_port:
+        raise ValueError("The benchmark database must use its dedicated loopback port")
+
+    with root_connection(settings) as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"DROP DATABASE IF EXISTS `{database}`")
+            cur.execute(f"CREATE DATABASE `{database}`")
+            cur.execute(f"GRANT ALL PRIVILEGES ON `{database}`.* TO %s@'%%'", (settings.app_user,))
+
+
 def reset_database(settings: BenchSettings) -> None:
     """벤치 백엔드 중지 → 벤치 스키마 삭제·재생성 → 백엔드 시작(Flyway가 마이그레이션 적용)."""
     compose("stop", APP_SERVICE)
-    conn = root_connection(settings)
-    try:
-        with conn.cursor() as cur:
-            cur.execute(f"DROP DATABASE IF EXISTS `{settings.db_name}`")
-            cur.execute(f"CREATE DATABASE `{settings.db_name}`")
-            cur.execute(f"GRANT ALL PRIVILEGES ON `{settings.db_name}`.* TO %s@'%%'", (settings.app_user,))
-    finally:
-        conn.close()
+    reset_schema(settings, settings.db_name)
     compose("up", "-d", "--no-build", APP_SERVICE)
 
 
