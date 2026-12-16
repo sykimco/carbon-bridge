@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class ConcurrencyDatabaseGuardTest {
 
     private static final String LOCAL_BENCH = "jdbc:mysql://127.0.0.1:3308/carbon_bridge_concurrency_bench";
-    private static final String CI_DB = "jdbc:mysql://127.0.0.1:3306/carbon_bridge";
+    private static final String CI_DB = "jdbc:mysql://127.0.0.1:3306/carbon_bridge_ci_test";
 
     @Test
     void localTestsRequireTheDedicatedSchemaAndPort() {
@@ -35,6 +35,9 @@ class ConcurrencyDatabaseGuardTest {
         assertThrows(IllegalStateException.class, () -> initialize(databaseEnvironment(CI_DB, "ci")));
         assertThrows(IllegalStateException.class, () -> initialize(databaseEnvironment(LOCAL_BENCH, "ci")
                 .withProperty("GITHUB_ACTIONS", "true")));
+        assertThrows(IllegalStateException.class, () -> initialize(
+                databaseEnvironment("jdbc:mysql://127.0.0.1:3306/carbon_bridge", "ci")
+                        .withProperty("GITHUB_ACTIONS", "true")));
         assertDoesNotThrow(() -> initialize(databaseEnvironment(CI_DB, "ci")
                 .withProperty("GITHUB_ACTIONS", "true")));
     }

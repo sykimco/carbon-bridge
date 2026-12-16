@@ -11,7 +11,7 @@ import org.springframework.core.env.Environment;
 public final class ConcurrencyDatabaseGuard implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
     private static final Pattern CI_URL = Pattern.compile(
-            "jdbc:mysql://127\\.0\\.0\\.1:([0-9]{1,5})/carbon_bridge");
+            "jdbc:mysql://127\\.0\\.0\\.1:([0-9]{1,5})/carbon_bridge_ci_test");
     private static final String BENCH_DATABASE = "carbon_bridge_concurrency_bench";
     private static final String BENCH_LOCK = "carbon_bridge_bench_experiment";
 
