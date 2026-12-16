@@ -74,7 +74,9 @@ python benchmarks/analyze_concurrency.py benchmarks/results/concurrency/<실험-
 python benchmarks/analyze_concurrency.py benchmarks/results/concurrency/<실험-ID> --evidence
 ```
 
-`--evidence`는 깨끗한 Git 체크아웃에서 모든 회차를 검증하고, 실제 요청 트랜잭션의 MySQL 버전과 세션 격리 수준을 기록한 실행만 `evidence/trade-concurrency/<실험 ID>/`에 보존합니다. 로컬에 실험과 무관한 수정이나 미추적 파일이 있으면 커밋된 코드를 별도 Git worktree에서 실행할 수 있습니다.
+`--evidence`는 깨끗한 Git 체크아웃에서 모든 회차를 검증하고, 실제 요청 트랜잭션의 MySQL 버전과 세션 격리 수준을 기록한 실행만 [evidence/trade-concurrency/](evidence/trade-concurrency/README.md)에 보존합니다. 보존 폴더에는 최종 실행 한 건의 파일을 바로 두고, 회차별 DB 상태 CSV는 `rounds.csv`로 저장합니다. 실행 ID, 원본 경로, 커밋 SHA는 보존 폴더의 README에 기록합니다. 기존 증거 폴더가 있으면 저장을 중단합니다.
+
+`results/`의 예비·중간 실행과 `backend/build/`의 Gradle 산출물은 Git에서 제외합니다. 로컬에 실험과 무관한 수정이나 미추적 파일이 있으면 커밋된 코드를 별도 Git worktree에서 실행할 수 있습니다.
 
 로컬 협의 테스트는 실행기를 통해 시작합니다. 실행기는 Gradle 테스트 프로세스에 전달하는 환경에서 기존 `SPRING_DATASOURCE_*`와 `SPRING_FLYWAY_*`를 제거합니다. JUnit은 연결 대상이 벤치 전용 루프백 포트와 스키마인지, 실행기가 잠금을 보유했는지 확인한 뒤 시작합니다. GitHub Actions의 일반 JUnit 작업은 워크플로에 명시된 CI MySQL 서비스의 접속 정보를 사용합니다.
 

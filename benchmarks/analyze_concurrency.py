@@ -74,7 +74,8 @@ def summarize(config: dict, rounds: list[dict]) -> list[dict]:
     return summary
 
 
-def write_reports(writer: ResultWriter, rounds: list[dict], summary: list[dict], status: str) -> None:
+def write_reports(writer: ResultWriter, rounds: list[dict], summary: list[dict], status: str,
+                  *, round_filename: str = "raw_results.csv") -> None:
     writer.csv("summary.csv", SUMMARY_COLUMNS + ["run_status", "verified"], [
         [row[key] for key in SUMMARY_COLUMNS] + [status, status == "completed" and row["valid"]]
         for row in summary
@@ -98,7 +99,7 @@ def write_reports(writer: ResultWriter, rounds: list[dict], summary: list[dict],
                 " > ".join(failure.get("types", [])) or request.get("errorType"),
                 failure.get("httpStatus"), failure.get("sqlState"), failure.get("sqlCode"), failure.get("constraint"),
             ])
-    writer.csv("raw_results.csv", ROUND_COLUMNS, round_rows)
+    writer.csv(round_filename, ROUND_COLUMNS, round_rows)
     writer.csv("requests.csv", REQUEST_COLUMNS, request_rows)
     writer.text("charts/request-outcomes.svg", outcome_chart(summary, status))
 
@@ -177,14 +178,20 @@ def main() -> int:
         root = BENCH_DIR / "results" / "concurrency"
         if run.parent != root or run.name != result["run_id"]:
             parser.error("evidence must be sourced from a generated concurrency run")
-        destination = BENCH_DIR / "evidence" / "trade-concurrency" / run.name
+        destination = BENCH_DIR / "evidence" / "trade-concurrency"
+        if destination.exists():
+            parser.error(f"final concurrency evidence already exists at {destination}")
         writer = ResultWriter(destination, SecretGuard([]))
         writer.json("result.json", result)
         writer.text("raw_results.jsonl", raw)
         writer.text("environment.json", (run / "environment.json").read_text(encoding="utf-8"))
         writer.text("execution.log", (run / "execution.log").read_text(encoding="utf-8"))
-        write_reports(writer, rounds, summary, "completed")
-        writer.text("README.md", f"# {run.name}\n\n"
+        write_reports(writer, rounds, summary, "completed", round_filename="rounds.csv")
+        writer.text("README.md", "# 협의 동시성 실험 증거\n\n"
+                    "같은 매물의 여러 협의방에서 최종 동의가 경쟁하는 경우, 한 협의방의 양측이 동시에 "
+                    "동의하는 경우, 같은 기업이 중복 동의하는 경우를 검증합니다. JUnit은 회차마다 "
+                    "새 매물과 협의방을 커밋한 뒤 요청을 동시에 실행하고, 정리 전에 DB 상태를 기록합니다.\n\n"
+                    f"- Run ID: `{run.name}`\n"
                     f"- Original run: `{run.relative_to(BENCH_DIR.parent).as_posix()}`\n"
                     f"- Git commit: `{git['commit_sha']}`\n"
                     f"- Working tree dirty: `{git['dirty']}`\n"
