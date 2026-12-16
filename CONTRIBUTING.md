@@ -62,16 +62,16 @@ cd backend
 ./gradlew bootRun
 ```
 
-테스트도 `bootRun`과 같은 MySQL 접속 환경 변수와 `local` 프로필이 필요합니다. 이 PC에 다른 프로젝트의 `DB_URL`이 이미 설정돼 있으면 Spring Boot가 그 값을 우선 사용하므로, 테스트 전 `DB_URL`이 `jdbc:mysql://127.0.0.1:3307/carbon_bridge`인지 확인하세요. 테스트는 실행 중인 Docker DB에 접속합니다.
+백엔드 테스트에는 MySQL이 필요합니다. GitHub Actions는 테스트 전용 MySQL 서비스를 띄우고 접속 정보를 명시합니다. 로컬 협의 동시성 테스트는 저장소 루트에서 [벤치마크 실행기](benchmarks/README.md#협의-동시성-실험)로 실행합니다.
 
-테스트:
+로컬 애플리케이션 기동 테스트는 `backend` 디렉터리에서 실행합니다. 접속 대상은 `DB_URL` 등 Spring Boot 설정으로 전달합니다.
 
 ```bash
 # Windows
-.\gradlew.bat test
+.\gradlew.bat test --tests "com.carbonbridge.BackendApplicationTests"
 
 # macOS / Linux
-./gradlew test
+./gradlew test --tests "com.carbonbridge.BackendApplicationTests"
 ```
 
 Spring Boot 설정은 프로젝트에 포함된 Gradle 및 환경변수 설정을 따릅니다.
