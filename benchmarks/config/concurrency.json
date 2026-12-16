@@ -1,0 +1,30 @@
+{
+    "iterations": 100,
+    "experiments": [
+        {
+            "id": "EXP-01",
+            "scenario": "TC-01",
+            "concurrent_requests": 2
+        },
+        {
+            "id": "EXP-02",
+            "scenario": "TC-01",
+            "concurrent_requests": 5
+        },
+        {
+            "id": "EXP-03",
+            "scenario": "TC-01",
+            "concurrent_requests": 10
+        },
+        {
+            "id": "EXP-04",
+            "scenario": "TC-02",
+            "concurrent_requests": 2
+        },
+        {
+            "id": "EXP-05",
+            "scenario": "TC-03",
+            "concurrent_requests": 10
+        }
+    ]
+}
