@@ -17,11 +17,12 @@ Carbon Bridge는 기업 간 탄소배출권 장외거래(OTC)의 조건을 협�
 │       ├── pages/             # 사용자 화면과 관리자 화면
 │       └── features/          # 도메인별 API, TanStack Query, 실시간 이벤트
 ├── backend/                   # Spring Boot API와 비즈니스 로직
-│   └── src/main/
-│       ├── java/com/carbonbridge/
-│       └── resources/db/      # Flyway 마이그레이션과 로컬 개발 시드
+│   └── src/
+│       ├── main/              # 도메인 코드, Flyway 마이그레이션, 로컬 개발 시드
+│       └── test/              # JUnit 회귀 테스트와 협의 동시성 실험
 ├── ai-review/                 # 신고 분류 모델 학습, 평가, FastAPI 추론
-├── docs/                      # API·DB 문서
+├── benchmarks/                # 성능·동시성 실험 실행기와 검증 결과
+├── docs/                      # API 경로와 DB 구조
 ├── compose.yaml               # MySQL, Spring Boot, 선택형 FastAPI 서비스
 └── CONTRIBUTING.md            # 개발 환경과 협업 규칙
 ```
@@ -79,14 +80,14 @@ docker compose --profile ai ps
 
 ### 빌드 및 테스트
 
-프로젝트 루트에서 실행합니다. 백엔드 테스트 환경은 [기여 가이드](CONTRIBUTING.md)를 참고하세요.
+프론트엔드 빌드는 프로젝트 루트에서 실행합니다. 로컬 협의 회귀 테스트는 벤치마크 가상환경의 의존성을 설치한 뒤 실행합니다. [벤치마크 설정](benchmarks/README.md)
 
 ```powershell
 npm --prefix frontend run build
-Push-Location backend
-.\gradlew.bat test
-Pop-Location
+python benchmarks/run_consent_experiment.py --regression
 ```
+
+GitHub Actions는 CI 전용 MySQL 스키마 `carbon_bridge_ci_test`로 일반 백엔드 테스트를 실행합니다. 로컬 앱 기동 테스트의 DB 설정은 [기여 가이드](CONTRIBUTING.md), 주요 경로와 스키마는 [API](docs/api/README.md)와 [데이터베이스](docs/database/README.md)에서 확인할 수 있습니다.
 
 ### 구현 목록
 
@@ -134,7 +135,8 @@ flowchart LR
 
 ### 구현에서 해결한 문제
 
-- 한 매물에 합의가 중복되는 문제 — 매물 행을 잠근 뒤 양측의 최신 제안과 동의를 검증합니다. 합의 생성, 매물 모집 종료, 관련 협의방 상태 변경을 하나의 트랜잭션에서 처리합니다. 합의 테이블의 매물 ID 고유 제약으로 중복 기록을 막습니다. [합의 서비스](backend/src/main/java/com/carbonbridge/negotiation/service/ConsentService.java)
+- 같은 매물의 여러 협의방에서 합의가 경쟁하는 문제. 매물과 협의방 잠금을 얻고 양측 동의를 잠금 읽기로 조회합니다. 합의 생성과 매물·협의방 상태 변경은 하나의 트랜잭션에서 처리하며, DB의 매물 ID 고유 제약으로 중복 저장을 막습니다. MySQL 8.4.13의 `REPEATABLE READ`에서 **500회차, 동의 요청 2,900건**을 검증했습니다. 합의 400건이 기록됐고 중복 합의·예상 밖 예외는 0건이었습니다. [합의 서비스](backend/src/main/java/com/carbonbridge/negotiation/service/ConsentService.java) · [동시성 실험 증거](benchmarks/evidence/trade-concurrency/README.md)
+- 관리자 기업 목록의 반복 집계. 기업마다 실행하던 매물·진행 협의·신고 집계를 `GROUP BY`와 `UNION ALL`을 활용한 일괄 조회로 바꿨습니다. 로컬 벤치마크의 기업 1,000개 조건에서 대상 SQL이 **3,001회 → 4회**, 응답시간 중앙값이 **1,731.193ms → 60.737ms**, p95가 **4,784.137ms → 175.762ms**로 줄었습니다. 기업 100·500·1,000개 조건 모두에서 개선 전후 집계가 일치했습니다. [성능 비교 증거](benchmarks/evidence/admin-companies/README.md)
 - AI 응답이 신고 접수를 늦추는 문제 — 신고를 먼저 저장하고 커밋이 끝난 뒤 백그라운드에서 FastAPI를 호출합니다. 관리자는 분석 상태와 결과를 검토하고 직접 처리 결정을 내립니다. [AI 분석 서비스](backend/src/main/java/com/carbonbridge/report/service/ReportAiAnalysisService.java)
 - 한쪽 발언만 보면 구분하기 어려운 신고 유형 — 피신고자 발언만 사용한 모델과 양쪽 발언을 함께 사용한 모델을 비교했습니다. 시나리오 단위로 분리한 v0.2 검증 데이터에서 Macro F1이 `0.8514 → 0.9041`로 올랐고, 선택한 모델은 별도 테스트 271건에서 Macro F1 `0.8931`을 기록했습니다. 이 수치는 개발용 데이터 기준입니다. [실험 및 평가 과정](ai-review/README.md)
 

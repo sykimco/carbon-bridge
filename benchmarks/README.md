@@ -1,6 +1,6 @@
 # Carbon Bridge DB 벤치마크
 
-서비스 코드와 분리된 성능 측정 도구입니다. 현재 대상은 관리자 기업 목록 조회 API(`GET /api/admin/companies`)입니다.
+관리자 기업 목록 조회 API(`GET /api/admin/companies`)의 성능 비교와 거래 협의 동시성 검증을 실행하는 도구입니다.
 
 ## 실행
 
@@ -18,7 +18,7 @@ python benchmarks/compare_results.py                     # 각 phase의 최신 �
 
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
-| `--scales 110,500` | `110,500,1000` | 측정할 기업 수 |
+| `--scales 100,500` | `100,500,1000` | 측정할 기업 수 |
 | `--warmup` / `--iterations` | `10` / `100` | 워밍업, 측정 요청 수 |
 | `--sql-count-requests` | `3` | SQL 수 측정 요청 수 (요청 간 값이 다르면 결과 무효) |
 | `--seed` | `20261213` | 데이터 생성 seed |
@@ -41,9 +41,9 @@ python benchmarks/compare_results.py --baseline benchmarks/results/baseline/<run
 
 - 벤치 서비스는 compose `bench` 프로필에만 있어 평소 `docker compose up`으로는 뜨지 않습니다.
 - 스크립트는 규모마다 `carbon_bridge_bench`만 지우고 다시 만듭니다. DB 이름이 `_bench`로 끝나지 않거나 포트가 개발 DB와 같으면 실행을 멈춥니다.
-- 비밀번호 기본값은 로컬 전용입니다. 바꾸려면 루트 `.env`에 `BENCH_DB_ROOT_PASSWORD`, `BENCH_DB_APP_PASSWORD`를 넣습니다. 처음 볼륨이 만들어진 뒤 바꿨다면 `docker compose --profile bench down -v`로 벤치 볼륨만 지웁니다.
+- 비밀번호 기본값은 로컬 전용입니다. 새 벤치 DB를 초기화하기 전에 루트 `.env`에 `BENCH_DB_ROOT_PASSWORD`, `BENCH_DB_APP_PASSWORD`를 설정할 수 있습니다. 이미 초기화한 MySQL 볼륨의 계정 비밀번호는 MySQL에서 변경한 뒤 `.env` 값도 맞춥니다.
 - JVM 옵션은 `BENCH_JAVA_OPTS`(기본 `-Xms512m -Xmx512m`)로 고정합니다.
-- 다 쓰면 `docker compose --profile bench down`으로 벤치 컨테이너를 내립니다.
+- 실험이 끝나면 `docker compose --profile bench stop backend-bench db-bench`로 벤치 서비스만 중지할 수 있습니다.
 
 ## 협의 동시성 실험
 

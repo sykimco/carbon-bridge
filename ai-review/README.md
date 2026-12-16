@@ -4,11 +4,11 @@
 
 Carbon Bridge 플랫폼에서 발생하는 기업 간 거래 신고를 자동 분석하기 위한 Python 기반 머신러닝 프로젝트입니다.
 
-거래 협의 채팅과 신고 내용을 분석하여 운영 정책 위반이 의심되는 유형을 분류하고, 관리자 검토에 필요한 정보를 제공하는 것을 목표로 합니다.
+거래 협의 채팅에서 신고자와 피신고자의 발언을 추출해 의심 유형을 분류하고, 관리자 신고 상세 화면에 검토 정보를 제공합니다.
 
 AI의 예측 결과는 위반이 확정되었다는 의미가 아닙니다. 최종 경고 및 계정 제재는 관리자 검토와 Carbon Bridge 백엔드의 운영 정책에 따라 처리합니다.
 
-**개발 상태:** v0.2 데이터 준비, 기본 모델과 양측 발언 모델 학습, 검증 데이터 평가까지 구현했습니다. 오분류 수동 검토와 독립 테스트 데이터 평가, 추론 API 및 Carbon Bridge 연동은 아직 진행하지 않았습니다.
+**개발 상태** — v0.2 데이터 준비, 기본·문맥 모델 학습, 검증 및 별도 테스트 분할 평가, FastAPI 추론과 Spring Boot·관리자 화면 연동을 구현했습니다. 오분류 사례의 수동 재검수와 확률 기반 판단 보류 임계값 검증은 후속 작업입니다.
 
 ## 2. 기술 스택
 
@@ -22,8 +22,8 @@ AI의 예측 결과는 위반이 확정되었다는 의미가 아닙니다. 최�
 | Baseline Model | Logistic Regression |
 | ML Pipeline | scikit-learn Pipeline |
 | Model Persistence | joblib |
-| Model Serving | FastAPI (미구현) |
-| Backend Integration | Spring Boot (미구현) |
+| Model Serving | FastAPI, Uvicorn |
+| Backend Integration | Spring Boot, 신고 저장 후 비동기 추론 요청 |
 
 대형 언어 모델을 직접 학습하는 프로젝트가 아니라, 지도학습 기반 자연어 처리(NLP) 분류 모델을 구현하는 프로젝트입니다.
 
@@ -52,11 +52,7 @@ AI의 예측 결과는 위반이 확정되었다는 의미가 아닙니다. 최�
 
 ### 3.2. 판단 보류
 
-모델의 최대 예측 확률이 설정된 임계값(Threshold)보다 낮거나 분석 가능한 텍스트가 부족한 경우 `UNCERTAIN` 결과를 반환하는 기능은 계획 단계입니다. 현재 학습·평가 코드에는 적용되지 않았습니다.
-
-`UNCERTAIN`은 모델의 학습 대상 클래스가 아니라 추론 단계에서 판단을 보류하기 위한 별도의 결과입니다.
-
-판단 임계값은 검증 데이터의 평가 결과를 기반으로 결정합니다.
+FastAPI는 모델이 예측한 대표 라벨 하나를 반환합니다. Spring Boot는 `OTHER` 예측을 관리자 화면에 표시하는 `UNCERTAIN` 상태로 매핑합니다. 피신고자 발언이 없으면 FastAPI는 HTTP 422를 반환합니다. 모델의 예측 확률을 기준으로 판단을 보류하는 임계값은 검증 데이터로 실험할 계획입니다.
 
 모델의 예측 확률은 실제 정책 위반이 발생했을 확률과 동일하지 않습니다.
 
@@ -113,13 +109,16 @@ scikit-learn의 Pipeline으로 TF-IDF 벡터화와 Logistic Regression을 묶었
 - `src/validate_data.py`, `src/merge_data.py` — JSONL 검증·버전 병합
 - `src/data_loader.py`, `src/preprocess.py`, `src/split_data.py` — 로딩·전처리·그룹 분할
 - `src/train.py`, `src/evaluate.py` — 두 실험 모델 학습·평가
+- `src/predict.py` — 학습된 문맥 모델 로딩과 단건 추론
+- `api/main.py` — FastAPI 상태 확인과 추론 엔드포인트
 - `src/export_review.py` — 학습 데이터에서 라벨별 검수 표본 추출
 - `prepare_data.py` — 데이터 준비 실행 진입점
 - `main.py` — 준비된 분할 데이터로 두 모델을 학습·비교하는 진입점
+- `evaluate_test.py` — 저장된 문맥 모델을 별도 테스트 분할로 평가
 - `models/v0.2/`, `reports/v0.2/` — 생성된 모델과 평가 결과
 - `requirements.txt` — Python 의존성
 
-`src/predict.py`는 현재 빈 파일이며 추론 기능은 아직 없습니다. 위 데이터·모델·평가 결과 디렉터리는 루트 `.gitignore`에서 제외됩니다.
+위 데이터·모델·평가 결과 디렉터리는 루트 `.gitignore`에서 제외됩니다.
 
 ## 6. 개발 환경
 
@@ -145,7 +144,8 @@ Windows 및 Python 가상환경을 기준으로 개발합니다.
 - scikit-learn
 - joblib
 
-FastAPI 및 Uvicorn은 추론 API 구현 단계에서 추가합니다.
+- FastAPI
+- Uvicorn
 
 가상환경 폴더인 `.venv/`는 Git에 포함하지 않습니다.
 
@@ -156,6 +156,7 @@ FastAPI 및 Uvicorn은 추론 API 구현 단계에서 추가합니다.
 ```powershell
 python prepare_data.py
 python main.py
+python evaluate_test.py
 ```
 
 `prepare_data.py`는 현재 `src/config.py`의 `DATA_VERSION = "v0.2"`, `PREVIOUS_DATA_VERSION = "v0.1"`을 사용합니다. 병합된 v0.2 원본이 없으면 기존 버전과 배치를 검증·병합하고, 전처리·그룹 분할을 진행합니다. 분할 파일이 모두 있으면 다시 생성하지 않고 재사용합니다. `main.py`는 준비된 분할 파일을 읽어 두 모델을 학습·평가합니다. 이미 같은 실험 ID의 모델이나 평가 결과가 있으면 덮어쓰지 않고 오류를 냅니다. 데이터 버전을 명령행 인자로 받는 기능은 아직 없습니다.
@@ -280,16 +281,16 @@ python main.py
 | `exp001_baseline` | 피신고자 발언 | 0.8513 | 0.8514 | 40건 |
 | `exp002_context` | 피신고자·신고자 발언 | 0.9033 | 0.9041 | 26건 |
 
-문맥 모델의 검증 Macro F1이 기본 모델보다 0.0527 높았습니다. 평가 코드는 유형별 Precision·Recall·F1과 혼동 행렬을 JSON으로, 오분류 사례를 CSV로 `reports/v0.2/`에 저장합니다. 이 결과는 가상 데이터의 **검증 분할** 성능이며 독립 테스트 성능이나 실제 서비스 성능이 아닙니다. 오분류 라벨의 수동 재검수와 테스트 데이터 평가는 아직 완료되지 않았습니다.
+문맥 모델의 검증 Macro F1이 기본 모델보다 0.0527 높았습니다. 선택한 `exp002_context`는 별도 테스트 분할 271건에서 Accuracy 0.8930, Macro F1 0.8931, 오분류 29건을 기록했습니다. 두 결과 모두 개발용 가상 데이터에서 측정했습니다. 평가 코드는 유형별 Precision·Recall·F1과 혼동 행렬을 JSON으로, 오분류 사례를 CSV로 `reports/v0.2/`에 저장합니다.
 
-## 9. Carbon Bridge 연동 계획
+## 9. Carbon Bridge 연동
 
 ### 9.1. 서비스 연동 흐름
 
 1. 기업 사용자가 거래 협의방을 신고합니다.
-2. Spring Boot에서 신고 정보를 저장합니다.
-3. 신고 대상 기업과 관련된 채팅 데이터를 준비합니다.
-4. Python AI 서비스의 추론 API를 호출합니다.
+2. Spring Boot가 신고를 저장합니다.
+3. 신고 저장이 커밋되면 백그라운드에서 협의방 메시지를 가져옵니다.
+4. AI 분석이 활성화된 경우 Spring Boot가 FastAPI의 `POST /predict`를 호출합니다.
 5. Python 서비스는 학습된 모델을 통해 데이터를 분류합니다.
 6. Spring Boot에서 AI 분석 결과를 저장합니다.
 7. 관리자가 신고 내용과 AI 분석 결과를 검토합니다.
@@ -297,7 +298,7 @@ python main.py
 
 ### 9.2. 추론 응답 구조
 
-추론 API는 다음 정보를 반환하도록 설계합니다.
+FastAPI는 `GET /health`로 모델 준비 상태를 확인하고, `POST /predict`에서 `reporter_id`, `reported_id`, `messages`를 받습니다. 메시지 항목에는 기업 ID인 `sender`와 발언 내용인 `content`가 들어갑니다. Spring Boot와 FastAPI는 같은 `AI_REVIEW_API_KEY`를 사용하며 요청 헤더는 `X-AI-Review-Key`입니다. 모델 파일은 `models/v0.2/exp002_context.joblib`입니다. [Docker 실행 방법](../README.md#ai-신고-분석도-함께-실행하기)
 
 | Field | 설명 |
 |---|---|
@@ -307,11 +308,7 @@ python main.py
 | `review_required` | 추가 검토 필요 여부 |
 | `model_version` | 추론에 사용된 모델 버전 |
 
-판단 보류 조건을 충족하면 `predicted_label`에 `UNCERTAIN`을 반환하고, 원래의 유형별 예측 확률은 별도로 제공합니다.
-
-`review_required`는 추가 검토 필요성을 나타내며 관리자 검토를 생략하거나 제재를 확정하는 기준으로 사용하지 않습니다.
-
-세부 API 명세는 백엔드 연동 단계에서 확정합니다.
+`review_required`는 현재 항상 `true`입니다. 관리자 검토를 거쳐 처리 결정을 내립니다.
 
 ### 9.3. 서비스별 책임
 
@@ -342,12 +339,12 @@ AI 분류 결과만으로 경고를 확정하거나 계정을 정지하지 않�
 - [x] Pipeline 기반 학습 구조 구성
 - [x] 검증 데이터 성능 평가 및 오분류 CSV 출력
 - [ ] 오분류 사례 수동 검토와 라벨 기준 정리
-- [ ] 독립 테스트 데이터 최종 평가
+- [x] 별도 테스트 분할 평가
 - [ ] 판단 보류 임계값 실험
 - [x] 실험 ID별 모델 저장
-- [ ] FastAPI 추론 엔드포인트 개발
-- [ ] Spring Boot 신고 관리 기능과 연동
-- [ ] AI 분석 결과의 관리자 검토 화면 연동
+- [x] FastAPI 추론 엔드포인트 개발
+- [x] Spring Boot 신고 관리 기능과 연동
+- [x] AI 분석 결과의 관리자 검토 화면 연동
 - [ ] 반복 신고 및 위험도 누적 정책 적용
 
 ## 11. 한계 및 주의사항
