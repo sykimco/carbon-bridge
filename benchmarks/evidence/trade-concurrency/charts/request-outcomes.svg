@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="305" viewBox="0 0 940 305" role="img">
+<title>Consent request outcomes, completed</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="system-ui,sans-serif" font-size="13" fill="#17222b">
+<text x="24" y="35" font-size="22" font-weight="700">Consent request outcomes</text>
+<text x="24" y="58">Run status: completed · Bar scale: 1,000 requests</text>
+<text x="24" y="89">EXP-01 · TC-01 × 2</text>
+<rect x="205.00" y="73" width="63.50" height="24" fill="#007d61"><title>Agreement: 100</title></rect>
+<rect x="268.50" y="73" width="63.50" height="24" fill="#4775b4"><title>Expected conflict: 100</title></rect>
+<text x="853" y="89">200 recorded</text>
+<text x="24" y="127">EXP-02 · TC-01 × 5</text>
+<rect x="205.00" y="111" width="63.50" height="24" fill="#007d61"><title>Agreement: 100</title></rect>
+<rect x="268.50" y="111" width="254.00" height="24" fill="#4775b4"><title>Expected conflict: 400</title></rect>
+<text x="853" y="127">500 recorded</text>
+<text x="24" y="165">EXP-03 · TC-01 × 10</text>
+<rect x="205.00" y="149" width="63.50" height="24" fill="#007d61"><title>Agreement: 100</title></rect>
+<rect x="268.50" y="149" width="571.50" height="24" fill="#4775b4"><title>Expected conflict: 900</title></rect>
+<text x="853" y="165">1,000 recorded</text>
+<text x="24" y="203">EXP-04 · TC-02 × 2</text>
+<rect x="205.00" y="187" width="63.50" height="24" fill="#007d61"><title>Agreement: 100</title></rect>
+<rect x="268.50" y="187" width="63.50" height="24" fill="#5c9a7e"><title>Consent: 100</title></rect>
+<text x="853" y="203">200 recorded</text>
+<text x="24" y="241">EXP-05 · TC-03 × 10</text>
+<rect x="205.00" y="225" width="63.50" height="24" fill="#5c9a7e"><title>Consent: 100</title></rect>
+<rect x="268.50" y="225" width="571.50" height="24" fill="#4775b4"><title>Expected conflict: 900</title></rect>
+<text x="853" y="241">1,000 recorded</text>
+<rect x="24" y="270" width="12" height="12" fill="#007d61"/><text x="41" y="281">Agreement</text>
+<rect x="174" y="270" width="12" height="12" fill="#5c9a7e"/><text x="191" y="281">Consent</text>
+<rect x="324" y="270" width="12" height="12" fill="#4775b4"/><text x="341" y="281">Expected conflict</text>
+<rect x="474" y="270" width="12" height="12" fill="#b7650a"/><text x="491" y="281">DB duplicate</text>
+<rect x="624" y="270" width="12" height="12" fill="#ae3851"/><text x="641" y="281">Unexpected</text>
+<rect x="774" y="270" width="12" height="12" fill="#666b73"/><text x="791" y="281">Unrecorded</text>
+</g></svg>

@@ -1,0 +1,43 @@
+{
+  "git": {
+    "commit_sha": "77af9d59f286cc0dc7daaf1c202be08c84759aa4",
+    "branch": "HEAD",
+    "dirty": false,
+    "changed_paths": []
+  },
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "logical_cpus": 8,
+    "ram_bytes": 8247582720,
+    "python": "3.13.17"
+  },
+  "docker": {
+    "server_version": "29.7.2",
+    "cpus": 8,
+    "mem_total_bytes": 3935969280,
+    "os": "Docker Desktop"
+  },
+  "jvm": {
+    "java_vm": "OpenJDK 64-Bit Server VM",
+    "max_heap_bytes": 536870912,
+    "connection_pool_size": 10,
+    "available_processors": 8,
+    "spring_boot_version": "4.1.2",
+    "spring_profiles": [
+      "concurrency-test"
+    ],
+    "java_version": "21.0.13.0.2",
+    "java_runtime_version": "21.0.13.0.2+1-LTS",
+    "java_vendor": "Microsoft"
+  },
+  "mysql": {
+    "observed_request_sessions": [
+      {
+        "version": "8.4.13",
+        "session_isolation": "REPEATABLE-READ",
+        "request_transactions": 2900
+      }
+    ]
+  }
+}

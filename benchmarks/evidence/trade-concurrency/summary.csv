@@ -1,0 +1,6 @@
+experiment_id,scenario,concurrent_requests,expected_rounds,completed_rounds,invalid_rounds,expected_requests,requests,agreed_responses,accepted_responses,business_conflicts,db_duplicate_errors,unexpected_errors,agreements,duplicate_agreements,missing_agreements,unknown_db_rounds,unrecorded_requests,valid,run_status,verified
+EXP-01,TC-01,2,100,100,0,200,200,100,0,100,0,0,100,0,0,0,0,True,completed,True
+EXP-02,TC-01,5,100,100,0,500,500,100,0,400,0,0,100,0,0,0,0,True,completed,True
+EXP-03,TC-01,10,100,100,0,1000,1000,100,0,900,0,0,100,0,0,0,0,True,completed,True
+EXP-04,TC-02,2,100,100,0,200,200,100,100,0,0,0,100,0,0,0,0,True,completed,True
+EXP-05,TC-03,10,100,100,0,1000,1000,0,100,900,0,0,0,0,0,0,0,True,completed,True

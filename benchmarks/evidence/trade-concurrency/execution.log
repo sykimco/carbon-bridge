@@ -1,0 +1,23 @@
+Run 20261216-234405-158855_77af9d5
+Starting shared benchmark DB and acquiring the experiment lock.
+Gradle task: test --rerun --console=plain --tests com.carbonbridge.negotiation.ConsentConcurrencyExperimentTest
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources
+> Task :testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :test
+
+2026-12-16T23:46:50.294+09:00  INFO 15100 --- [carbon-bridge] [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
+2026-12-16T23:46:50.297+09:00  INFO 15100 --- [carbon-bridge] [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@430925e0]]
+2026-12-16T23:46:50.297+09:00  INFO 15100 --- [carbon-bridge] [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
+2026-12-16T23:46:50.310+09:00  INFO 15100 --- [carbon-bridge] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T23:46:50.323+09:00  INFO 15100 --- [carbon-bridge] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-16T23:46:50.336+09:00  INFO 15100 --- [carbon-bridge] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+
+BUILD SUCCESSFUL in 2m 44s
+5 actionable tasks: 5 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+Gradle exit code: 0
