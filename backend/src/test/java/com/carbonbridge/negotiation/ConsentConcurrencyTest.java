@@ -21,6 +21,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.carbonbridge.negotiation.dto.ConsentRequest;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.concurrent.ExecutionException;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -230,6 +232,96 @@ class ConsentConcurrencyTest {
                                                 """, Long.class, fixture.postId())));
         }
 
+        @Test
+        void concurrentDuplicateConsentsCommitOnlyOneConsent() {
+                Candidate room = fixture.first();
+
+                transactions.executeWithoutResult(status -> {
+                        int removed = jdbc.update("""
+                                        DELETE FROM negotiation_consents
+                                        WHERE negotiation_id = ? AND company_id = ?
+                                        """, room.roomId(), fixture.sellerId());
+                        assertEquals(1, removed);
+                });
+                assertEquals(0L, consentCount(room.roomId()));
+
+                CountDownLatch ready = new CountDownLatch(2);
+                CountDownLatch start = new CountDownLatch(1);
+                ExecutorService executor = Executors.newFixedThreadPool(2);
+
+                try {
+                        Future<Attempt> first = executor.submit(() -> consent(room, ready, start));
+                        Future<Attempt> second = executor.submit(() -> consent(room, ready, start));
+
+                        assertTrue(ready.await(10, TimeUnit.SECONDS),
+                                        "두 트랜잭션 모두 협의방을 읽어야 합니다.");
+                        start.countDown();
+
+                        assertAll("동시 중복 동의의 응답과 DB 상태",
+                                        () -> assertDuplicateConsentOutcomes(first, second),
+                                        () -> assertEquals(List.of(room.buyerId()), jdbc.queryForList("""
+                                                        SELECT company_id
+                                                        FROM negotiation_consents
+                                                        WHERE negotiation_id = ?
+                                                        """, Long.class, room.roomId())),
+                                        () -> assertEquals("ACTIVE", roomStatus(room.roomId())),
+                                        () -> assertEquals(Long.valueOf(0), jdbc.queryForObject("""
+                                                        SELECT COUNT(*) FROM trade_agreements WHERE post_id = ?
+                                                        """, Long.class, fixture.postId())));
+                } catch (InterruptedException error) {
+                        Thread.currentThread().interrupt();
+                        fail("동시 동의 테스트 스레드가 중단됐습니다.", error);
+                } finally {
+                        start.countDown();
+                        executor.shutdownNow();
+                }
+        }
+
+        private void assertDuplicateConsentOutcomes(
+                        Future<Attempt> first, Future<Attempt> second) {
+                Attempt[] attempts = new Attempt[2];
+
+                assertAll("두 요청의 실행 결과",
+                                () -> attempts[0] = getDuplicateConsentAttempt(first),
+                                () -> attempts[1] = getDuplicateConsentAttempt(second));
+
+                List<Attempt> successful = List.of(attempts).stream()
+                                .filter(attempt -> attempt.response() != null)
+                                .toList();
+
+                assertEquals(1, successful.size(), "동의 성공은 한 건이어야 합니다.");
+
+                Attempt accepted = successful.getFirst();
+                Attempt rejected = accepted == attempts[0] ? attempts[1] : attempts[0];
+
+                assertTrue(accepted.response().myConsent());
+                assertFalse(accepted.response().agreed());
+                assertEquals(HttpStatus.CONFLICT, rejected.rejection());
+                assertEquals("이미 이 조건에 동의했습니다.", rejected.rejectionReason());
+        }
+
+        private Attempt getDuplicateConsentAttempt(Future<Attempt> future) throws Exception {
+                try {
+                        return future.get(25, TimeUnit.SECONDS);
+                } catch (ExecutionException error) {
+                        for (Throwable cause = error.getCause(); cause != null; cause = cause.getCause()) {
+                                if (cause instanceof SQLException sqlError
+                                                && sqlError.getErrorCode() == 1062
+                                                && sqlError.getMessage() != null
+                                                && sqlError.getMessage()
+                                                                .contains("uk_negotiation_consents_room_company")) {
+                                        throw new AssertionError(
+                                                        "서비스의 중복 동의 409가 발생하지 않고 DB 고유 제약에서 차단됐습니다.",
+                                                        error.getCause());
+                                }
+                        }
+                        throw error;
+                } catch (InterruptedException error) {
+                        Thread.currentThread().interrupt();
+                        throw error;
+                }
+        }
+
         private Attempt consent(Candidate candidate, CountDownLatch ready, CountDownLatch start) {
                 return consent(candidate, candidate.loginId(), candidate.request(), ready, start);
         }
@@ -248,9 +340,9 @@ class ConsentConcurrencyTest {
 
                                 return consentService.consent(loginId, candidate.roomId(), request);
                         });
-                        return new Attempt(candidate, response, null);
+                        return new Attempt(candidate, response, null, null);
                 } catch (ResponseStatusException error) {
-                        return new Attempt(candidate, null, error.getStatusCode());
+                        return new Attempt(candidate, null, error.getStatusCode(), error.getReason());
                 }
         }
 
@@ -277,7 +369,10 @@ class ConsentConcurrencyTest {
         }
 
         private record Attempt(
-                        Candidate candidate, ConsentStateResponse response, HttpStatusCode rejection) {
+                        Candidate candidate,
+                        ConsentStateResponse response,
+                        HttpStatusCode rejection,
+                        String rejectionReason) {
         }
 
         private record AgreementRow(
