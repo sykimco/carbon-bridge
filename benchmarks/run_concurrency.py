@@ -13,6 +13,7 @@ from core.results import ResultWriter, SecretGuard
 from run_consent_experiment import run_tests
 
 CONFIG_PATH = infra.BENCH_DIR / "config" / "concurrency.json"
+SQL_DIR = infra.BENCH_DIR / "sql"
 
 
 def load_config(config_path: Path, iterations: int | None) -> dict:
@@ -42,8 +43,16 @@ def load_config(config_path: Path, iterations: int | None) -> dict:
     return config
 
 
-def run_experiment(config_path: Path, iterations: int | None) -> int:
+def run_experiment(config_path: Path, iterations: int | None, *,
+                   locking: str = "pessimistic", race_window_ms: int = 0,
+                   constraints: str = "on") -> int:
+    if locking not in ("pessimistic", "none") or constraints not in ("on", "off"):
+        raise ValueError("locking must be pessimistic|none and constraints on|off")
     config = load_config(config_path, iterations)
+    config["locking"] = locking
+    config["race_window_ms"] = race_window_ms
+    config["constraints"] = constraints
+    control = locking != "pessimistic" or constraints != "on"
     settings = infra.BenchSettings.load()
     git = environment.git_info()
     started = datetime.now().astimezone()
@@ -60,11 +69,17 @@ def run_experiment(config_path: Path, iterations: int | None) -> int:
         with log_path.open("w", encoding="utf-8") as log:
             log.write(f"Run {run_id}\nStarting shared benchmark DB and acquiring the experiment lock.\n")
             try:
-                gradle_exit = run_tests(settings, regression=False, experiment_env={
+                experiment_env = {
                     "CONCURRENCY_ITERATIONS": str(config["iterations"]),
                     "CONCURRENCY_CONFIG": str(snapshot),
                     "CONCURRENCY_RESULT_DIR": str(staging),
-                }, execution_log=log)
+                    "TRADE_CONCURRENCY_LOCKING": locking,
+                    "TRADE_CONCURRENCY_RACE_WINDOW_MS": str(race_window_ms),
+                }
+                if constraints == "off":
+                    experiment_env["CONCURRENCY_CONSTRAINTS_SQL"] = str(SQL_DIR / "constraints_off.sql")
+                gradle_exit = run_tests(settings, regression=False,
+                                        experiment_env=experiment_env, execution_log=log)
             except Exception as exc:
                 gradle_exit = None
                 error = type(exc).__name__ + ": " + str(exc)
@@ -93,7 +108,8 @@ def run_experiment(config_path: Path, iterations: int | None) -> int:
     observed = (mysql or {}).get("observed_request_sessions", [])
     completed = (gradle_exit == 0 and not invalid_lines and jvm is not None and observed
                  and sum(session["request_transactions"] for session in observed)
-                 == sum(row["requests"] for row in summary) and all(row["valid"] for row in summary)
+                 == sum(row["requests"] for row in summary)
+                 and (control or all(row["valid"] for row in summary))
                  and len(rounds) == sum(row["completed_rounds"] for row in summary))
     status = "completed" if completed else "failed"
     recorded_environment = {"git": git, "host": environment.host_info(), "docker": environment.docker_info(),
@@ -126,9 +142,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--iterations", type=int, help="override the repetition count for each experiment")
+    parser.add_argument("--locking", choices=("pessimistic", "none"), default="pessimistic",
+                        help="합의 처리 잠금 방식. none 이면 대조군")
+    parser.add_argument("--race-window-ms", type=int, default=0,
+                        help="조회와 저장 사이 지연(ms). 경합 재현용")
+    parser.add_argument("--constraints", choices=("on", "off"), default="on",
+                        help="UNIQUE 제약 유지 여부")
     args = parser.parse_args()
+    if args.race_window_ms < 0:
+        parser.error("--race-window-ms must be zero or positive")
     try:
-        return run_experiment(args.config, args.iterations)
+        return run_experiment(args.config, args.iterations, locking=args.locking,
+                              race_window_ms=args.race_window_ms, constraints=args.constraints)
     except (OSError, ValueError, KeyError, RuntimeError) as error:
         parser.error(str(error))
 
