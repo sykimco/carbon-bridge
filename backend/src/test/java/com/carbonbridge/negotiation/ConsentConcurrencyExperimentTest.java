@@ -30,6 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -77,6 +79,13 @@ class ConsentConcurrencyExperimentTest {
         validate(config, iterations);
         Path resultDir = requiredPath("CONCURRENCY_RESULT_DIR");
         Files.createDirectories(resultDir);
+        // 대조군 조건을 먼저 적용하고 기록한다. 기본값은 운영과 같은 pessimistic + 제약 on 이다.
+        String locking = environment.getProperty("trade.concurrency.locking", "PESSIMISTIC");
+        String constraints = applyConstraintScript();
+        json.writeValue(resultDir.resolve("conditions.json").toFile(), Map.of(
+                "locking", locking,
+                "race_window_ms", environment.getProperty("trade.concurrency.race-window-ms", "0"),
+                "constraints", constraints));
         json.writeValue(resultDir.resolve("jvm.json").toFile(), Map.of(
                 "java_version", System.getProperty("java.version"),
                 "java_runtime_version", System.getProperty("java.runtime.version"),
@@ -114,7 +123,38 @@ class ConsentConcurrencyExperimentTest {
             json.writeValue(resultDir.resolve("mysql.json").toFile(),
                     Map.of("observed_request_sessions", sessions));
         }
-        assertEquals(0, invalidRounds, "자세한 실패 결과는 raw_results.jsonl을 확인하세요.");
+        if ("PESSIMISTIC".equalsIgnoreCase(locking)) {
+            assertEquals(0, invalidRounds, "자세한 실패 결과는 raw_results.jsonl을 확인하세요.");
+        } else {
+            // 대조군에서는 어긋난 라운드가 나오는 것이 관찰 대상이므로 실패로 보지 않는다.
+            System.out.println("[control] locking=" + locking
+                    + " constraints=" + constraints + " invalidRounds=" + invalidRounds);
+        }
+    }
+
+    /**
+     * 동시성 대조 실험에서만 UNIQUE 제약을 떼거나 되돌린다.
+     * CONCURRENCY_CONSTRAINTS_SQL 이 비어 있으면 스키마를 건드리지 않는다.
+     */
+    private String applyConstraintScript() throws IOException {
+        String script = System.getenv("CONCURRENCY_CONSTRAINTS_SQL");
+        if (script == null || script.isBlank()) {
+            return "on";
+        }
+        Path path = Path.of(script);
+        if (!Files.isRegularFile(path)) {
+            throw new IOException("제약 스크립트를 찾을 수 없습니다: " + path);
+        }
+        String body = Files.readString(path, StandardCharsets.UTF_8).lines()
+                .filter(line -> !line.strip().startsWith("--"))
+                .collect(Collectors.joining("\n"));
+        for (String statement : body.split(";")) {
+            String sql = statement.strip();
+            if (!sql.isEmpty()) {
+                jdbc.execute(sql);
+            }
+        }
+        return path.getFileName().toString().contains("off") ? "off" : "on";
     }
 
     private RoundResult runRound(TransactionTemplate transactions, Experiment experiment, int iteration) {
