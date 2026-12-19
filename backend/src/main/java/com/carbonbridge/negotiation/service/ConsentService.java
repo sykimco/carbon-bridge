@@ -4,7 +4,6 @@ import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.negotiation.event.NegotiationEvent;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.listing.entity.TradePost;
-import com.carbonbridge.listing.repository.TradePostRepository;
 import com.carbonbridge.negotiation.dto.ConsentRequest;
 import com.carbonbridge.negotiation.dto.ConsentStateResponse;
 import com.carbonbridge.negotiation.entity.NegotiationConsent;
@@ -13,6 +12,7 @@ import com.carbonbridge.negotiation.entity.NegotiationRoom;
 import com.carbonbridge.negotiation.repository.NegotiationConsentRepository;
 import com.carbonbridge.negotiation.repository.NegotiationProposalRepository;
 import com.carbonbridge.negotiation.repository.NegotiationRoomRepository;
+import com.carbonbridge.trade.concurrency.TradeLockStrategy;
 import com.carbonbridge.trade.entity.TradeAgreement;
 import com.carbonbridge.trade.repository.TradeAgreementRepository;
 import com.carbonbridge.notification.NotificationPublisher;
@@ -30,7 +30,7 @@ import java.util.Set;
 @Service
 public class ConsentService {
     private final CompanyRepository companies;
-    private final TradePostRepository posts;
+    private final TradeLockStrategy lockStrategy;
     private final NegotiationRoomRepository rooms;
     private final NegotiationProposalRepository proposals;
     private final TradeAgreementRepository agreements;
@@ -41,7 +41,7 @@ public class ConsentService {
 
     public ConsentService(
             CompanyRepository companies,
-            TradePostRepository posts,
+            TradeLockStrategy lockStrategy,
             NegotiationRoomRepository rooms,
             NegotiationProposalRepository proposals,
             TradeAgreementRepository agreements,
@@ -50,7 +50,7 @@ public class ConsentService {
             EntityManager entityManager,
             NotificationPublisher notifications) {
         this.companies = companies;
-        this.posts = posts;
+        this.lockStrategy = lockStrategy;
         this.rooms = rooms;
         this.proposals = proposals;
         this.agreements = agreements;
@@ -108,10 +108,10 @@ public class ConsentService {
                         HttpStatus.NOT_FOUND, "협의방을 찾을 수 없습니다."));
 
         // 제안 저장과 같은 순서로 잠금을 잡는다.
-        TradePost post = posts.findByIdForUpdate(initial.getPost().getId())
+        TradePost post = lockStrategy.loadPost(initial.getPost().getId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다."));
-        NegotiationRoom room = rooms.findByIdForUpdate(roomId)
+        NegotiationRoom room = lockStrategy.loadRoom(roomId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "협의방을 찾을 수 없습니다."));
         entityManager.refresh(room);
@@ -143,8 +143,8 @@ public class ConsentService {
         }
 
         // 협의방 잠금을 기다리는 동안 커밋된 동의도 조회한다.
-        NegotiationConsent myConsent = consents
-                .findByRoomAndCompanyForUpdate(roomId, me.getId())
+        NegotiationConsent myConsent = lockStrategy
+                .loadConsent(roomId, me.getId())
                 .orElse(null);
         if (myConsent != null && myConsent.matches(mine.getId(), theirs.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 이 조건에 동의했습니다.");
@@ -155,8 +155,8 @@ public class ConsentService {
             myConsent.update(mine, theirs);
         }
 
-        NegotiationConsent otherConsent = consents
-                .findByRoomAndCompanyForUpdate(roomId, other.getId())
+        NegotiationConsent otherConsent = lockStrategy
+                .loadConsent(roomId, other.getId())
                 .orElse(null);
         if (otherConsent == null
                 || !otherConsent.matches(theirs.getId(), mine.getId())) {

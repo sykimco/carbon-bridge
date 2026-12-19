@@ -17,3 +17,10 @@ ai:
     enabled: ${AI_REVIEW_ENABLED:false}
     base-url: ${AI_REVIEW_URL:http://127.0.0.1:8000}
     api-key: ${AI_REVIEW_API_KEY:}
+
+# 합의 처리 잠금 방식. 운영은 pessimistic / 0ms 고정이며
+# 동시성 대조 실험에서만 환경변수로 덮어쓴다.
+trade:
+  concurrency:
+    locking: ${TRADE_CONCURRENCY_LOCKING:pessimistic}
+    race-window-ms: ${TRADE_CONCURRENCY_RACE_WINDOW_MS:0}
