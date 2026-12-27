@@ -24,3 +24,10 @@ trade:
   concurrency:
     locking: ${TRADE_CONCURRENCY_LOCKING:pessimistic}
     race-window-ms: ${TRADE_CONCURRENCY_RACE_WINDOW_MS:0}
+
+# 배출권 시세. 인증키가 없으면 끄고, 화면은 예시 데이터를 보여준다.
+allowance:
+  price:
+    enabled: ${ALLOWANCE_PRICE_ENABLED:false}
+    base-url: ${ALLOWANCE_PRICE_URL:https://apis.data.go.kr/1160100/GetGeneralProductInfoService_V3}
+    service-key: ${ALLOWANCE_PRICE_SERVICE_KEY:}
