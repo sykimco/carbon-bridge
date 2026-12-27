@@ -1,39 +1,21 @@
-import {
-  ChevronDown,
-  CircleHelp,
-  CircleUserRound,
-  LayoutDashboard,
-  LogOut,
-  MessagesSquare,
-  ReceiptText,
-  Search,
-  SquareChartGantt,
-} from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { useLogout } from '../../features/auth/authQueries';
-import { usePrototype } from '../../app/PrototypeContext';
-import { DEMO_COMPANY, getNegotiationParticipants } from '../../shared/negotiationParticipants';
 
 import styles from './Sidebar.module.css';
+
 const navGroups = [
-  {
-    label: '워크스페이스',
-    items: [
-      { path: '/dashboard', label: '대시보드', icon: LayoutDashboard },
-      { path: '/market', label: '거래 마켓', icon: Search },
-      { path: '/my/listings', label: '내 거래 관리', icon: SquareChartGantt },
-      { path: '/negotiations', label: '거래 협의', icon: MessagesSquare },
-      { path: '/trades', label: '거래 내역', icon: ReceiptText },
-    ],
-  },
-  {
-    label: '관리',
-    items: [
-      { path: '/company', label: '기업 정보', icon: CircleUserRound },
-      { path: '/support/guide', label: '고객지원', icon: CircleHelp },
-    ],
-  },
+  [
+    { path: '/dashboard', match: '/dashboard', label: '대시보드' },
+    { path: '/market', match: '/market', label: '거래 마켓' },
+    { path: '/my/listings', match: '/my/listings', label: '내 거래 관리' },
+    { path: '/negotiations', match: '/negotiations', label: '거래 협의' },
+    { path: '/trades', match: '/trades', label: '거래 내역' },
+  ],
+  [
+    { path: '/company', match: '/company', label: '기업 정보' },
+    { path: '/support/guide', match: '/support', label: '고객지원' },
+  ],
 ];
 
 interface SidebarProps {
@@ -42,85 +24,60 @@ interface SidebarProps {
 }
 
 export function Sidebar({ mobileOpen, onCloseMenu }: SidebarProps) {
-  const { pathname: path } = useLocation();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const logoutMutation = useLogout();
-  const { negotiations, listings } = usePrototype();
-  const incomingRequestCount = negotiations.filter((room) => {
-    if (room.status !== '요청 대기') return false;
-    const listing = listings.find((item) => item.id === room.listingId);
-    return listing && getNegotiationParticipants(room, listing).recipient === DEMO_COMPANY;
-  }).length;
-  const select = (next: string) => {
-    navigate(next);
-    onCloseMenu();
-  };
-  const active = (item: string) =>
-    path === item || (item !== '/dashboard' && path.startsWith(item + '/'));
+  const isActive = (match: string) => pathname === match || pathname.startsWith(`${match}/`);
 
   return (
     <>
       <aside className={`${styles.sidebar} ${mobileOpen ? styles.mobileOpen : ''}`}>
-        <button
-          className={styles.brand}
-          onClick={() => select('/dashboard')}
-          aria-label="Carbon Bridge 대시보드"
-        >
-          <span className={styles.brandMark}>
-            C<span>B</span>
-          </span>
-          <span>
-            <strong>Carbon Bridge</strong>
-            <small>거래 워크스페이스</small>
-          </span>
-        </button>
-        <div className={styles.workspace}>
-          <span className={styles.workspaceAvatar}>탄</span>
-          <span>
-            <strong>탄소브릿지 데모기업</strong>
-            <small>기업 인증 완료</small>
-          </span>
-          <ChevronDown size={13} />
-        </div>
+        <Link className={styles.brand} to="/dashboard" onClick={onCloseMenu}>
+          Carbon Bridge
+        </Link>
         <nav className={styles.nav} aria-label="주 메뉴">
-          {navGroups.map((group) => (
-            <div className={styles.group} key={group.label}>
-              <div className={styles.groupLabel}>{group.label}</div>
-              {group.items.map((item) => (
-                <button
+          {navGroups.map((items) => (
+            <div className={styles.group} key={items[0].path}>
+              {items.map((item) => (
+                <Link
                   key={item.path}
-                  className={`${styles.navItem} ${active(item.path) ? styles.active : ''}`}
-                  onClick={() => select(item.path)}
+                  to={item.path}
+                  className={`${styles.navItem} ${isActive(item.match) ? styles.active : ''}`}
+                  aria-current={isActive(item.match) ? 'page' : undefined}
+                  onClick={onCloseMenu}
                 >
-                  <item.icon size={15} strokeWidth={1.7} />
-                  <span>{item.label}</span>
-                  {item.path === '/negotiations' && incomingRequestCount > 0 && (
-                    <i>{incomingRequestCount}</i>
-                  )}
-                </button>
+                  {item.label}
+                </Link>
               ))}
             </div>
           ))}
         </nav>
         <div className={styles.sidebarBottom}>
           <button
+            type="button"
             className={styles.navItem}
-            onClick={() => logoutMutation.mutate(undefined, { onSuccess: () => select('/login') })}
+            onClick={() =>
+              logoutMutation.mutate(undefined, {
+                onSuccess: () => {
+                  navigate('/login');
+                  onCloseMenu();
+                },
+              })
+            }
             disabled={logoutMutation.isPending}
           >
-            <LogOut size={15} strokeWidth={1.7} />
-            <span>로그아웃</span>
+            로그아웃
           </button>
-          {logoutMutation.isError && <p role="alert">로그아웃에 실패했습니다. 다시 시도해 주세요.</p>}
-          <div className={styles.demoNote}>
-            INTERACTIVE PROTOTYPE <span>v0.1</span>
-          </div>
+          {logoutMutation.isError && (
+            <p role="alert">로그아웃에 실패했습니다. 다시 시도해 주세요.</p>
+          )}
         </div>
       </aside>
       {mobileOpen && (
         <button
+          type="button"
           className={styles.mobileScrim}
-          onClick={() => onCloseMenu()}
+          onClick={onCloseMenu}
           aria-label="메뉴 닫기"
         />
       )}

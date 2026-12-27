@@ -34,3 +34,11 @@
   background: #f0edfa;
   border-color: #e3def6;
 }
+.buy {
+  color: var(--color-buy);
+  background: var(--color-buy-soft);
+}
+.sell {
+  color: var(--color-sell);
+  background: var(--color-sell-soft);
+}

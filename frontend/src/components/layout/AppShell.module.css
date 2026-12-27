@@ -1,4 +1,6 @@
+/* --design-zoom: 셸의 zoom을 상쇄해 1440px 이하에서는 지정한 px 그대로, 그보다 넓으면 함께 커진다. */
 .shell {
+  --design-zoom: calc(max(1, var(--shell-scale, 1) / 1.35) / var(--shell-scale, 1));
   display: flex;
   min-height: 100vh;
 }

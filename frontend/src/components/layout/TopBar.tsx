@@ -6,18 +6,24 @@ import {
   useUnreadNotifications,
 } from '../../features/notifications/notificationQueries';
 import type { NotificationItem } from '../../features/notifications/notificationApi';
-import { Bell, ChevronDown, ListFilter, Search, X } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Bell, ListFilter } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { useMyCompany } from '../../features/company/companyQueries';
 import styles from './TopBar.module.css';
+
+function notificationTime(createdAt: string) {
+  const date = new Date(createdAt);
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })
+    : date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+}
 
 interface TopBarProps {
   onOpenMenu: () => void;
 }
 
 export function TopBar({ onOpenMenu }: TopBarProps) {
-  const { pathname: path } = useLocation();
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
   const [search, setSearch] = useState('');
@@ -80,104 +86,94 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
 
   return (
     <header className={styles.header}>
-      <div className={styles.crumb}>
-        <button className={styles.menuButton} onClick={() => onOpenMenu()}>
-          <ListFilter size={18} />
-        </button>
-        <span>Workspace</span>
-        <b>/</b>
-        <strong>
-          {path.startsWith('/admin')
-            ? '관리자'
-            : path.startsWith('/market')
-              ? '거래 마켓'
-              : path.startsWith('/negotiations')
-                ? '거래 협의'
-                : path.startsWith('/trades')
-                  ? '거래 내역'
-                  : path.startsWith('/my')
-                    ? '내 거래 관리'
-                    : path.startsWith('/company')
-                      ? '기업 정보'
-                      : path.startsWith('/support')
-                        ? '고객지원'
-                        : '대시보드'}
-        </strong>
-      </div>
-      <div className={styles.headerTools}>
-        <form
-          className={styles.topSearch}
-          onSubmit={(e) => {
-            e.preventDefault();
-            navigate(`/market?q=${encodeURIComponent(search)}`);
-          }}
-        >
-          <Search size={13} />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="거래 매물 검색..."
-            aria-label="거래 매물 검색"
-          />
-          <kbd>↵</kbd>
-        </form>
+      <button
+        type="button"
+        className={styles.menuButton}
+        onClick={onOpenMenu}
+        aria-label="메뉴 열기"
+      >
+        <ListFilter size={20} />
+      </button>
+      <form
+        className={styles.search}
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          navigate(`/market?q=${encodeURIComponent(search)}`);
+        }}
+      >
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="기업명, 매물 검색"
+          aria-label="거래 매물 검색"
+        />
+      </form>
+      <div className={styles.tools}>
         <div className={styles.notificationWrap}>
           <button
-            className={styles.iconButton}
+            type="button"
+            className={styles.bell}
             onClick={() => setShowNotifications(!showNotifications)}
-            aria-label="알림"
+            aria-expanded={showNotifications}
+            aria-label={notifications.length ? `알림, 새 알림 ${notifications.length}개` : '알림'}
           >
-            <Bell size={17} />
-            {notifications.length > 0 && <em />}
+            <Bell size={20} strokeWidth={1.8} />
+            {notifications.length > 0 && (
+              <em>{notifications.length > 99 ? '99+' : notifications.length}</em>
+            )}
           </button>
           {showNotifications && (
-            <div className={styles.notificationPanel}>
+            <section className={styles.panel} aria-label="알림">
               <div className={styles.panelTitle}>
                 <strong>알림</strong>
-                <button onClick={() => setShowNotifications(false)} aria-label="닫기">
-                  <X size={14} />
+                <button
+                  type="button"
+                  disabled={markAll.isPending || notifications.length === 0}
+                  onClick={() => markAll.mutate()}
+                >
+                  모두 읽음
                 </button>
               </div>
-              {notificationsPending ? (
-                <p>알림을 불러오는 중...</p>
-              ) : notificationsError ? (
-                <p role="alert">알림을 불러오지 못했습니다.</p>
-              ) : notifications.length ? (
-                notifications.map((item) => (
-                  <button
-                    key={item.id}
-                    className={styles.notificationItem}
-                    disabled={markOne.isPending}
-                    onClick={() => openNotification(item)}
-                  >
-                    <strong>{item.companyName}</strong>
-                    <span>{item.text}</span>
-                  </button>
-                ))
-              ) : (
-                <p>새 알림이 없습니다.</p>
-              )}
-              {(markOne.isError || markAll.isError) && (
-                <p role="alert">알림을 읽음 처리하지 못했습니다.</p>
-              )}
-              <button
-                className={styles.readAll}
-                disabled={markAll.isPending || notifications.length === 0}
-                onClick={() => markAll.mutate()}
-              >
-                모두 읽음 처리
-              </button>
-            </div>
+              <div className={styles.panelList}>
+                {(markOne.isError || markAll.isError) && (
+                  <p role="alert">알림을 읽음 처리하지 못했습니다.</p>
+                )}
+                {notificationsPending ? (
+                  <p>알림을 불러오는 중...</p>
+                ) : notificationsError ? (
+                  <p role="alert">알림을 불러오지 못했습니다.</p>
+                ) : notifications.length ? (
+                  notifications.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      className={styles.notification}
+                      disabled={markOne.isPending}
+                      onClick={() => openNotification(item)}
+                    >
+                      <span>
+                        <strong>{item.companyName}</strong>
+                        <time dateTime={item.createdAt}>{notificationTime(item.createdAt)}</time>
+                      </span>
+                      {item.text}
+                    </button>
+                  ))
+                ) : (
+                  <p>새 알림이 없습니다.</p>
+                )}
+              </div>
+            </section>
           )}
         </div>
-        <button className={styles.profile} onClick={() => navigate('/company')}>
-          <span>{managerInitial}</span>
+        <Link className={styles.profile} to="/company" aria-label={`기업 정보, ${managerName}`}>
+          <span aria-hidden="true">{managerInitial}</span>
           <div>
             <strong>{managerName}</strong>
-            <small>거래 담당자</small>
+            <small>{company?.companyName}</small>
           </div>
-          <ChevronDown size={12} />
-        </button>
+        </Link>
       </div>
     </header>
   );

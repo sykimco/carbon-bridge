@@ -102,7 +102,7 @@ export function ListingDetailPage() {
             <CardHeader
               title="거래 조건"
               action={
-                <Badge tone={listing.side === 'SELL' ? 'red' : 'green'}>
+                <Badge tone={listing.side === 'SELL' ? 'sell' : 'buy'}>
                   {listing.side === 'SELL' ? '매도' : '매수'}
                 </Badge>
               }

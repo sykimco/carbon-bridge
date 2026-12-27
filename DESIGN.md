@@ -2,20 +2,27 @@
 name: Carbon Bridge (카본브릿지)
 description: 탄소배출권 거래 업무를 위한 차분한 데이터 중심 화면; 밝은 바탕, 가는 경계선, 절제된 녹색 신호
 colors:
-  bg: "#fcfbfc"
-  surface: "#fcfbfc"
+  bg: "#f6f8f6"
+  surface: "#ffffff"
   surface-white: "#ffffff"
-  surface-subtle: "#fafafa"
-  text: "#242424"
-  text-strong: "#303330"
-  muted: "#858585"
-  border: "#e2e1e0"
-  border-subtle: "#eceeeb"
-  grid: "#d4d4d2"
-  accent: "#282b29"
-  accent-soft: "#f0f1ef"
-  income: "#4eaa75"
-  expense: "#d8777b"
+  surface-subtle: "#f6f8f6"
+  text: "#1c211e"
+  text-strong: "#1c211e"
+  muted: "#4f5852"
+  border: "#dce1dd"
+  border-subtle: "#e9ece9"
+  border-strong: "#c3cbc5"
+  border-input: "#87928a"
+  accent: "#1f4d3a"
+  accent-hover: "#183d2e"
+  accent-soft: "#e8f0eb"
+  match: "#1f6b45"
+  gap: "#8a5200"
+  gap-soft: "#fbf1df"
+  buy: "#b03427"
+  buy-soft: "#fbecea"
+  sell: "#1f56a0"
+  sell-soft: "#e9f0fa"
 typography:
   family: "Inter, Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
   page-title: "21px / 700 / 1.2"
@@ -26,8 +33,8 @@ rounded:
   shared-control: "2px"
   shared-card: "0"
 layout:
-  sidebar: "218px desktop; 190px at <=900px; off-canvas at <=680px"
-  topbar: "45px (effective rule in current CSS); 54px at <=680px"
+  sidebar: "208px desktop; 184px at <=900px; 240px off-canvas at <=680px"
+  topbar: "64px desktop; 60px at <=680px"
   content-max-width: "1540px"
   content-padding: "15px desktop; 12px at <=900px; 11px at <=680px"
 components:
@@ -64,11 +71,11 @@ components:
 
 CSS 변수의 원본은 `variables.css`다. 새 공통 색상은 이곳에 의미가 드러나는 이름으로 추가한다. 화면별 CSS에 이미 있는 직접 입력 색상은 현재 구현의 일부이며, 해당 화면을 손볼 때 공통 역할과 일치하는 값부터 변수로 정리한다.
 
-- **배경과 표면**: `--color-bg`와 `--color-surface`는 `#fcfbfc`다. 흰 입력 영역과 떠 있는 패널에는 `--color-surface-white`, 낮은 강조 영역에는 `--color-surface-subtle`을 쓴다.
+- **배경과 표면**: 페이지 바탕 `--color-bg`는 옅은 녹회색 `#f6f8f6`, 카드와 사이드바의 `--color-surface`는 흰색이다. 표 머리글과 hover처럼 낮은 강조 영역에는 `--color-surface-subtle`을 쓴다.
 - **글자**: 본문은 `--color-text`, 더 강한 제목은 `--color-text-strong`을 쓴다. `--color-muted`는 보조 설명용이다. 작은 글자의 실제 대비는 배경과 함께 확인한다.
-- **경계**: 일반 구획은 `--color-border`, 표의 얕은 구분은 `--color-border-subtle`, 차트 격자는 `--color-grid`를 쓴다.
-- **주요 동작**: `--color-accent`는 거의 검정에 가까운 녹색 회색이다. 공통 기본 버튼의 채움색과 입력 포커스 테두리에 쓰인다. `--color-accent-soft`는 포커스 링 등에 쓴다.
-- **의미 색**: `--color-income`, `--color-expense`와 배지의 green, red, amber, purple은 수치나 상태의 의미에 맞춰 쓴다. 배지 색은 `Ui.module.css`에 정의되어 있다. 색을 다른 뜻으로 재사용할 때에는 새 의미를 먼저 정의한다.
+- **경계**: 일반 구획은 `--color-border`, 표의 얕은 구분은 `--color-border-subtle`, 보조 버튼은 `--color-border-strong`, 입력 테두리는 `--color-border-input`을 쓴다.
+- **주요 동작**: `--color-accent`는 짙은 녹색 `#1f4d3a`다. 공통 기본 버튼의 채움색, 입력 포커스 테두리, 현재 메뉴 글자에 쓰인다. hover에는 `--color-accent-hover`, 현재 메뉴 배경과 포커스 링에는 `--color-accent-soft`를 쓴다.
+- **의미 색**: 매수는 `--color-buy`(빨강), 매도는 `--color-sell`(파랑)이며 배지의 `buy`, `sell` tone으로 표시한다. `--color-match`는 조건 일치, `--color-gap`은 조건 차이를 나타내며 대시보드에 적용되어 있다. 배지의 green, red, amber, purple은 상태의 의미에 맞춰 쓴다. 배지 색은 `Ui.module.css`에 정의되어 있다. 색을 다른 뜻으로 재사용할 때에는 새 의미를 먼저 정의한다.
 
 ### 권장 규칙
 
@@ -90,7 +97,7 @@ CSS 변수의 원본은 `variables.css`다. 새 공통 색상은 이곳에 의�
 
 공통 카드는 1px 테두리와 헤더 구분선을 가진 평평한 표면이다. `--shadow-popover`는 알림 패널과 모바일 사이드바처럼 본문 위에 뜨는 요소에 사용한다. 공통 버튼과 입력의 모서리는 2px로 거의 직각에 가깝다. 둥근 카드, 큰 그림자, 두꺼운 테두리를 새 화면의 기본 장식으로 추가하지 않는다.
 
-사이드바 너비는 기본 218px, 900px 이하 190px이다. 680px 이하에서는 메뉴 버튼과 가림막을 사용한다. 공통 본문 CSS에는 뒤쪽에 같은 선택자의 재정의가 있으므로 **최종 적용값**인 데스크톱 15px, 900px 이하 12px, 680px 이하 11px을 기준으로 한다. 화면별 표처럼 폭이 필요한 내용은 가로 스크롤 또는 모바일 전용 배치를 설계한다.
+사이드바 너비는 기본 208px, 900px 이하 184px이다. 680px 이하에서는 240px 폭으로 화면 밖에 두고 메뉴 버튼과 가림막을 사용한다. 메뉴는 아이콘 없이 14px 글자와 44px 높이를 쓰고, 현재 메뉴는 `--color-accent-soft` 배경으로 표시한다. 사이드바, 위쪽 바, 대시보드는 `--design-zoom`으로 화면 틀의 `zoom`을 상쇄하므로 1440px 이하에서는 지정한 px 그대로 보인다. 다른 화면을 새 글자 크기로 바꿀 때도 최상위 요소에 `zoom: var(--design-zoom, 1)`을 쓴다. 위쪽 바에는 검색, 알림, 프로필을 둔다. 공통 본문 CSS에는 뒤쪽에 같은 선택자의 재정의가 있으므로 **최종 적용값**인 데스크톱 15px, 900px 이하 12px, 680px 이하 11px을 기준으로 한다. 화면별 표처럼 폭이 필요한 내용은 가로 스크롤 또는 모바일 전용 배치를 설계한다.
 
 ## Components
 
@@ -104,7 +111,7 @@ CSS 변수의 원본은 `variables.css`다. 새 공통 색상은 이곳에 의�
 
 ### Cards, badges and empty states
 
-`Card`와 `CardHeader`는 경계가 있는 정보 묶음에 사용한다. 중첩 카드는 기본 패턴으로 쓰지 않는다. `Badge`의 tone은 `neutral`, `green`, `red`, `amber`, `purple`이다. 상태의 뜻은 문구로도 표시한다. 결과가 없을 때는 `EmptyState`처럼 제목, 이유 또는 안내, 가능한 다음 동작을 보여 준다.
+`Card`와 `CardHeader`는 경계가 있는 정보 묶음에 사용한다. 중첩 카드는 기본 패턴으로 쓰지 않는다. `Badge`의 tone은 `neutral`, `green`, `red`, `amber`, `purple`, `buy`, `sell`이다. 상태의 뜻은 문구로도 표시한다. 결과가 없을 때는 `EmptyState`처럼 제목, 이유 또는 안내, 가능한 다음 동작을 보여 준다.
 
 ### Tables and data
 

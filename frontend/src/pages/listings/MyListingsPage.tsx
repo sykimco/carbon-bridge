@@ -68,7 +68,7 @@ export default function MyListingsPage() {
                       </small>
                     </td>
                     <td>
-                      <Badge tone={item.side === 'SELL' ? 'red' : 'green'}>
+                      <Badge tone={item.side === 'SELL' ? 'sell' : 'buy'}>
                         {item.side === 'SELL' ? '매도' : '매수'}
                       </Badge>
                     </td>

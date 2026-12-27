@@ -31,6 +31,7 @@ export function AppShell() {
   const scale = viewport.width < 1067 ? 1 : Math.min(viewport.width / 1067, 1.75);
   const shellStyle = {
     zoom: scale,
+    '--shell-scale': scale,
     '--shell-height': `${viewport.height / scale}px`,
   } as CSSProperties;
 

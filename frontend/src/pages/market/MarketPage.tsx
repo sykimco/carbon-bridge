@@ -187,7 +187,7 @@ export function MarketPage() {
                 {filtered.map((item) => (
                   <tr key={item.id} onClick={() => navigate(`/market/${item.id}`)}>
                     <td>
-                      <Badge tone={item.side === 'SELL' ? 'red' : 'green'}>{item.side === 'SELL' ? '매도' : '매수'}</Badge>
+                      <Badge tone={item.side === 'SELL' ? 'sell' : 'buy'}>{item.side === 'SELL' ? '매도' : '매수'}</Badge>
                     </td>
                     <td>
                       <strong>{item.title}</strong>

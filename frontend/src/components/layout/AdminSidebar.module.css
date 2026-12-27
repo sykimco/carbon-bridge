@@ -1,10 +1,6 @@
-.adminSidebar {
-  background: #f8faf8;
-}
-
-.previewNote {
-  margin: 0 9px 8px;
-  color: #708879;
-  font-size: 8px;
-  line-height: 1.5;
+.role {
+  display: block;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
 }
