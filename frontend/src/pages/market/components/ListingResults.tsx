@@ -1,0 +1,114 @@
+import { Link } from 'react-router-dom';
+
+import type { ListingResponse } from '../../../features/listings/listingApi';
+import { useMyNegotiations } from '../../../features/negotiations/negotiationQueries';
+import { amount, won } from '../../../shared/mockData';
+import { productCode } from '../marketFilters';
+import type { ClosingPrices } from '../useClosingPrices';
+
+import { PriceGap } from './PriceGap';
+import styles from './ListingResults.module.css';
+
+interface ListingResultsProps {
+  listings: ListingResponse[];
+  closingPrices: ClosingPrices;
+}
+
+type MyStatus = '협의 중' | '수락 대기';
+
+export function ListingResults({ listings, closingPrices }: ListingResultsProps) {
+  const { data: negotiations = [] } = useMyNegotiations();
+  const myStatus = new Map<number, MyStatus>();
+  negotiations.forEach(({ listingId, requester, status }) => {
+    if (requester && status === 'ACTIVE') myStatus.set(listingId, '협의 중');
+    if (requester && status === 'PENDING') myStatus.set(listingId, '수락 대기');
+  });
+
+  const rows = listings.map((listing) => ({
+    listing,
+    code: productCode(listing.vintageYear),
+    sideLabel: listing.side === 'SELL' ? '매도' : '매수',
+    sideClass: listing.side === 'SELL' ? styles.sell : styles.buy,
+    date: new Date(listing.createdAt).toLocaleDateString('ko-KR', {
+      month: 'long',
+      day: 'numeric',
+    }),
+    status: myStatus.get(listing.id),
+    closing: closingPrices.get(productCode(listing.vintageYear))?.closingPrice,
+  }));
+  const statusBadge = (status: MyStatus | undefined) =>
+    status && (
+      <span className={status === '협의 중' ? styles.active : styles.waiting}>{status}</span>
+    );
+
+  return (
+    <>
+      <div className={`${styles.tableWrap} u-scroll-x`}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">구분</th>
+              <th scope="col">매물</th>
+              <th scope="col">등록 기업</th>
+              <th scope="col">수량(t)</th>
+              <th scope="col">
+                {closingPrices.size ? '희망 단가(원) / 종가 대비' : '희망 단가(원)'}
+              </th>
+              <th scope="col">총액(원)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ listing, code, sideLabel, sideClass, date, status, closing }) => (
+              <tr key={listing.id}>
+                <td className={sideClass}>{sideLabel}</td>
+                <th scope="row">
+                  <Link to={`/market/${listing.id}`}>{listing.title}</Link>
+                  {statusBadge(status)}
+                  <small>
+                    {code} · {date}
+                  </small>
+                </th>
+                <td>
+                  {listing.companyName}
+                  {listing.companyVerificationStatus === 'APPROVED' && <small>신원 인증</small>}
+                </td>
+                <td>{amount(listing.quantity)}</td>
+                <td>
+                  <strong>{amount(listing.unitPrice)}</strong>
+                  <PriceGap price={listing.unitPrice} closingPrice={closing} />
+                </td>
+                <td>{amount(listing.quantity * listing.unitPrice)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul className={styles.cards}>
+        {rows.map(({ listing, code, sideLabel, sideClass, date, status, closing }) => (
+          <li key={listing.id}>
+            <Link to={`/market/${listing.id}`}>
+              <span className={styles.cardMeta}>
+                <span>
+                  <b className={sideClass}>{sideLabel}</b> {code} · {date}
+                </span>
+                {statusBadge(status)}
+              </span>
+              <strong className={styles.cardTitle}>{listing.title}</strong>
+              <span className={styles.cardTerms}>
+                <span>
+                  <strong>{won(listing.unitPrice)}</strong>
+                  <PriceGap price={listing.unitPrice} closingPrice={closing} />
+                </span>
+                <span>
+                  <b>{amount(listing.quantity)} t</b>
+                  {listing.companyName}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

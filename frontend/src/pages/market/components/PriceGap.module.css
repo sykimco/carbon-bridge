@@ -1,0 +1,12 @@
+.gap {
+  display: block;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.up {
+  color: var(--color-buy);
+}
+.down {
+  color: var(--color-sell);
+}
