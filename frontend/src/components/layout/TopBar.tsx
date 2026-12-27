@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRealtimeNotifications } from '../../features/notifications/useRealtimeNotifications';
 import {
   useMarkAllNotificationsRead,
@@ -7,7 +7,7 @@ import {
 } from '../../features/notifications/notificationQueries';
 import type { NotificationItem } from '../../features/notifications/notificationApi';
 import { Bell, ListFilter } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { useMyCompany } from '../../features/company/companyQueries';
 import styles from './TopBar.module.css';
@@ -26,7 +26,12 @@ interface TopBarProps {
 export function TopBar({ onOpenMenu }: TopBarProps) {
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const marketQuery = searchParams.get('q') ?? '';
+  const [search, setSearch] = useState(marketQuery);
+
+  // 마켓에서 검색 조건을 지우면 위쪽 검색창도 함께 비운다.
+  useEffect(() => setSearch(marketQuery), [marketQuery]);
 
   const {data: company, isPending, isError} = useMyCompany();
   const {
@@ -99,7 +104,7 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
         role="search"
         onSubmit={(event) => {
           event.preventDefault();
-          navigate(`/market?q=${encodeURIComponent(search)}`);
+          navigate(search.trim() ? `/market?q=${encodeURIComponent(search.trim())}` : '/market');
         }}
       >
         <input
