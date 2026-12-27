@@ -135,6 +135,17 @@ docker compose exec -T backend printenv AI_REVIEW_ENABLED
 
 설정을 켠 뒤 피신고자 발언이 있는 협의방에서 새 신고를 접수하고, 관리자 **신고 관리 → 신고 상세**에서 결과를 확인합니다. 분석을 켜기 전에 접수된 신고는 자동으로 분석되지 않습니다. 추론 오류는 `docker compose --profile ai logs backend ai-review`로 확인할 수 있습니다. 로컬 `.env`, 학습 원본, 모델 파일과 평가 산출물은 로컬에서 관리합니다.
 
+#### 모델을 포함한 이미지 사용
+
+모델을 준비한 PC에서 패키지 이미지를 빌드하고 실행합니다.
+
+```powershell
+docker build --target packaged -t carbon-bridge-ai-review:model-v0.2 ./ai-review
+docker compose -f compose.yaml -f compose.ai-image.yaml --profile ai up -d backend ai-review
+```
+
+팀 레지스트리에 게시한 이미지를 사용할 때는 `AI_REVIEW_IMAGE`를 버전 태그가 포함된 이미지 주소로 설정하고, 같은 Compose 명령을 실행합니다. 비공개 레지스트리는 먼저 Docker에서 로그인합니다. 각 개발 PC의 `.env`에 `AI_REVIEW_ENABLED=true`와 자체 `AI_REVIEW_API_KEY`를 설정합니다.
+
 ### 자주 쓰는 Docker 명령
 
 프로젝트 루트에서 실행합니다.

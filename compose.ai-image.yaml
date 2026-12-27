@@ -1,0 +1,5 @@
+services:
+  ai-review:
+    build: !reset null
+    image: ${AI_REVIEW_IMAGE:-carbon-bridge-ai-review:model-v0.2}
+    volumes: !reset []

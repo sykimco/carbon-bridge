@@ -36,7 +36,9 @@ services:
         condition: service_healthy
         
   ai-review:
-    build: ./ai-review
+    build:
+      context: ./ai-review
+      target: runtime
     profiles: ["ai"]
     environment:
       AI_REVIEW_API_KEY: ${AI_REVIEW_API_KEY:-}

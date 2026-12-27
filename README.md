@@ -69,13 +69,19 @@ Vite는 `/api`와 `/ws` 요청을 Spring Boot로 전달합니다.
 
 #### AI 신고 분석도 함께 실행하기
 
-1. 직접 학습한 모델 `ai-review/models/v0.2/exp002_context.joblib`을 준비합니다. 학습 및 평가 과정은 [AI 실험 문서](ai-review/README.md)에 있습니다.
+1. 로컬 모델로 실행하려면 `ai-review/models/v0.2/exp002_context.joblib`을 준비합니다. 학습 및 평가 과정은 [AI 실험 문서](ai-review/README.md)에 있습니다.
 2. 루트 `.env`에 직접 생성한 `AI_REVIEW_API_KEY`와 `AI_REVIEW_ENABLED=true`를 설정합니다. API 키는 Spring Boot와 FastAPI가 내부 통신에 함께 사용합니다.
 3. 프로젝트 루트에서 아래 명령을 실행하고 `ai-review`가 `healthy`인지 확인합니다. AI 처리 대상은 기능을 켠 뒤 접수된 신고입니다.
 
 ```powershell
 docker compose --profile ai up --build -d backend ai-review
 docker compose --profile ai ps
+```
+
+모델이 포함된 Docker 이미지가 있다면, 루트 `.env`에 `AI_REVIEW_IMAGE`로 이미지 주소와 버전 태그를 지정하고 아래 명령으로 실행합니다. 이 방식은 이미지에 들어 있는 모델을 사용합니다. [이미지 빌드 및 설정](CONTRIBUTING.md#모델을-포함한-이미지-사용)
+
+```powershell
+docker compose -f compose.yaml -f compose.ai-image.yaml --profile ai up -d backend ai-review
 ```
 
 ### 빌드 및 테스트

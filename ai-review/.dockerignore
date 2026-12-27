@@ -2,7 +2,10 @@
 **/__pycache__/
 **/*.pyc
 data/
-models/
+models/*
+!models/v0.2/
+models/v0.2/*
+!models/v0.2/exp002_context.joblib
 reports/
 .env
 .env.*
