@@ -47,6 +47,16 @@ export function useRealtimeNotifications(enabled: boolean) {
                 });
               }
 
+              // 대시보드와 협의방이 보는 최신 제안·동의 상태를 갱신한다.
+              if (
+                notification.roomId !== null &&
+                (notification.type === 'PROPOSAL_SUBMITTED' || notification.type === 'CONSENT_GIVEN')
+              ) {
+                void queryClient.invalidateQueries({
+                  queryKey: [...negotiationKeys.all, notification.roomId],
+                });
+              }
+
               if (notification.type === 'INQUIRY_ANSWERED') {
                 void queryClient.invalidateQueries({ queryKey: inquiryKeys.mine });
                 if (notification.inquiryId !== null) {
