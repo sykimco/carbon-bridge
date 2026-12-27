@@ -1,0 +1,96 @@
+.heading {
+  padding: 16px 24px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.heading a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: right;
+}
+.table th,
+.table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.table thead th {
+  padding-block: 11px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.table tbody tr {
+  cursor: default;
+}
+.table tbody tr:hover {
+  background: var(--color-surface-subtle);
+}
+.table tr > :first-child {
+  padding-left: 24px;
+}
+.table tr > :last-child {
+  padding-right: 24px;
+}
+.table tr > :nth-child(-n + 2) {
+  text-align: left;
+}
+.table a {
+  font-size: 15px;
+  font-weight: 600;
+}
+.table a:hover {
+  text-decoration: underline;
+}
+.table small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.table strong {
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.table .buy,
+.table .sell {
+  font-weight: 600;
+}
+.table .buy {
+  color: var(--color-buy);
+}
+.table .sell {
+  color: var(--color-sell);
+}
+.table .match {
+  color: var(--color-match);
+}
+.table .gap {
+  color: var(--color-gap);
+}
+.message {
+  margin: 0;
+  padding: 24px;
+  color: var(--color-muted);
+}
