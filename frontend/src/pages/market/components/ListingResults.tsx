@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import { VerifiedMark } from '../../../components/ui/VerifiedMark';
 import type { ListingResponse } from '../../../features/listings/listingApi';
 import { useMyNegotiations } from '../../../features/negotiations/negotiationQueries';
 import { amount, won } from '../../../shared/mockData';
@@ -69,7 +70,10 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
                   {statusBadge(status)}
                   <small>{date}</small>
                 </th>
-                <td>{listing.companyName}</td>
+                <td>
+                  {listing.companyName}
+                  {listing.companyVerificationStatus === 'APPROVED' && <VerifiedMark />}
+                </td>
                 <td>{amount(listing.quantity)}</td>
                 <td>
                   <strong>{amount(listing.unitPrice)}</strong>
@@ -104,7 +108,10 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
                 </span>
                 <span>
                   <b>{amount(listing.quantity)} t</b>
-                  {listing.companyName}
+                  <span>
+                    {listing.companyName}
+                    {listing.companyVerificationStatus === 'APPROVED' && <VerifiedMark />}
+                  </span>
                 </span>
               </span>
             </Link>

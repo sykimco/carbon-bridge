@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+import type { VerificationStatus } from '../company/verificationStatus';
+
 export interface CreateListingRequest {
   side: 'BUY' | 'SELL';
   title: string;
@@ -23,7 +25,7 @@ export interface ListingResponse {
   unitPrice: number;
   description: string;
   companyName: string;
-  companyVerificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  companyVerificationStatus: VerificationStatus;
   status: 'OPEN' | 'CLOSED';
   visibility: 'PUBLIC' | 'HIDDEN';
   moderationReason: string | null;

@@ -17,12 +17,10 @@
   font-weight: 600;
 }
 .company strong {
-  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 16px;
   font-weight: 600;
-}
-.company div span {
-  color: var(--color-muted);
 }
 .body {
   padding: 20px;
