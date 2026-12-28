@@ -1,0 +1,12 @@
+p.warning {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--color-gap-soft);
+  color: var(--color-gap);
+  font-weight: 600;
+}
+button.confirm,
+button.confirm:hover {
+  background: var(--color-buy);
+  border-color: var(--color-buy);
+}

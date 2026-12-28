@@ -1,0 +1,55 @@
+.root {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+}
+/* 열린 메뉴가 아래 행의 버튼에 가려지지 않게 한다. */
+.opened {
+  z-index: 5;
+}
+.trigger {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+}
+.trigger:hover,
+.opened .trigger {
+  background: var(--color-accent-soft);
+}
+.menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 132px;
+  padding: 6px 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-popover);
+}
+.menu button {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  display: block;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 14px;
+  text-align: left;
+}
+.menu button:hover {
+  background: var(--color-surface-subtle);
+}
+.menu .delete {
+  color: var(--color-buy);
+}
+.root button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
