@@ -51,8 +51,7 @@ export function useAnswerInquiry() {
   return useMutation({
     mutationFn: ({ id, body }: { id: number; body: string }) =>
       answerInquiry(id, body),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: inquiryKeys.admin });
-    },
+    // 목록을 다시 받을 때까지 기다려 답변이 화면에 붙은 뒤 끝난다.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: inquiryKeys.admin }),
   });
 }

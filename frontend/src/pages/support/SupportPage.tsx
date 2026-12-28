@@ -1,64 +1,47 @@
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
-import { Button } from '../../components/ui/Button';
-import { PageHeading } from '../../components/ui/PageHeading';
-import {
-  SupportFaq,
-  SupportGuide,
-  SupportInquiries,
-  SupportNotices,
-} from './components/SupportSections';
+import { NoticeList, SupportFaq, SupportInquiries } from './components/SupportLists';
+import { SupportGuide } from './components/SupportSections';
 
 import styles from './SupportPage.module.css';
 
 const tabs = [
   { path: '/support/guide', label: '이용 안내' },
-  { path: '/support/faq', label: 'FAQ' },
+  { path: '/support/faq', label: '자주 묻는 질문' },
   { path: '/support/notices', label: '공지사항' },
   { path: '/support/inquiries', label: '내 문의' },
 ];
 
 export function SupportPage() {
-  const { pathname: section } = useLocation();
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { pathname } = useLocation();
 
   return (
     <>
-      <PageHeading
-        eyebrow="SUPPORT"
-        title="고객지원"
-        description="서비스 이용 방법과 공지사항, 문의 내역을 확인하세요."
-        action={
-          section.startsWith('/support/inquiries') ? (
-            <Button onClick={() => navigate('/support/inquiries/new')}>
-              <Plus size={13} /> 문의 작성
-            </Button>
-          ) : undefined
-        }
-      />
-      <div className={styles.tabs}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.path}
-            className={section.startsWith(tab.path) ? styles.active : ''}
-            onClick={() => navigate(tab.path)}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className={styles.page}>
+        <header className={styles.heading}>
+          <h1>고객지원</h1>
+          <Link className={styles.write} to="/support/inquiries/new">
+            문의하기
+          </Link>
+        </header>
+        <div className={styles.card}>
+          <nav className={styles.tabs} aria-label="고객지원 메뉴">
+            {tabs.map((tab) => (
+              <Link
+                key={tab.path}
+                to={tab.path}
+                aria-current={pathname === tab.path ? 'page' : undefined}
+              >
+                {tab.label}
+              </Link>
+            ))}
+          </nav>
+          {pathname === '/support/faq' && <SupportFaq />}
+          {pathname === '/support/notices' && <NoticeList basePath="/support/notices" />}
+          {pathname === '/support/inquiries' && <SupportInquiries />}
+        </div>
       </div>
-      {section === '/support/guide' && <SupportGuide />}
-      {section === '/support/faq' && (
-        <SupportFaq query={query} setQuery={setQuery} openFaq={openFaq} setOpenFaq={setOpenFaq} />
-      )}
-      {section.startsWith('/support/notices') && <SupportNotices />}
-      {section.startsWith('/support/inquiries') && (
-        <SupportInquiries section={section} />
-      )}
+      {pathname === '/support/guide' && <SupportGuide />}
     </>
   );
 }

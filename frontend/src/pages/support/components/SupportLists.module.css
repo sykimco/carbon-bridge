@@ -1,0 +1,137 @@
+.message {
+  margin: 0;
+  padding: 56px 24px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.faq > div + div {
+  border-top: 1px solid var(--color-border-subtle);
+}
+.faq button {
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.faq button:hover {
+  background: var(--color-surface-subtle);
+}
+.faq button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.faq svg {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+.faq p {
+  margin: 0;
+  padding: 0 64px 20px 28px;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.table th,
+.table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.table thead th {
+  padding-block: 11px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.table tbody tr {
+  position: relative;
+}
+.table tbody tr:hover {
+  background: var(--color-surface-subtle);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.table tr > :first-child {
+  width: 100%;
+  padding-left: 28px;
+}
+.table tr > :last-child {
+  padding-right: 28px;
+  text-align: right;
+}
+.table tbody th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.table b {
+  font-weight: 600;
+}
+.table small {
+  display: none;
+}
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+/* 제목 링크를 행 전체로 넓혀 어디를 눌러도 상세로 이동한다. */
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.title:hover {
+  text-decoration: underline;
+}
+.title:focus-visible {
+  outline: 0;
+}
+.title:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.important {
+  margin-right: 8px;
+  color: var(--color-buy);
+}
+.answered {
+  color: var(--color-accent);
+}
+@media (max-width: 680px) {
+  .faq button {
+    padding-inline: 16px;
+  }
+  .faq p {
+    padding: 0 16px 18px;
+  }
+  .table thead,
+  .table td {
+    display: none;
+  }
+  .table tr > :first-child {
+    padding-inline: 16px;
+    text-align: left;
+  }
+  .table small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+}
