@@ -1,56 +1,85 @@
-import { ArrowRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
-import { Badge } from '../../../components/ui/Badge';
-import type { TradeAgreement } from '../../../features/trades/tradeApi';
+import { isMySale, type TradeAgreement } from '../../../features/trades/tradeApi';
+import { amount, won } from '../../../shared/mockData';
+import { productCode } from '../../market/marketFilters';
 
 import styles from './TradeHistoryTable.module.css';
 
-interface TradeHistoryTableProps {
-  trades: TradeAgreement[];
-}
-
-const number = (value: number | string) =>
-  Number(value).toLocaleString('ko-KR');
-
-export default function TradeHistoryTable({
-  trades,
-}: TradeHistoryTableProps) {
-  const navigate = useNavigate();
+export function TradeHistoryTable({ trades }: { trades: TradeAgreement[] }) {
+  const rows = trades.map((trade) => {
+    const mySale = isMySale(trade);
+    return {
+      trade,
+      title: (
+        <Link className={styles.title} to={`/trades/${trade.id}`}>
+          {trade.counterpartyCompanyName}
+        </Link>
+      ),
+      listing: `${productCode(trade.vintageYear)} · ${trade.listingTitle}`,
+      side: mySale ? '매도' : '매수',
+      sideClass: mySale ? styles.sell : styles.buy,
+      date: new Date(trade.agreedAt).toLocaleDateString('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
+      unitPrice: Number(trade.unitPrice),
+      total: Number(trade.totalAmount),
+    };
+  });
 
   return (
-    <div className={`${styles.tableWrap} u-scroll-x`}>
+    <>
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>합의 번호</th>
-            <th>상대 기업</th>
-            <th>상품</th>
-            <th>합의 수량</th>
-            <th>합의 단가</th>
-            <th>합의 총액</th>
-            <th>상태</th>
-            <th><span className="u-sr-only">합의 상세</span></th>
+            <th scope="col">상대 기업</th>
+            <th scope="col">구분</th>
+            <th scope="col">합의일</th>
+            <th scope="col">수량(t)</th>
+            <th scope="col">단가(원)</th>
+            <th scope="col">총액(원)</th>
           </tr>
         </thead>
         <tbody>
-          {trades.map((trade) => (
-            <tr
-              key={trade.id}
-              onClick={() => navigate(`/trades/${trade.id}`)}
-            >
-              <td>#TR-{trade.id}</td>
-              <td><strong>{trade.counterpartyCompanyName}</strong></td>
-              <td>KAU {trade.vintageYear}</td>
-              <td>{number(trade.quantity)} t</td>
-              <td>{number(trade.unitPrice)}원/t</td>
-              <td>{number(trade.totalAmount)}원</td>
-              <td><Badge tone="purple">조건 합의</Badge></td>
-              <td><ArrowRight size={13} /></td>
+          {rows.map(({ trade, title, listing, side, sideClass, date, unitPrice, total }) => (
+            <tr key={trade.id}>
+              <th scope="row">
+                {title}
+                <small>{listing}</small>
+              </th>
+              <td className={sideClass}>{side}</td>
+              <td>{date}</td>
+              <td>{amount(trade.quantity)}</td>
+              <td>{amount(unitPrice)}</td>
+              <td>
+                <strong>{amount(total)}</strong>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+
+      <ul className={styles.cards}>
+        {rows.map(({ trade, title, listing, side, sideClass, date, unitPrice, total }) => (
+          <li key={trade.id}>
+            <div className={styles.cardHead}>
+              {title}
+              <span>{date}</span>
+            </div>
+            <small>
+              <b className={sideClass}>{side}</b> {listing}
+            </small>
+            <div className={styles.cardTerms}>
+              <strong>{won(total)}</strong>
+              <span>
+                {won(unitPrice)} · {amount(trade.quantity)} t
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
