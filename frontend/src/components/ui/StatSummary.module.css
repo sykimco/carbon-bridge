@@ -12,6 +12,24 @@
   padding: 16px 24px 18px;
   background: var(--color-surface);
 }
+.summary > div:has(a) {
+  position: relative;
+}
+.summary > div:has(a):hover {
+  background: var(--color-surface-subtle);
+}
+.summary a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.summary a:focus-visible {
+  outline: 0;
+}
+.summary a:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
 .summary dt,
 .summary small {
   color: var(--color-muted);
