@@ -17,15 +17,15 @@ export function SupportPage() {
 
   return (
     <>
-      <div className={styles.page}>
-        <header className={styles.heading}>
-          <h1>고객지원</h1>
+      <div className={`u-page ${styles.page}`}>
+        <header className="u-page-heading">
+          <h1 className="u-page-title">고객지원</h1>
           <Link className={styles.write} to="/support/inquiries/new">
             문의하기
           </Link>
         </header>
         <div className={styles.card}>
-          <nav className={styles.tabs} aria-label="고객지원 메뉴">
+          <nav className={`u-tabs ${styles.tabs}`} aria-label="고객지원 메뉴">
             {tabs.map((tab) => (
               <Link
                 key={tab.path}

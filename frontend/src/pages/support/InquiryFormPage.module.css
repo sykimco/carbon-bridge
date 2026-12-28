@@ -4,7 +4,7 @@
   gap: 5px;
   border: 0;
   background: none;
-  color: #939a93;
+  color: var(--color-muted);
   padding: 3px 0;
   margin-bottom: 12px;
   font-size: 10px;
@@ -22,6 +22,6 @@
   gap: 7px;
 }
 .error {
-  color: #b5585e;
+  color: var(--color-buy);
   font-size: 10px;
 }

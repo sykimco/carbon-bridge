@@ -39,18 +39,18 @@ export function SupportFaq() {
 export function NoticeList({ basePath }: { basePath: string }) {
   const { data: notices, isPending, isError } = useNotices();
 
-  if (isPending) return <p className={styles.message}>공지사항을 불러오는 중...</p>;
+  if (isPending) return <p className="u-empty">공지사항을 불러오는 중...</p>;
   if (isError) {
     return (
-      <p className={styles.message} role="alert">
+      <p className="u-empty" role="alert">
         공지사항을 불러오지 못했습니다.
       </p>
     );
   }
-  if (!notices.length) return <p className={styles.message}>등록된 공지가 없습니다.</p>;
+  if (!notices.length) return <p className="u-empty">등록된 공지가 없습니다.</p>;
 
   return (
-    <table className={styles.table}>
+    <table className={`u-table ${styles.table}`}>
       <thead>
         <tr>
           <th scope="col">제목</th>
@@ -62,7 +62,7 @@ export function NoticeList({ basePath }: { basePath: string }) {
           <tr key={notice.id}>
             <th scope="row">
               {notice.important && <b className={styles.important}>중요</b>}
-              <Link className={styles.title} to={`${basePath}/${notice.id}`}>
+              <Link className="u-row-link" to={`${basePath}/${notice.id}`}>
                 {notice.title}
               </Link>
               <small>{formatDate(notice.createdAt)}</small>
@@ -78,18 +78,18 @@ export function NoticeList({ basePath }: { basePath: string }) {
 export function SupportInquiries() {
   const { data: inquiries, isPending, isError } = useMyInquiries();
 
-  if (isPending) return <p className={styles.message}>문의 내역을 불러오는 중...</p>;
+  if (isPending) return <p className="u-empty">문의 내역을 불러오는 중...</p>;
   if (isError) {
     return (
-      <p className={styles.message} role="alert">
+      <p className="u-empty" role="alert">
         문의 내역을 불러오지 못했습니다.
       </p>
     );
   }
-  if (!inquiries.length) return <p className={styles.message}>문의 내역이 없습니다.</p>;
+  if (!inquiries.length) return <p className="u-empty">문의 내역이 없습니다.</p>;
 
   return (
-    <table className={styles.table}>
+    <table className={`u-table ${styles.table}`}>
       <thead>
         <tr>
           <th scope="col">제목</th>
@@ -108,7 +108,7 @@ export function SupportInquiries() {
           return (
             <tr key={inquiry.id}>
               <th scope="row">
-                <Link className={styles.title} to={`/support/inquiries/${inquiry.id}`}>
+                <Link className="u-row-link" to={`/support/inquiries/${inquiry.id}`}>
                   {inquiry.title}
                 </Link>
                 <small>

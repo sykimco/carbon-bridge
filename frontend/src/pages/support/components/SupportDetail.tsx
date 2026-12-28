@@ -23,9 +23,9 @@ export function SupportDetail({
   children: ReactNode;
 }) {
   return (
-    <div className={styles.page}>
-      <header className={styles.heading}>
-        <Link className={styles.back} to={backTo} aria-label={backLabel}>
+    <div className={`u-page ${styles.page}`}>
+      <header className={`u-detail-heading ${styles.heading}`}>
+        <Link className="u-back" to={backTo} aria-label={backLabel}>
           <ChevronLeft size={24} aria-hidden="true" />
         </Link>
         <div>
@@ -34,7 +34,7 @@ export function SupportDetail({
         </div>
         {action}
       </header>
-      <article className={styles.card}>{children}</article>
+      <article className={`u-box ${styles.card}`}>{children}</article>
     </div>
   );
 }

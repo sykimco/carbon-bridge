@@ -18,7 +18,7 @@
 }
 .steps p {
   font-size: 10px;
-  color: #899189;
+  color: var(--color-muted);
   line-height: 1.7;
   margin: 6px 0 0;
 }
@@ -29,7 +29,7 @@
   font-size: 12px;
 }
 .scope p {
-  color: #899189;
+  color: var(--color-muted);
   font-size: 10px;
   line-height: 1.8;
   margin-bottom: 17px;

@@ -1,64 +1,14 @@
 .page {
-  zoom: var(--design-zoom, 1);
-  min-width: 0;
-  padding: 4px 0;
-  display: flex;
-  flex-direction: column;
   gap: 16px;
-  color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  word-break: keep-all;
-}
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 .heading > a + div {
   flex: 1;
-  min-width: 0;
-}
-.back {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  margin-left: -10px;
-  display: grid;
-  place-items: center;
-}
-.back:hover {
-  background: var(--color-accent-soft);
-}
-.back:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-.heading h1 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.heading p {
-  margin: 0;
-  color: var(--color-muted);
-}
-.heading b {
-  color: var(--color-text);
-  font-weight: 600;
 }
 .heading .answered {
   color: var(--color-accent);
 }
 .heading .important {
   color: var(--color-buy);
-}
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
 }
 /* 입력 폼은 칸이 너무 길어지지 않게 카드 폭을 줄인다. */
 .card:has(> form) {
