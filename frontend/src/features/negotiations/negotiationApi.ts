@@ -13,6 +13,9 @@ export interface NegotiationSummary {
   vintageYear: number;
   counterpartyCompanyName: string;
   requester: boolean;
+  sellerIsMe: boolean;
+  myUnitPrice: number | null;
+  counterpartyUnitPrice: number | null;
   status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'AGREED' | 'CLOSED';
   rejectionReason: string | null;
   updatedAt: string;

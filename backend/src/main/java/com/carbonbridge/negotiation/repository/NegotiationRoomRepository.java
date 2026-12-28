@@ -30,14 +30,16 @@ public interface NegotiationRoomRepository
         Optional<NegotiationRoom> findByPost_IdAndRequesterCompany_Id(
                         Long postId, Long requesterCompanyId);
 
+        // 같은 매물의 다른 협의방 조회
+        @EntityGraph(attributePaths = {
+                        "post", "requesterCompany", "recipientCompany"
+        })
+        List<NegotiationRoom> findByPost_IdOrderByIdAsc(Long postId);
+
         // 요청하거나 받은 협의 목록
         @EntityGraph(attributePaths = {
                         "post", "requesterCompany", "recipientCompany"
         })
-
-        // 같은 매물의 다른 협의방 조회
-        List<NegotiationRoom> findByPost_IdOrderByIdAsc(Long postId);
-
         List<NegotiationRoom> findByRequesterCompany_IdOrRecipientCompany_IdOrderByUpdatedAtDesc(
                         Long requesterCompanyId,
                         Long recipientCompanyId);

@@ -3,7 +3,9 @@ package com.carbonbridge.negotiation.service;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.negotiation.dto.NegotiationSummaryResponse;
+import com.carbonbridge.negotiation.entity.NegotiationProposal;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
+import com.carbonbridge.negotiation.repository.NegotiationProposalRepository;
 import com.carbonbridge.negotiation.repository.NegotiationRoomRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,21 +16,26 @@ import com.carbonbridge.notification.service.NotificationService;
 import com.carbonbridge.notification.NotificationPublisher;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class NegotiationManagementService {
     private final CompanyRepository companies;
     private final NegotiationRoomRepository rooms;
+    private final NegotiationProposalRepository proposals;
     private final NotificationService notifications;
     private final NotificationPublisher notificationPublisher;
 
     public NegotiationManagementService(
             CompanyRepository companies,
             NegotiationRoomRepository rooms,
+            NegotiationProposalRepository proposals,
             NotificationService notifications,
             NotificationPublisher notificationPublisher) {
         this.companies = companies;
         this.rooms = rooms;
+        this.proposals = proposals;
         this.notifications = notifications;
         this.notificationPublisher = notificationPublisher;
     }
@@ -37,11 +44,23 @@ public class NegotiationManagementService {
     public List<NegotiationSummaryResponse> mine(String loginId) {
         Company me = findMyCompany(loginId);
 
-        return rooms
+        List<NegotiationRoom> myRooms = rooms
                 .findByRequesterCompany_IdOrRecipientCompany_IdOrderByUpdatedAtDesc(
-                        me.getId(), me.getId())
+                        me.getId(), me.getId());
+        if (myRooms.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, List<NegotiationProposal>> latestByRoom = proposals
+                .findLatestByRoomIds(myRooms.stream().map(NegotiationRoom::getId).toList())
                 .stream()
-                .map(room -> NegotiationSummaryResponse.from(room, me.getId()))
+                .collect(Collectors.groupingBy(proposal -> proposal.getRoom().getId()));
+
+        return myRooms.stream()
+                .map(room -> NegotiationSummaryResponse.from(
+                        room,
+                        me.getId(),
+                        latestByRoom.getOrDefault(room.getId(), List.of())))
                 .toList();
     }
 
