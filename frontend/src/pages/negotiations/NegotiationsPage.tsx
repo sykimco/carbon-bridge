@@ -1,247 +1,107 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { PageHeading } from '../../components/ui/PageHeading';
+import { StatSummary } from '../../components/ui/StatSummary';
 import type { NegotiationSummary } from '../../features/negotiations/negotiationApi';
-import {
-  useAcceptNegotiation,
-  useCancelNegotiation,
-  useMyNegotiations,
-  useRejectNegotiation,
-} from '../../features/negotiations/negotiationQueries';
+import { useMyNegotiations } from '../../features/negotiations/negotiationQueries';
+
+import { NegotiationRequestDialog } from './component/NegotiationRequestDialog';
+import { NegotiationRows } from './component/NegotiationRows';
 
 import styles from './NegotiationsPage.module.css';
 
-const tabs = ['전체', '받은 요청', '보낸 요청', '협의 중', '합의 완료', '거절됨', '종료'] as const;
-type Tab = (typeof tabs)[number];
 type Status = NegotiationSummary['status'];
 
-const statusLabel: Record<Status, string> = {
-  PENDING: '요청 대기',
-  ACTIVE: '협의 중',
-  REJECTED: '거절됨',
-  AGREED: '합의 완료',
-  CLOSED: '종료',
-};
-
-function statusTone(status: Status): 'amber' | 'green' | 'purple' | 'neutral' {
-  if (status === 'PENDING') return 'amber';
-  if (status === 'ACTIVE') return 'green';
-  if (status === 'AGREED') return 'purple';
-  return 'neutral';
-}
-
-function matchesTab(room: NegotiationSummary, tab: Tab): boolean {
-  if (tab === '전체') return true;
-  if (tab === '받은 요청') return room.status === 'PENDING' && !room.requester;
-  if (tab === '보낸 요청') return room.status === 'PENDING' && room.requester;
-  return statusLabel[room.status] === tab;
-}
+const tabs: { key: string; label: string; statuses: Status[] }[] = [
+  { key: '', label: '전체', statuses: ['PENDING', 'ACTIVE', 'AGREED', 'REJECTED', 'CLOSED'] },
+  { key: 'active', label: '협의 중', statuses: ['ACTIVE'] },
+  { key: 'requests', label: '요청', statuses: ['PENDING'] },
+  { key: 'agreed', label: '합의 완료', statuses: ['AGREED'] },
+  { key: 'ended', label: '거절·종료', statuses: ['REJECTED', 'CLOSED'] },
+];
 
 export function NegotiationsPage() {
-  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: negotiations = [], isPending, isError } = useMyNegotiations();
-  const acceptMutation = useAcceptNegotiation();
-  const rejectMutation = useRejectNegotiation();
-  const cancelMutation = useCancelNegotiation();
-  const [tab, setTab] = useState<Tab>('전체');
   const [query, setQuery] = useState('');
-  const [rejectingId, setRejectingId] = useState<number | null>(null);
-  const [rejectionReason, setRejectionReason] = useState('');
-  const [actionError, setActionError] = useState('');
-
-  const search = query.trim().toLocaleLowerCase();
-  const rooms = negotiations.filter(
-    (room) =>
-      matchesTab(room, tab) &&
-      `${room.counterpartyCompanyName} ${room.listingTitle}`
-        .toLocaleLowerCase()
-        .includes(search),
-  );
-  const actionPending =
-    acceptMutation.isPending || rejectMutation.isPending || cancelMutation.isPending;
-
-  const acceptRequest = async (id: number) => {
-    setActionError('');
-    try {
-      await acceptMutation.mutateAsync(id);
-    } catch {
-      setActionError('협의 요청을 수락하지 못했습니다. 목록을 새로고침해 주세요.');
-    }
-  };
-
-  const cancelRequest = async (id: number) => {
-    if (!window.confirm('협의 요청을 취소할까요?')) return;
-    setActionError('');
-    try {
-      await cancelMutation.mutateAsync(id);
-    } catch {
-      setActionError('협의 요청을 취소하지 못했습니다. 목록을 새로고침해 주세요.');
-    }
-  };
-
-  const rejectRequest = async () => {
-    if (rejectingId === null) return;
-    setActionError('');
-    try {
-      await rejectMutation.mutateAsync({ id: rejectingId, reason: rejectionReason });
-      setRejectingId(null);
-      setRejectionReason('');
-    } catch {
-      setActionError('협의 요청을 거절하지 못했습니다. 목록을 새로고침해 주세요.');
-    }
-  };
+  const [openRequest, setOpenRequest] = useState<NegotiationSummary | null>(null);
 
   if (isPending) return <p>협의 목록을 불러오는 중...</p>;
   if (isError) return <p role="alert">협의 목록을 불러오지 못했습니다.</p>;
 
+  const search = query.trim().toLowerCase();
+  const matched = negotiations.filter((item) =>
+    `${item.counterpartyCompanyName} ${item.listingTitle}`.toLowerCase().includes(search),
+  );
+  const tab = tabs.find((item) => item.key === searchParams.get('tab')) ?? tabs[0];
+  const inTab = (statuses: Status[]) => matched.filter((item) => statuses.includes(item.status));
+  const visible = inTab(tab.statuses);
+  const count = (status: Status, requester?: boolean) =>
+    `${
+      negotiations.filter(
+        (item) =>
+          item.status === status && (requester === undefined || item.requester === requester),
+      ).length
+    }건`;
+
   return (
-    <>
-      <PageHeading
-        eyebrow="NEGOTIATIONS"
-        title="거래 협의"
-        description="받은 요청을 수락하거나 거절하고, 보낸 요청을 확인하세요."
+    <div className={styles.page}>
+      <h1>거래 협의</h1>
+
+      <StatSummary
+        stats={[
+          { label: '협의 중', value: count('ACTIVE'), meta: '조건을 주고받는 협의' },
+          { label: '받은 요청', value: count('PENDING', false), meta: '수락하거나 거절할 요청' },
+          { label: '보낸 요청', value: count('PENDING', true), meta: '상대가 아직 수락 전' },
+          { label: '합의 완료', value: count('AGREED'), meta: '누적' },
+        ]}
       />
-      {actionError && <p role="alert">{actionError}</p>}
+
       <Card>
-        <div className={styles.toolbar}>
-          <div className={styles.tabs}>
-            {tabs.map((value) => (
+        <div className={styles.bar}>
+          <div className={styles.tabs} role="group" aria-label="협의 상태">
+            {tabs.map((item) => (
               <button
-                key={value}
-                className={tab === value ? styles.tabActive : ''}
-                onClick={() => setTab(value)}
+                key={item.key}
+                type="button"
+                className={item === tab ? styles.selected : ''}
+                aria-pressed={item === tab}
+                onClick={() =>
+                  setSearchParams(item.key ? { tab: item.key } : {}, { replace: true })
+                }
               >
-                {value}
+                {item.label} {inTab(item.statuses).length}
               </button>
             ))}
           </div>
-          <div className={styles.search}>
-            <Search size={13} />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="기업 또는 거래 검색"
-              aria-label="협의 검색"
-            />
-          </div>
+          <input
+            className={styles.search}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="상대 기업, 매물 검색"
+            aria-label="협의 검색"
+          />
         </div>
-        <div className={styles.listHeader}>
-          <span>협의 및 요청 {rooms.length}건</span>
-          <span>최근 활동 순</span>
-        </div>
-        {rooms.length ? (
-          rooms.map((room) => {
-            const incoming = room.status === 'PENDING' && !room.requester;
-            const outgoing = room.status === 'PENDING' && room.requester;
-            const otherCompany = room.counterpartyCompanyName;
-
-            return (
-              <div className={styles.roomRow} key={room.id}>
-                <span className={styles.roomAvatar}>{otherCompany.slice(0, 1)}</span>
-                <div className={styles.roomContent}>
-                  <span className={styles.roomTitle}>
-                    <strong>{otherCompany}</strong>
-                    <Badge tone={statusTone(room.status)}>{statusLabel[room.status]}</Badge>
-                    {room.status === 'PENDING' && (
-                      <small>{room.requester ? '보낸 요청' : '받은 요청'}</small>
-                    )}
-                  </span>
-                  <span className={styles.roomListing}>
-                    KAU {room.vintageYear} · {room.listingTitle}
-                  </span>
-                  <span className={styles.roomMessage}>
-                    {incoming
-                      ? '협의 요청이 도착했습니다. 수락하거나 거절할 수 있습니다.'
-                      : outgoing
-                        ? '상대 기업의 응답을 기다리고 있습니다.'
-                        : room.status === 'REJECTED'
-                          ? `협의 요청이 거절되었습니다.${room.rejectionReason ? ` 사유: ${room.rejectionReason}` : ''}`
-                          : room.status === 'ACTIVE'
-                            ? '협의 요청이 수락되었습니다. 채팅방에서 대화를 시작할 수 있습니다.'
-                            : room.status === 'AGREED'
-                              ? '거래 조건에 합의했습니다. 채팅방에서 대화를 계속할 수 있습니다.'
-                              : statusLabel[room.status]}
-                  </span>
-                </div>
-                <div className={styles.roomRight}>
-                  <span>{new Date(room.updatedAt).toLocaleString('ko-KR')}</span>
-                  {incoming && (
-                    <div className={styles.requestActions}>
-                      <Button disabled={actionPending} onClick={() => void acceptRequest(room.id)}>
-                        수락
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        disabled={actionPending}
-                        onClick={() => setRejectingId(room.id)}
-                      >
-                        거절
-                      </Button>
-                    </div>
-                  )}
-                  {outgoing && (
-                    <Button
-                      variant="danger"
-                      disabled={actionPending}
-                      onClick={() => void cancelRequest(room.id)}
-                    >
-                      요청 취소
-                    </Button>
-                  )}
-                  {(room.status === 'ACTIVE' || room.status === 'AGREED') && (
-                    <Button onClick={() => navigate(`/negotiations/${room.id}`)}>
-                      채팅방 열기
-                    </Button>
-                  )}
-                </div>
-              </div>
-            );
-          })
+        {visible.length > 0 ? (
+          <NegotiationRows negotiations={visible} onOpenRequest={setOpenRequest} />
         ) : (
           <EmptyState
-            title="협의가 없습니다"
-            text="거래 마켓에서 기업에 협의를 요청해 보세요."
-            action={<Button onClick={() => navigate('/market')}>거래 마켓 보기</Button>}
+            title={negotiations.length ? '조건에 맞는 협의가 없습니다' : '협의가 없습니다'}
+            text="거래 마켓에서 매물을 골라 협의를 요청해 보세요."
           />
         )}
       </Card>
-      {rejectingId !== null && (
-        <div className={styles.modalBackdrop} onMouseDown={() => setRejectingId(null)}>
-          <div
-            className={styles.rejectModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="reject-title"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <h2 id="reject-title">협의 요청을 거절하시겠습니까?</h2>
-            <p>거절된 요청은 이력에 남고 협의실은 열리지 않습니다.</p>
-            <label htmlFor="rejection-reason">거절 사유 (선택)</label>
-            <textarea
-              id="rejection-reason"
-              value={rejectionReason}
-              onChange={(event) => setRejectionReason(event.target.value)}
-              rows={3}
-              maxLength={500}
-              placeholder="요청 기업에게 전달할 사유를 입력하세요."
-            />
-            <div className={styles.modalActions}>
-              <Button variant="secondary" onClick={() => setRejectingId(null)}>
-                돌아가기
-              </Button>
-              <Button variant="danger" disabled={actionPending} onClick={() => void rejectRequest()}>
-                요청 거절
-              </Button>
-            </div>
-          </div>
-        </div>
+
+      {openRequest && (
+        <NegotiationRequestDialog
+          key={openRequest.id}
+          request={openRequest}
+          onClose={() => setOpenRequest(null)}
+        />
       )}
-    </>
+    </div>
   );
 }

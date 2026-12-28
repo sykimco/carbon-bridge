@@ -1,0 +1,149 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.table th,
+.table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 400;
+}
+.table thead th {
+  padding-block: 11px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.table tbody tr,
+.cards li {
+  position: relative;
+}
+.table tbody tr:hover {
+  background: var(--color-surface-subtle);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.table tr > :first-child {
+  width: 36%;
+  padding-left: 24px;
+}
+.table tr > :nth-child(2) {
+  width: 10%;
+}
+.table tr > :nth-child(3) {
+  width: 26%;
+}
+.table tr > :nth-child(n + 4) {
+  text-align: right;
+  white-space: nowrap;
+}
+.table tr > :last-child {
+  padding-right: 24px;
+}
+.table small,
+.cards small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.table b,
+.cards b {
+  font-weight: 600;
+}
+.name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+/* 기업 이름의 링크를 행 전체로 넓혀 어디를 눌러도 열리게 한다. */
+.rowLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rowLink:hover {
+  text-decoration: underline;
+}
+.rowLink:focus-visible {
+  outline: 0;
+}
+.rowLink:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.table .buy,
+.table .sell {
+  font-weight: 600;
+}
+.table .buy,
+.cards .buy {
+  color: var(--color-buy);
+}
+.table .sell,
+.cards .sell {
+  color: var(--color-sell);
+}
+.table .agreed,
+.cards .agreed {
+  color: var(--color-match);
+}
+.table .ended,
+.cards .ended {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.cards {
+  display: none;
+}
+@media (max-width: 900px) {
+  .table {
+    display: none;
+  }
+  .cards {
+    margin: 0;
+    padding: 0;
+    display: block;
+    list-style: none;
+  }
+  .cards li {
+    padding: 16px;
+  }
+  .cards li + li {
+    border-top: 1px solid var(--color-border);
+  }
+  .cardHead {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cardHead .name {
+    font-size: 16px;
+  }
+  .cardHead > b {
+    flex-shrink: 0;
+  }
+  .cards dl {
+    margin: 10px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cards dt {
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+  .cards dd {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+}

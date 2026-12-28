@@ -49,7 +49,7 @@ export function ActiveNegotiations({ negotiations }: ActiveNegotiationsProps) {
             <thead>
               <tr>
                 <th scope="col">상대 기업</th>
-                <th scope="col">내 역할</th>
+                <th scope="col">구분</th>
                 <th scope="col">수량</th>
                 <th scope="col">내 단가</th>
                 <th scope="col">상대 단가</th>
