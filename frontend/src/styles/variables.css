@@ -1,18 +1,29 @@
 :root {
-  --color-bg: #f6f8f6;
+  /* 바탕과 글자 */
+  --color-bg: #fff;
   --color-surface: #fff;
   --color-surface-white: #fff;
-  --color-surface-subtle: #f6f8f6;
-  --color-text: #1c211e;
-  --color-text-strong: #1c211e;
-  --color-muted: #4f5852;
-  --color-border: #dce1dd;
-  --color-border-subtle: #e9ece9;
-  --color-border-strong: #c3cbc5;
-  --color-border-input: #87928a;
-  --color-accent: #1f4d3a;
-  --color-accent-hover: #183d2e;
-  --color-accent-soft: #e8f0eb;
+  --color-surface-subtle: #f3f5f8;
+  --color-text: #1b2430;
+  --color-text-strong: #1b2430;
+  --color-heading: #3b485c;
+  --color-muted: #46536a;
+
+  /* 선 */
+  --color-border: #d3dbe6;
+  --color-border-subtle: #dfe4eb;
+  --color-border-strong: #b9c3d1;
+  --color-border-input: #8290a3;
+
+  /* 남색: 위쪽 메뉴, 버튼, 표의 굵은 선, 선택 표시 */
+  --color-accent: #14345f;
+  --color-accent-hover: #0e2747;
+  --color-accent-soft: #e9eef6;
+  --color-on-accent: #fff;
+  --color-on-accent-muted: #d5dfec;
+  --color-on-accent-soft: #2d4d79;
+
+  /* 상태와 가격: 매수·상승은 빨강, 매도·하락은 파랑 */
   --color-match: #1f6b45;
   --color-gap: #8a5200;
   --color-gap-soft: #fbf1df;
@@ -20,6 +31,10 @@
   --color-buy-soft: #fbecea;
   --color-sell: #1f56a0;
   --color-sell-soft: #e9f0fa;
+
   --radius-control: 2px;
-  --shadow-popover: 0 14px 38px rgb(18 24 20 / 11%);
+  --shadow-popover: 0 14px 38px rgb(20 36 62 / 16%);
+
+  /* 표와 상자 위에 긋는 굵은 선 */
+  --line-top: 2px solid var(--color-accent);
 }

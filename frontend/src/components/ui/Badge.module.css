@@ -15,7 +15,7 @@
   border-color: #e3e5e2;
 }
 .green {
-  color: #367b54;
+  color: var(--color-match);
   background: #e8f4eb;
   border-color: #d1e9d8;
 }
