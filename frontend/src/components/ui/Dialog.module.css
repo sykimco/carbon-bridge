@@ -5,6 +5,24 @@
   background: var(--color-surface);
   color: var(--color-text);
 }
+.viewer {
+  width: min(640px, calc(100% - 32px));
+}
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+.close:hover {
+  background: var(--color-surface-subtle);
+}
 .dialog::backdrop {
   background: rgb(20 36 62 / 45%);
 }
