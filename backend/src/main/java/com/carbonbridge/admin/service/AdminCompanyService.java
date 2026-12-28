@@ -1,7 +1,10 @@
 package com.carbonbridge.admin.service;
 
+import com.carbonbridge.admin.dto.AdminCompanyDetailResponse;
 import com.carbonbridge.admin.dto.AdminCompanyResponse;
+import com.carbonbridge.admin.dto.VerificationDecisionRequest.Decision;
 import com.carbonbridge.company.entity.Company;
+import com.carbonbridge.company.repository.CompanyManagerRepository;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.listing.repository.TradePostRepository;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
@@ -21,16 +24,19 @@ import java.util.List;
 @Service
 public class AdminCompanyService {
     private final CompanyRepository companies;
+    private final CompanyManagerRepository managers;
     private final TradePostRepository posts;
     private final NegotiationRoomRepository rooms;
     private final ReportRepository reports;
 
     public AdminCompanyService(
             CompanyRepository companies,
+            CompanyManagerRepository managers,
             TradePostRepository posts,
             NegotiationRoomRepository rooms,
             ReportRepository reports) {
         this.companies = companies;
+        this.managers = managers;
         this.posts = posts;
         this.rooms = rooms;
         this.reports = reports;
@@ -68,17 +74,32 @@ public class AdminCompanyService {
     }
 
     @Transactional(readOnly = true)
-    public AdminCompanyResponse detail(Long id) {
-        Company company = companies.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "기업을 찾을 수 없습니다."));
+    public AdminCompanyDetailResponse detail(Long id) {
+        return response(findCompany(id));
+    }
+
+    @Transactional
+    public AdminCompanyDetailResponse decideVerification(Long id, Decision decision) {
+        Company company = findCompany(id);
+        if (decision == Decision.APPROVED) {
+            company.approveVerification();
+        } else {
+            company.rejectVerification();
+        }
         return response(company);
     }
 
-    private AdminCompanyResponse response(Company company) {
+    private Company findCompany(Long id) {
+        return companies.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "기업을 찾을 수 없습니다."));
+    }
+
+    private AdminCompanyDetailResponse response(Company company) {
         Long id = company.getId();
-        return AdminCompanyResponse.from(
+        return AdminCompanyDetailResponse.from(
                 company,
+                managers.findByCompany_Id(id).orElse(null),
                 posts.countByCompany_IdAndDeletedAtIsNull(id),
                 rooms.countForCompanyByStatus(id, NegotiationRoom.Status.ACTIVE),
                 reports.countByReportedCompany_Id(id));

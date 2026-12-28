@@ -10,6 +10,7 @@ public record AdminCompanyResponse(
         String businessNumber,
         LocalDateTime createdAt,
         Company.AccountStatus accountStatus,
+        String verificationStatus,
         long listingCount,
         long activeNegotiationCount,
         long receivedReportCount) {
@@ -25,6 +26,7 @@ public record AdminCompanyResponse(
                 company.getBusinessNumber(),
                 company.getCreatedAt(),
                 company.getAccountStatus(),
+                company.getVerificationStatus(),
                 listingCount,
                 activeNegotiationCount,
                 receivedReportCount);

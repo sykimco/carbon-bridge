@@ -33,6 +33,9 @@ public class Company {
     @Column(name = "verification_status", nullable = false, length = 20)
     private String verificationStatus;
 
+    @Column(name = "verified_at")
+    private LocalDateTime verifiedAt;
+
     @Column(name = "representative_name", length = 50)
     private String representativeName;
 
@@ -51,6 +54,16 @@ public class Company {
             throw new IllegalStateException("영구 이용제한 계정은 일시정지로 바꿀 수 없습니다.");
         }
         accountStatus = AccountStatus.SUSPENDED;
+    }
+
+    public void approveVerification() {
+        verificationStatus = "APPROVED";
+        verifiedAt = LocalDateTime.now();
+    }
+
+    public void rejectVerification() {
+        verificationStatus = "REJECTED";
+        verifiedAt = null;
     }
 
     protected Company() {

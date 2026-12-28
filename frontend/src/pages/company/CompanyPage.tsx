@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { useMyCompany } from '../../features/company/companyQueries';
+import { formatBusinessNumber } from '../../shared/businessNumber';
 
 import { ManagerPanel } from './components/ManagerPanel';
 
@@ -12,8 +13,6 @@ const verification = {
   REJECTED: { label: '신원 인증 반려', className: styles.rejected },
 } as const;
 
-const businessNumber = (value: string) => value.replace(/^(\d{3})(\d{2})(\d{5})$/, '$1-$2-$3');
-
 export function CompanyPage() {
   const { data: company, isPending, isError } = useMyCompany();
 
@@ -22,7 +21,7 @@ export function CompanyPage() {
 
   const status = verification[company.verificationStatus];
   const facts = [
-    ['사업자등록번호', businessNumber(company.businessRegistrationNumber)],
+    ['사업자등록번호', formatBusinessNumber(company.businessRegistrationNumber)],
     ['대표자', company.representativeName],
     ['주소', company.address],
     ['로그인 이메일', company.loginEmail],
