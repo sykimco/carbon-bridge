@@ -1,8 +1,14 @@
-import axios from 'axios';
+import axios from "axios";
 
-export interface SignupRequest {
-  companyName: string;
+/** 국세청과 대조하는 세 값. 개업일자는 yyyyMMdd다. */
+export interface BusinessCheckRequest {
   businessRegistrationNumber: string;
+  representativeName: string;
+  businessStartDate: string;
+}
+
+export interface SignupRequest extends BusinessCheckRequest {
+  companyName: string;
   managerName: string;
   managerPhone: string;
   email: string;
@@ -16,40 +22,43 @@ export interface LoginRequest {
 
 export interface AuthUser {
   id: number;
-  role: 'COMPANY' | 'ADMIN';
+  role: "COMPANY" | "ADMIN";
 }
 
-export type UserRole = AuthUser['role'];
+export type UserRole = AuthUser["role"];
 
 export function routeForRole(role: UserRole) {
-  return role === 'ADMIN' ? '/admin/dashboard' : '/dashboard';
+  return role === "ADMIN" ? "/admin/dashboard" : "/dashboard";
 }
 
-export async function signup(data: SignupRequest): Promise<void> {
-  const csrf = await axios.get<{ token: string; headerName: string }>(
-    '/api/auth/csrf',
+async function csrfHeaders() {
+  const { data } = await axios.get<{ token: string; headerName: string }>(
+    "/api/auth/csrf",
     { withCredentials: true },
   );
 
-  await axios.post('/api/auth/register', data, {
+  return { [data.headerName]: data.token };
+}
+
+export async function signup(data: SignupRequest): Promise<void> {
+  await axios.post("/api/auth/register", data, {
     withCredentials: true,
-    headers: {
-      [csrf.data.headerName]: csrf.data.token,
-    },
+    headers: await csrfHeaders(),
+  });
+}
+
+/** 가입할 수 있는 사업자면 그냥 끝나고, 아니면 이유가 담긴 오류를 던진다. */
+export async function checkBusiness(data: BusinessCheckRequest): Promise<void> {
+  await axios.post("/api/auth/business/check", data, {
+    withCredentials: true,
+    headers: await csrfHeaders(),
   });
 }
 
 export async function login(data: LoginRequest): Promise<AuthUser> {
-    const { data: csrf } = await axios.get<{ token: string; headerName: string }>(
-    '/api/auth/csrf',
-    { withCredentials: true },
-  );
-
-  const response = await axios.post<AuthUser>('/api/auth/login', data, {
+  const response = await axios.post<AuthUser>("/api/auth/login", data, {
     withCredentials: true,
-    headers: {
-      [csrf.headerName]: csrf.token,
-    },
+    headers: await csrfHeaders(),
   });
 
   return response.data;
@@ -57,22 +66,20 @@ export async function login(data: LoginRequest): Promise<AuthUser> {
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
   try {
-    const response = await axios.get<AuthUser>('/api/auth/me', { withCredentials: true });
+    const response = await axios.get<AuthUser>("/api/auth/me", {
+      withCredentials: true,
+    });
     return response.data;
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 401) return null;
+    if (axios.isAxiosError(error) && error.response?.status === 401)
+      return null;
     throw error;
   }
 }
 
 export async function logout(): Promise<void> {
-  const { data: csrf } = await axios.get<{ token: string; headerName: string }>(
-    '/api/auth/csrf',
-    { withCredentials: true },
-  );
-
-  await axios.post('/api/auth/logout', undefined, {
+  await axios.post("/api/auth/logout", undefined, {
     withCredentials: true,
-    headers: { [csrf.headerName]: csrf.token },
+    headers: await csrfHeaders(),
   });
 }

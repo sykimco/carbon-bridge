@@ -1,67 +1,41 @@
-// backend/src/main/java/com/carbonbridge/auth/SignupService.java
 package com.carbonbridge.auth.service;
 
+import com.carbonbridge.auth.business.BusinessInfo;
 import com.carbonbridge.auth.dto.SignupRequest;
-import com.carbonbridge.company.entity.Company;
-import com.carbonbridge.company.entity.CompanyManager;
-import com.carbonbridge.company.repository.CompanyManagerRepository;
-import com.carbonbridge.company.repository.CompanyRepository;
-import com.carbonbridge.user.entity.User;
 import com.carbonbridge.user.repository.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 
+/**
+ * 회원가입 순서를 정한다: 이메일 확인 → 사업자 확인 → 저장.
+ * 외부 응답을 기다리는 동안 트랜잭션을 잡지 않도록 저장만 CompanyAccountCreator에 맡긴다.
+ */
 @Service
 public class SignupService {
     private final UserRepository users;
-    private final CompanyRepository companies;
-    private final CompanyManagerRepository managers;
-    private final PasswordEncoder passwordEncoder;
+    private final BusinessChecker businesses;
+    private final CompanyAccountCreator accounts;
 
     public SignupService(
             UserRepository users,
-            CompanyRepository companies,
-            CompanyManagerRepository managers,
-            PasswordEncoder passwordEncoder) {
+            BusinessChecker businesses,
+            CompanyAccountCreator accounts) {
         this.users = users;
-        this.companies = companies;
-        this.managers = managers;
-        this.passwordEncoder = passwordEncoder;
+        this.businesses = businesses;
+        this.accounts = accounts;
     }
 
-    @Transactional
     public void register(SignupRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        String businessNumber = request.businessRegistrationNumber().replaceAll("[^0-9]", "");
-
-        if (!businessNumber.matches("[0-9]{10}")) {
-            throw new IllegalArgumentException("사업자등록번호는 숫자 10자리여야 합니다.");
-        }
+        BusinessInfo business = request.toBusinessInfo();
 
         if (users.existsByLoginId(email)) {
             throw new SignupConflictException(
                     "DUPLICATE_EMAIL", "email", "이미 사용 중인 이메일입니다.");
         }
+        businesses.check(business);
 
-        if (companies.existsByBusinessNumber(businessNumber)) {
-            throw new SignupConflictException(
-                    "DUPLICATE_BUSINESS_NUMBER",
-                    "businessRegistrationNumber",
-                    "이미 등록된 사업자등록번호입니다.");
-        }
-
-        User user = users.save(
-                new User(email, passwordEncoder.encode(request.password())));
-
-        Company company = companies.save(
-                new Company(user, request.companyName().trim(), businessNumber));
-
-        managers.save(new CompanyManager(
-                company,
-                request.managerName().trim(),
-                request.managerPhone().trim()));
+        accounts.create(email, business, request);
     }
 }
