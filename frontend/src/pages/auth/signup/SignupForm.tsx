@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
+import { hyphenateInput } from '../../../shared/hyphenatedInput';
+import { formatPhoneNumber } from '../../../shared/phoneNumber';
 import { AuthForm } from '../component/AuthForm';
 import { FormMessage } from '../component/FormMessage';
 import { TextField } from '../component/TextField';
@@ -92,10 +94,13 @@ export function SignupForm() {
           <TextField
             label="전화번호"
             type="tel"
-            maxLength={20}
+            maxLength={13}
             autoComplete="tel"
             placeholder="010-0000-0000"
             {...field('managerPhone')}
+            onChange={({ target }) =>
+              form.change('managerPhone', hyphenateInput(target, formatPhoneNumber))
+            }
           />
         </div>
       </Section>

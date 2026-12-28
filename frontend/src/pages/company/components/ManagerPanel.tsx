@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { useUpdateManager } from '../../../features/company/companyQueries';
+import { hyphenateInput } from '../../../shared/hyphenatedInput';
+import { formatPhoneNumber, isCompletePhoneNumber } from '../../../shared/phoneNumber';
 
 import styles from '../CompanyPage.module.css';
-
-/** 서버의 UpdateManagerRequest와 같은 규칙 */
-const phonePattern = /^[0-9-]{9,13}$/;
 
 export function ManagerPanel({ name, phone }: { name: string | null; phone: string | null }) {
   const updateManager = useUpdateManager();
@@ -30,14 +29,12 @@ export function ManagerPanel({ name, phone }: { name: string | null; phone: stri
   }, [editing]);
 
   const nameError = nameInput.trim() ? '' : '이름을 입력해 주세요.';
-  const phoneError = phonePattern.test(phoneInput.trim())
-    ? ''
-    : '연락처를 숫자와 -로 입력해 주세요.';
+  const phoneError = isCompletePhoneNumber(phoneInput) ? '' : '연락처 자릿수를 확인해 주세요.';
   const tried = attempts > 0;
 
   const open = () => {
     setNameInput(name ?? '');
-    setPhoneInput(phone ?? '');
+    setPhoneInput(formatPhoneNumber(phone ?? ''));
     setAttempts(0);
     updateManager.reset();
     setEditing(true);
@@ -56,7 +53,7 @@ export function ManagerPanel({ name, phone }: { name: string | null; phone: stri
       return;
     }
     updateManager.mutate(
-      { managerName: nameInput.trim(), managerPhone: phoneInput.trim() },
+      { managerName: nameInput.trim(), managerPhone: phoneInput },
       { onSuccess: () => setEditing(false) },
     );
   };
@@ -95,8 +92,9 @@ export function ManagerPanel({ name, phone }: { name: string | null; phone: stri
             <input
               type="tel"
               value={phoneInput}
-              onChange={(event) => setPhoneInput(event.target.value)}
-              maxLength={20}
+              onChange={({ target }) => setPhoneInput(hyphenateInput(target, formatPhoneNumber))}
+              placeholder="010-0000-0000"
+              maxLength={13}
               autoComplete="tel"
               aria-invalid={tried && !!phoneError}
               aria-describedby={tried && phoneError ? 'manager-phone-error' : undefined}
@@ -129,7 +127,9 @@ export function ManagerPanel({ name, phone }: { name: string | null; phone: stri
           </div>
           <div>
             <dt>연락처</dt>
-            <dd className={phone ? undefined : styles.empty}>{phone || '미등록'}</dd>
+            <dd className={phone ? undefined : styles.empty}>
+              {phone ? formatPhoneNumber(phone) : '미등록'}
+            </dd>
           </div>
         </dl>
       )}

@@ -1,5 +1,6 @@
 import type { BusinessCheckRequest, SignupRequest } from '../../../features/auth/authApi';
 import { businessNumberDigits, isCompleteBusinessNumber } from '../../../shared/businessNumber';
+import { isCompletePhoneNumber } from '../../../shared/phoneNumber';
 import type { Message } from '../component/FormMessage';
 
 /** 화면의 입력값. 요청과 달리 비밀번호 확인이 있고, 날짜는 yyyy-mm-dd다. */
@@ -57,6 +58,9 @@ export function validateSignup(values: SignupValues): SignupErrors {
   }
   if (!errors.email && !/^\S+@\S+$/.test(values.email.trim())) {
     errors.email = { title: '이메일 형식을 확인해 주세요.' };
+  }
+  if (!errors.managerPhone && !isCompletePhoneNumber(values.managerPhone)) {
+    errors.managerPhone = { title: '전화번호 자릿수를 확인해 주세요.' };
   }
   if (!errors.passwordConfirm && values.password !== values.passwordConfirm) {
     errors.passwordConfirm = { title: '비밀번호가 서로 다릅니다.' };

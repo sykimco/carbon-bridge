@@ -8,6 +8,7 @@ import {
   useDecideVerification,
 } from '../../../features/admin/adminCompanyQueries';
 import { formatBusinessNumber } from '../../../shared/businessNumber';
+import { formatPhoneNumber } from '../../../shared/phoneNumber';
 import { formatDate } from '../../support/supportFormat';
 import { accountLabel, verificationLabel } from '../companyLabels';
 
@@ -47,7 +48,7 @@ export function CompanyReviewPanel({
   const facts = [
     ['사업자등록번호', formatBusinessNumber(company.businessNumber)],
     ['담당자', fromDetail(detailQuery.data?.managerName)],
-    ['연락처', fromDetail(detailQuery.data?.managerPhone)],
+    ['연락처', fromDetail(formatPhoneNumber(detailQuery.data?.managerPhone ?? ''))],
     ['이메일', fromDetail(detailQuery.data?.loginEmail)],
     ['가입일', formatDate(company.createdAt)],
     ['계정', accountLabel[company.accountStatus]],
