@@ -19,6 +19,8 @@ import { MarketPage } from '../pages/market/MarketPage';
 import { NegotiationRoomPage } from '../pages/negotiations/NegotiationRoomPage';
 import { NegotiationsPage } from '../pages/negotiations/NegotiationsPage';
 import { InquiryFormPage } from '../pages/support/InquiryFormPage';
+import { InquiryDetailPage } from '../pages/support/InquiryDetailPage';
+import { NoticeDetailPage } from '../pages/support/NoticeDetailPage';
 import { SupportPage } from '../pages/support/SupportPage';
 import { TradeDetailPage } from '../pages/trades/TradeDetailPage';
 import { TradesPage } from '../pages/trades/TradesPage';
@@ -63,8 +65,8 @@ export const router = createBrowserRouter([
               { path: '/market', element: <MarketPage /> },
               { path: '/market/:id', element: <ListingDetailPage /> },
               { path: '/my/listings', element: <MyListingsPage /> },
-              { path: '/my/listings/new', element: <ListingFormPage /> },
-              { path: '/my/listings/:id/edit', element: <ListingFormPage /> },
+              { path: '/my/listings/new', element: <ListingFormPage key="new" /> },
+              { path: '/my/listings/:id/edit', element: <ListingFormPage key="edit" /> },
               { path: '/negotiations', element: <NegotiationsPage /> },
               { path: '/negotiations/:id', element: <NegotiationRoomPage /> },
               { path: '/trades', element: <TradesPage /> },
@@ -74,9 +76,9 @@ export const router = createBrowserRouter([
               { path: '/support/guide', element: <SupportPage /> },
               { path: '/support/faq', element: <SupportPage /> },
               { path: '/support/notices', element: <SupportPage /> },
-              { path: '/support/notices/:id', element: <SupportPage /> },
+              { path: '/support/notices/:id', element: <NoticeDetailPage /> },
               { path: '/support/inquiries', element: <SupportPage /> },
-              { path: '/support/inquiries/:id', element: <SupportPage /> },
+              { path: '/support/inquiries/:id', element: <InquiryDetailPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

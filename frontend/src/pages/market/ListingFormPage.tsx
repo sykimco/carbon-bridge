@@ -1,17 +1,94 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { useCreateListing, useListing, useUpdateListing } from '../../features/listings/listingQueries';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { CardHeader } from '../../components/ui/CardHeader';
-import { Field } from '../../components/ui/Field';
-import { PageHeading } from '../../components/ui/PageHeading';
-import { won } from '../../shared/mockData';
-import type { ListingSide } from '../../shared/types';
+import { NumberInput } from '../../components/ui/NumberInput';
+import type { CreateListingRequest } from '../../features/listings/listingApi';
+import {
+  useCreateListing,
+  useListing,
+  useUpdateListing,
+} from '../../features/listings/listingQueries';
+import { amount, won } from '../../shared/mockData';
+
+import { productCode } from './marketFilters';
+import { useClosingPrices } from './useClosingPrices';
 
 import styles from './ListingFormPage.module.css';
+
+type FieldName = 'quantity' | 'price' | 'title' | 'description' | 'attest';
+
+const sides = [
+  { value: 'SELL', label: '매도' },
+  { value: 'BUY', label: '매수' },
+] as const;
+
+/** 새로 등록할 수 있는 상품 연도 */
+const openYears = [2025, 2026];
+
+function Choices<T extends string | number>({
+  label,
+  options,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  selected: T;
+  onSelect: (value: T) => void;
+}) {
+  return (
+    <div className={styles.field} role="group" aria-label={label}>
+      <span className={styles.label}>{label}</span>
+      <div className={styles.choices}>
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={option.value === selected}
+            onClick={() => onSelect(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FieldError({ name, message }: { name: FieldName; message?: string }) {
+  return message ? (
+    <span id={`${name}-error`} className={styles.error}>
+      {message}
+    </span>
+  ) : null;
+}
+
+function Field({
+  name,
+  label,
+  error,
+  hint,
+  children,
+}: {
+  name: FieldName;
+  label: string;
+  error?: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={name}>
+        {label}
+      </label>
+      {children}
+      <FieldError name={name} message={error} />
+      {hint && <span className={styles.hint}>{hint}</span>}
+    </div>
+  );
+}
+
 export function ListingFormPage() {
   const navigate = useNavigate();
   const { id: listingId } = useParams<{ id: string }>();
@@ -21,82 +98,44 @@ export function ListingFormPage() {
   const listingQuery = useListing(id);
   const createListingMutation = useCreateListing();
   const updateListingMutation = useUpdateListing();
+  const closingPrices = useClosingPrices();
 
-  const [side, setSide] = useState<ListingSide>('매도');
-  const [title, setTitle] = useState('');
-  const [vintage, setVintage] = useState('2025');
+  const [side, setSide] = useState<CreateListingRequest['side']>('SELL');
+  const [vintageYear, setVintageYear] = useState(2026);
   const [quantity, setQuantity] = useState('');
   const [price, setPrice] = useState('');
+  const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [attest, setAttest] = useState(false);
-  const [error, setError] = useState('');
+  const [attempts, setAttempts] = useState(0);
   const initializedId = useRef<number | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const listing = listingQuery.data;
     if (!editing || !listing || initializedId.current === id) return;
 
-    setSide(listing.side === 'SELL' ? '매도' : '매수');
-    setTitle(listing.title);
-    setVintage(String(listing.vintageYear));
+    setSide(listing.side);
+    setVintageYear(listing.vintageYear);
     setQuantity(String(listing.quantity));
     setPrice(String(listing.unitPrice));
+    setTitle(listing.title);
     setDescription(listing.description);
     setAttest(false);
     initializedId.current = id;
   }, [editing, id, listingQuery.data]);
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError('');
+  // 등록을 눌렀는데 빠진 칸이 있으면 첫 번째 칸으로 옮긴다.
+  useEffect(() => {
+    if (!attempts) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [attempts]);
 
-    if (
-      !title.trim() ||
-      !description.trim() ||
-      !Number.isSafeInteger(Number(quantity)) ||
-      Number(quantity) <= 0 ||
-      !Number.isFinite(Number(price)) ||
-      Number(price) <= 0
-    ) {
-      setError('제목, 설명, 올바른 수량과 희망 단가를 입력하세요.');
-      return;
-    }
-
-    if (side === '매도' && !attest) {
-      setError('판매 가능한 물량임을 확인해 주세요.');
-      return;
-    }
-
-    const request = {
-      side: side === '매도' ? 'SELL' as const : 'BUY' as const,
-      title: title.trim(),
-      vintageYear: Number(vintage),
-      quantity: Number(quantity),
-      unitPrice: Number(price),
-      description: description.trim(),
-      sellerAttested: side === '매도' && attest,
-    };
-
-    try {
-      if (editing) {
-        await updateListingMutation.mutateAsync({ id, request });
-        navigate(`/market/${id}`);
-      } else {
-        const created = await createListingMutation.mutateAsync(request);
-        navigate(`/market/${created.id}`);
-      }
-    } catch {
-      setError(editing ? '매물 수정에 실패했습니다.' : '매물 등록에 실패했습니다.');
-    }
-  };
-
+  const listing = listingQuery.data;
   if (editing && (!Number.isSafeInteger(id) || id <= 0)) {
     return <p role="alert">잘못된 매물 주소입니다.</p>;
   }
-  if (editing && listingQuery.isPending) {
-    return <p>매물을 불러오는 중...</p>;
-  }
-  const listing = listingQuery.data;
+  if (editing && listingQuery.isPending) return <p>매물을 불러오는 중...</p>;
   if (editing && (listingQuery.isError || !listing)) {
     return <p role="alert">매물을 불러오지 못했습니다.</p>;
   }
@@ -107,144 +146,179 @@ export function ListingFormPage() {
     return <p role="alert">모집이 종료된 매물은 수정할 수 없습니다.</p>;
   }
 
+  const selling = side === 'SELL';
+  const quantityValue = Number(quantity);
+  const priceValue = Number(price);
+  const invalid: Partial<Record<FieldName, string>> = {};
+  if (!Number.isSafeInteger(quantityValue) || quantityValue <= 0) {
+    invalid.quantity = '수량을 입력해 주세요.';
+  }
+  if (!Number.isFinite(priceValue) || priceValue <= 0) invalid.price = '단가를 입력해 주세요.';
+  if (!title.trim()) invalid.title = '제목을 입력해 주세요.';
+  if (!description.trim()) invalid.description = '거래 설명을 입력해 주세요.';
+  if (selling && !attest) invalid.attest = '팔 수 있는 수량인지 확인해 주세요.';
+
+  const errors = attempts ? invalid : {};
+  const fieldProps = (name: FieldName) => ({
+    id: name,
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `${name}-error` : undefined,
+  });
+
+  const mutation = editing ? updateListingMutation : createListingMutation;
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (Object.keys(invalid).length) {
+      setAttempts(attempts + 1);
+      return;
+    }
+
+    const request: CreateListingRequest = {
+      side,
+      title: title.trim(),
+      vintageYear,
+      quantity: quantityValue,
+      unitPrice: priceValue,
+      description: description.trim(),
+      sellerAttested: selling && attest,
+    };
+    if (editing) {
+      updateListingMutation.mutate({ id, request }, { onSuccess: () => navigate(`/market/${id}`) });
+    } else {
+      createListingMutation.mutate(request, {
+        onSuccess: (created) => navigate(`/market/${created.id}`),
+      });
+    }
+  };
+
+  // 예전 연도의 매물을 수정할 때는 그 연도도 고를 수 있어야 값이 바뀌지 않는다.
+  const years =
+    listing && !openYears.includes(listing.vintageYear)
+      ? [listing.vintageYear, ...openYears]
+      : openYears;
+  const code = productCode(vintageYear);
+  const closing = closingPrices.get(code);
+
   return (
-    <>
-      <button className={styles.back} onClick={() => navigate('/my/listings')}>
-        <ArrowLeft size={13} /> 내 거래 관리로 돌아가기
-      </button>
-      <PageHeading
-        eyebrow="LISTING / CREATE"
-        title={editing ? '거래 게시물 수정' : '새 거래 게시물 등록'}
-        description="희망 거래 조건을 입력하고 거래 상대 기업을 찾아보세요."
-      />
-      <div className={styles.formGrid}>
-        <form onSubmit={submit}>
-          <Card>
-            <CardHeader title="거래 기본 정보" subtitle="KAU 할당배출권 금전 매매를 지원합니다." />
-            <div className={styles.formBody}>
-              <Field label="거래 구분">
-                <div className={styles.sideSelect}>
-                  <button
-                    type="button"
-                    className={side === '매도' ? styles.chosen : ''}
-                    onClick={() => setSide('매도')}
-                  >
-                    <ArrowUpRight size={14} /> 매도
-                  </button>
-                  <button
-                    type="button"
-                    className={side === '매수' ? styles.chosen : ''}
-                    onClick={() => setSide('매수')}
-                  >
-                    <ArrowDown size={14} /> 매수
-                  </button>
-                </div>
-              </Field>
-              <Field label="게시물 제목 *">
-                <input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="예: KAU 2025 할당배출권 매도"
-                  maxLength={80}
-                />
-              </Field>
-              <div className={styles.twoCol}>
-                <Field label="배출권 종류">
-                  <select disabled value="KAU">
-                    <option>KAU</option>
-                  </select>
-                </Field>
-                <Field label="대상 연도 *">
-                  <select value={vintage} onChange={(e) => setVintage(e.target.value)}>
-                    <option>2024</option>
-                    <option>2025</option>
-                    <option>2026</option>
-                  </select>
-                </Field>
-              </div>
-              <div className={styles.twoCol}>
-                <Field label="거래 수량 (tCO₂eq) *">
+    <form ref={formRef} className={styles.page} onSubmit={handleSubmit} noValidate>
+      <header className={styles.heading}>
+        <Link
+          className={styles.back}
+          to={editing ? `/market/${id}` : '/my/listings'}
+          aria-label={editing ? '매물 상세로' : '내 거래 관리로'}
+        >
+          <ChevronLeft size={24} aria-hidden="true" />
+        </Link>
+        <h1>{editing ? '매물 수정' : '매물 등록'}</h1>
+      </header>
+
+      <div className={styles.columns}>
+        <section className={styles.form} aria-label="매물 정보">
+          <Choices label="구분" options={sides} selected={side} onSelect={setSide} />
+          <Choices
+            label="상품"
+            options={years.map((year) => ({ value: year, label: productCode(year) }))}
+            selected={vintageYear}
+            onSelect={setVintageYear}
+          />
+          <div className={styles.pair}>
+            <Field name="quantity" label="수량(t)" error={errors.quantity}>
+              <NumberInput
+                {...fieldProps('quantity')}
+                value={quantity}
+                onValueChange={setQuantity}
+                placeholder="예: 5,000"
+              />
+            </Field>
+            <Field
+              name="price"
+              label="희망 단가(원)"
+              error={errors.price}
+              hint={closing && `${code} 최근 종가 ${won(closing.closingPrice)}`}
+            >
+              <NumberInput
+                {...fieldProps('price')}
+                value={price}
+                onValueChange={setPrice}
+                decimals
+                placeholder="예: 9,900"
+              />
+            </Field>
+          </div>
+          <Field name="title" label="제목" error={errors.title}>
+            <input
+              {...fieldProps('title')}
+              value={title}
+              maxLength={80}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder={`예: ${code} 여유분 ${selling ? '매도' : '매수'}`}
+            />
+          </Field>
+          <Field name="description" label="거래 설명" error={errors.description}>
+            <textarea
+              {...fieldProps('description')}
+              rows={5}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="나눠서 거래할 수 있는지, 언제까지 거래하고 싶은지 적어 주세요."
+            />
+          </Field>
+        </section>
+
+        <aside className={styles.summary} aria-label="등록 내용 확인">
+          <div className={styles.total}>
+            <span>총액</span>
+            <strong>
+              {quantityValue > 0 && priceValue > 0 ? won(quantityValue * priceValue) : '—'}
+            </strong>
+          </div>
+          <dl>
+            <div>
+              <dt>구분</dt>
+              <dd className={selling ? styles.sell : styles.buy}>{selling ? '매도' : '매수'}</dd>
+            </div>
+            <div>
+              <dt>상품</dt>
+              <dd>{code}</dd>
+            </div>
+            <div>
+              <dt>수량</dt>
+              <dd>{quantityValue > 0 ? `${amount(quantityValue)} t` : '—'}</dd>
+            </div>
+            <div>
+              <dt>희망 단가</dt>
+              <dd>{priceValue > 0 ? won(priceValue) : '—'}</dd>
+            </div>
+          </dl>
+          <div className={styles.submit}>
+            {selling && (
+              <>
+                <label className={styles.attest}>
                   <input
-                    type="number"
-                    min="1"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    placeholder="예: 5,000"
+                    {...fieldProps('attest')}
+                    type="checkbox"
+                    checked={attest}
+                    onChange={(event) => setAttest(event.target.checked)}
                   />
-                </Field>
-                <Field label="희망 단가 (원/t) *">
-                  <input
-                    type="number"
-                    min="1"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder="예: 14,200"
-                  />
-                </Field>
-              </div>
-              <Field label="거래 상세 설명 *">
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="거래 조건과 협의 가능 사항을 입력하세요."
-                />
-              </Field>
-              {side === '매도' && (
-                <div className={styles.attest}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={attest}
-                      onChange={(e) => setAttest(e.target.checked)}
-                    />
-                    <span>등록한 매도 수량이 실제 판매 가능한 물량임을 확인했습니다.</span>
-                  </label>
-                  <small>
-                    본 확인은 등록 기업의 자체 확인이며, 플랫폼이 실제 배출권 보유량을 검증한 것은 아닙니다.
-                  </small>
-                </div>
-              )}
-              {error && <p className={styles.error}>{error}</p>}
-            </div>
-            <div className={styles.formActions}>
-              <Button type="button" variant="secondary" onClick={() => navigate('/my/listings')}>
-                취소
-              </Button>
-              <Button
-                  type="submit"
-                  disabled={createListingMutation.isPending || updateListingMutation.isPending}
-                >
-                  <Check size={13} />
-                  {createListingMutation.isPending || updateListingMutation.isPending
-                    ? '저장 중...'
-                    : editing
-                      ? '수정 저장'
-                      : '거래 등록'}
-                </Button>
-            </div>
-          </Card>
-        </form>
-        <div className={styles.formAside}>
-          <Card>
-            <CardHeader title="예상 거래 총액" />
-            <div className={styles.estimate}>
-              <span>{quantity && price ? won(Number(quantity) * Number(price)) : '— 원'}</span>
-              <small>입력한 수량 × 희망 단가</small>
-            </div>
-          </Card>
-          <Card>
-            <CardHeader title="등록 전 확인" />
-            <div className={styles.checklist}>
-              <p>
-                <Check size={13} /> KAU 금전 매매 지원
+                  <span>
+                    이 수량을 실제로 팔 수 있습니다.
+                    <small>사이트가 보유량을 확인해 주지는 않습니다.</small>
+                  </span>
+                </label>
+                <FieldError name="attest" message={errors.attest} />
+              </>
+            )}
+            {mutation.isError && (
+              <p className={styles.error} role="alert">
+                {editing ? '수정하지 못했습니다.' : '등록하지 못했습니다.'} 다시 시도해 주세요.
               </p>
-              <p>
-                <Check size={13} /> 게시 후 조건 협의 가능
-              </p>
-            </div>
-          </Card>
-        </div>
+            )}
+            <button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? '저장 중...' : editing ? '수정 저장' : '등록하기'}
+            </button>
+          </div>
+        </aside>
       </div>
-    </>
+    </form>
   );
 }
