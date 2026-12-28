@@ -1,89 +1,21 @@
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-.table th,
-.table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--color-border-subtle);
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 400;
-  white-space: nowrap;
-}
-.table thead th {
-  padding-block: 11px;
-  color: var(--color-muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-.table tbody tr,
-.cards li {
-  position: relative;
-}
-.table tbody tr:hover {
-  background: var(--color-surface-subtle);
-}
-.table tbody tr:last-child > * {
-  border-bottom: 0;
-}
 .table tr > :first-child {
   width: 35%;
-  padding-left: 24px;
-}
-.table tbody th {
-  white-space: normal;
 }
 .table tr > :nth-child(n + 4) {
   text-align: right;
-}
-.table tr > :last-child {
-  padding-right: 24px;
 }
 .table strong {
   font-size: 16px;
   font-weight: 700;
 }
-.table small,
 .cards small {
   display: block;
   margin-top: 2px;
   color: var(--color-muted);
   font-size: 13px;
 }
-.title {
-  font-size: 15px;
-  font-weight: 600;
-}
-/* 기업 이름의 링크를 행 전체로 넓혀 어디를 눌러도 상세로 이동한다. */
-.title::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.title:hover {
-  text-decoration: underline;
-}
-.title:focus-visible {
-  outline: 0;
-}
-.title:focus-visible::after {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-.table .buy,
-.table .sell,
 .cards b {
   font-weight: 600;
-}
-.table .buy,
-.cards .buy {
-  color: var(--color-buy);
-}
-.table .sell,
-.cards .sell {
-  color: var(--color-sell);
 }
 .cards {
   display: none;
@@ -93,16 +25,10 @@
     display: none;
   }
   .cards {
-    margin: 0;
-    padding: 0;
     display: block;
-    list-style: none;
   }
   .cards li {
     padding: 16px;
-  }
-  .cards li + li {
-    border-top: 1px solid var(--color-border);
   }
   .cardHead,
   .cardTerms {

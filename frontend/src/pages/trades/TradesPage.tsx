@@ -46,8 +46,8 @@ export function TradesPage() {
   const purchases = trades.filter((trade) => !isMySale(trade));
 
   return (
-    <div className={styles.page}>
-      <h1>거래 내역</h1>
+    <div className={`u-page ${styles.page}`}>
+      <h1 className="u-page-title">거래 내역</h1>
 
       <StatSummary
         stats={[
@@ -61,14 +61,14 @@ export function TradesPage() {
         ]}
       />
 
-      <Card>
-        <div className={styles.bar}>
-          <div className={styles.tabs} role="group" aria-label="거래 구분">
+      <Card plain>
+        <div className="u-list-bar">
+          <div className="u-tabs" role="group" aria-label="거래 구분">
             {tabs.map((item) => (
               <button
                 key={item.key}
                 type="button"
-                className={item === tab ? styles.selected : ''}
+
                 aria-pressed={item === tab}
                 onClick={() =>
                   setSearchParams(item.key ? { side: item.key } : {}, { replace: true })
@@ -79,7 +79,7 @@ export function TradesPage() {
             ))}
           </div>
           <input
-            className={styles.search}
+            className="u-search"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -100,7 +100,7 @@ export function TradesPage() {
         )}
       </Card>
 
-      <p className={styles.footnote}>
+      <p className="u-footnote">
         양쪽이 조건에 합의한 기록입니다. 실제 계약과 대금 지급은 두 기업이 따로 진행합니다.
       </p>
     </div>

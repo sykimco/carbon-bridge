@@ -12,13 +12,13 @@ export function TradeHistoryTable({ trades }: { trades: TradeAgreement[] }) {
     return {
       trade,
       title: (
-        <Link className={styles.title} to={`/trades/${trade.id}`}>
+        <Link className={`u-row-link ${styles.title}`} to={`/trades/${trade.id}`}>
           {trade.counterpartyCompanyName}
         </Link>
       ),
       listing: `${productCode(trade.vintageYear)} · ${trade.listingTitle}`,
       side: mySale ? '매도' : '매수',
-      sideClass: mySale ? styles.sell : styles.buy,
+      sideClass: mySale ? 'u-sell' : 'u-buy',
       date: new Date(trade.agreedAt).toLocaleDateString('ko-KR', {
         year: 'numeric',
         month: 'long',
@@ -31,7 +31,7 @@ export function TradeHistoryTable({ trades }: { trades: TradeAgreement[] }) {
 
   return (
     <>
-      <table className={styles.table}>
+      <table className={`u-table ${styles.table}`}>
         <thead>
           <tr>
             <th scope="col">상대 기업</th>
@@ -61,7 +61,7 @@ export function TradeHistoryTable({ trades }: { trades: TradeAgreement[] }) {
         </tbody>
       </table>
 
-      <ul className={styles.cards}>
+      <ul className={`u-cards ${styles.cards}`}>
         {rows.map(({ trade, title, listing, side, sideClass, date, unitPrice, total }) => (
           <li key={trade.id}>
             <div className={styles.cardHead}>

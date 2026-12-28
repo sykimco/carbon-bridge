@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react';
+import { Check, ChevronLeft } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '../../components/ui/Button';
@@ -11,6 +11,9 @@ import { productCode } from '../market/marketFilters';
 import styles from './TradeDetailPage.module.css';
 
 const date = { year: 'numeric', month: 'long', day: 'numeric' } as const;
+
+/** 합의 뒤에 두 기업이 우리 서비스 밖에서 진행하는 일 */
+const nextSteps = ['계약', '배출권 이전', '대금 지급'];
 
 export function TradeDetailPage() {
   const navigate = useNavigate();
@@ -38,53 +41,35 @@ export function TradeDetailPage() {
   const terms = [
     ['단가', won(Number(trade.unitPrice))],
     ['수량', `${amount(trade.quantity)} t`],
-    ['상품', `${productCode(trade.vintageYear)} · ${trade.vintageYear}년 배출권`],
     ['매도 기업', trade.sellerCompanyName],
     ['매수 기업', trade.buyerCompanyName],
-    [
-      '합의한 시각',
-      agreedAt.toLocaleString('ko-KR', {
-        ...date,
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }),
-    ],
+    ['상품', `${productCode(trade.vintageYear)} · ${trade.vintageYear}년 배출권`],
     ['합의 번호', `TR-${trade.id}`],
   ];
 
   return (
-    <div className={styles.page}>
-      <header className={styles.heading}>
-        <Link className={styles.back} to="/trades" aria-label="거래 내역으로">
+    <div className={`u-page ${styles.page}`}>
+      <header className={`u-detail-heading ${styles.heading}`}>
+        <Link className="u-back" to="/trades" aria-label="거래 내역으로">
           <ChevronLeft size={24} aria-hidden="true" />
         </Link>
         <div>
           <h1>{trade.counterpartyCompanyName}</h1>
           <p>
-            <b className={mySale ? styles.sell : styles.buy}>{mySale ? '매도' : '매수'}</b> ·{' '}
-            {agreedAt.toLocaleDateString('ko-KR', date)} 합의
+            <b className={mySale ? 'u-sell' : 'u-buy'}>{mySale ? '매도' : '매수'}</b> ·{' '}
+            {agreedAt.toLocaleString('ko-KR', {
+              ...date,
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })}{' '}
+            합의
           </p>
         </div>
-      </header>
-
-      <div className={styles.columns}>
-        <section className={styles.terms} aria-label="합의한 조건">
-          <span>총액</span>
-          <strong>{won(Number(trade.totalAmount))}</strong>
-          <dl>
-            {terms.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <aside className={styles.panel} aria-label="관련 기록">
-          <strong>조건 합의가 끝났습니다</strong>
-          <p>실제 계약과 대금 지급은 두 기업이 따로 진행합니다. 채팅은 계속 할 수 있습니다.</p>
+        <div className={styles.actions}>
+          <Link className={styles.secondary} to={`/market/${trade.listingId}`}>
+            매물 보기
+          </Link>
           <Link
             className={styles.primary}
             to={`/negotiations/${trade.negotiationId}`}
@@ -92,11 +77,41 @@ export function TradeDetailPage() {
           >
             채팅 열기
           </Link>
-          <Link className={styles.secondary} to={`/market/${trade.listingId}`}>
-            매물 보기
-          </Link>
-        </aside>
-      </div>
+        </div>
+      </header>
+
+      <ol className={styles.steps} aria-label="거래 단계">
+        <li className={styles.done}>
+          <span className={styles.dot}>
+            <Check size={12} strokeWidth={3} aria-hidden="true" />
+          </span>
+          <strong>조건 합의</strong>
+          {agreedAt.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} 완료
+        </li>
+        {nextSteps.map((step) => (
+          <li key={step}>
+            <span className={styles.dot} />
+            <strong>{step}</strong>두 기업이 직접 진행
+          </li>
+        ))}
+      </ol>
+
+      <dl className={styles.terms} aria-label="합의한 조건">
+        <div className={styles.total}>
+          <dt>총액</dt>
+          <dd>{won(Number(trade.totalAmount))}</dd>
+        </div>
+        {terms.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <p className={styles.note}>
+        Carbon Bridge에는 조건 합의까지 기록됩니다. 그다음 단계의 진행 상황은 표시하지 않습니다.
+      </p>
     </div>
   );
 }
