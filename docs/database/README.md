@@ -7,6 +7,7 @@ Carbon Bridge는 MySQL 8.4와 Flyway를 사용합니다. [Flyway 마이그레이
 | 영역 | 테이블 | 저장 내용과 관계 |
 | --- | --- | --- |
 | 인증·기업 | `users`, `companies`, `company_managers` | 로그인 계정과 기업, 기업의 거래 담당자. 계정의 로그인 ID와 기업의 사업자등록번호는 각각 고유합니다. |
+| 인증 서류 | `verification_documents` | 기업 인증을 신청할 때 올린 PDF. 기업마다 한 건이며 심사가 끝나면 삭제합니다. |
 | 매물 | `trade_posts` | 등록 기업, 매수·매도 구분, 수량·단가, 모집·노출 상태. 논리 삭제는 `deleted_at`에 기록합니다. |
 | 협의·채팅 | `negotiation_rooms`, `chat_messages` | 매물을 기준으로 요청 기업과 수신 기업의 협의방을 만들고 채팅을 저장합니다. 같은 매물과 요청 기업의 협의방은 한 개입니다. |
 | 제안·동의 | `negotiation_proposals`, `negotiation_consents` | 제안을 이력으로 보존합니다. 방마다 기업별 동의 한 건을 유지하며, 동의에는 자기 제안과 상대 제안 ID를 모두 기록합니다. |
