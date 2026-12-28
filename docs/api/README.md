@@ -4,11 +4,15 @@
 
 Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션 쿠키를 유지하고, 상태를 변경하는 요청에는 `GET /api/auth/csrf`가 반환한 `headerName`과 `token`을 헤더에 넣습니다. 회원가입과 로그인에도 CSRF 토큰이 필요합니다. `/api/admin/**`는 관리자만 사용할 수 있으며, 협의방·매물·문의 같은 리소스는 서버에서 참여 여부나 소유권을 확인합니다. [보안 설정](../../backend/src/main/java/com/carbonbridge/global/security/SecurityConfig.java)
 
+`POST /api/auth/business/check`는 `businessRegistrationNumber`, `representativeName`, `businessStartDate`(`yyyyMMdd`)로 가입할 수 있는 사업자인지 확인합니다. 가입할 수 있으면 `204`, 이미 가입한 번호면 `409`, 미등록·휴업·폐업이거나 정보가 다르면 `422`, 요청이 많으면 `429`, 국세청 API를 쓸 수 없으면 `503`을 반환합니다. 실패 응답의 `code`로 이유를 구분합니다. 로그인 전에 호출하므로 CSRF 토큰이 필요합니다.
+
+`POST /api/auth/register`는 기존 가입 정보와 함께 `representativeName`, `businessStartDate`(`yyyyMMdd`)를 받습니다. 서버에서 국세청 사업자정보를 대조한 뒤 계속사업자인 경우에만 계정을 생성하고 `201 Created`를 반환합니다. 정보 불일치 또는 휴·폐업은 `422`, 외부 API를 사용할 수 없으면 `503`을 반환합니다. 이 검증은 사업자등록정보를 확인하며, 기업의 관리자 심사 상태는 가입 시 `PENDING`입니다.
+
 ## 주요 REST 경로
 
 | 기능 | 메서드와 경로 |
 | --- | --- |
-| 세션·계정 | `GET /api/auth/csrf`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` |
+| 세션·계정 | `GET /api/auth/csrf`, `POST /api/auth/business/check`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` |
 | 내 기업 정보 | `GET /api/companies/me`, `PATCH /api/companies/me/manager` |
 | 거래 매물 | `GET /api/listings`, `GET /api/listings/mine`, `GET /api/listings/{id}`, `POST /api/listings`, `PUT /api/listings/{id}`, `DELETE /api/listings/{id}` |
 | 협의 요청·관리 | `POST /api/listings/{listingId}/negotiations`, `GET /api/listings/{listingId}/negotiations/mine`, `GET /api/negotiations`, `POST /api/negotiations/{id}/accept`, `POST /api/negotiations/{id}/reject`, `DELETE /api/negotiations/{id}` |
