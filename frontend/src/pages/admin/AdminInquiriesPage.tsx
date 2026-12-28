@@ -33,7 +33,7 @@ export function AdminInquiriesPage() {
       textOf={(item) => `${item.title} ${item.companyName}`}
     >
       {(visible) => (
-        <table className={`${styles.table} ${styles.wideTitle}`}>
+        <table className={`u-table ${styles.table} ${styles.wideTitle}`}>
           <thead>
             <tr>
               <th scope="col">제목</th>
@@ -46,7 +46,9 @@ export function AdminInquiriesPage() {
             {visible.map((item) => (
               <tr key={item.id}>
                 <th scope="row">
-                  <Link to={`/admin/inquiries/${item.id}`}>{item.title}</Link>
+                  <Link className="u-row-link" to={`/admin/inquiries/${item.id}`}>
+                    {item.title}
+                  </Link>
                   <small className={styles.mobile}>
                     {item.companyName} · {item.category} · {formatDate(item.createdAt)}
                   </small>

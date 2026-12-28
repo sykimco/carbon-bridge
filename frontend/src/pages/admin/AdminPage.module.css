@@ -11,7 +11,7 @@
   background: none;
   padding: 12px 15px;
   font-size: 11px;
-  color: #939a93;
+  color: var(--color-muted);
   white-space: nowrap;
 }
 .tabs button.active {

@@ -36,7 +36,7 @@ export function ReportDecisionPanel({ report }: { report: AdminReportDetail }) {
   };
 
   return (
-    <section className={`${detail.card} ${detail.panel}`} aria-label="처리">
+    <section className={`u-box ${detail.card} ${detail.panel}`} aria-label="처리">
       <h2>처리</h2>
 
       {report.status === 'PENDING' && (
@@ -50,7 +50,7 @@ export function ReportDecisionPanel({ report }: { report: AdminReportDetail }) {
             {startReview.isPending ? '저장 중' : '검토 시작'}
           </button>
           {startReview.isError && (
-            <p role="alert" className={detail.error}>
+            <p role="alert" className="u-field-error">
               {errorText(startReview.error)}
             </p>
           )}
@@ -85,7 +85,7 @@ export function ReportDecisionPanel({ report }: { report: AdminReportDetail }) {
               onChange={(event) => setMemo(event.target.value)}
               aria-invalid={noMemo}
             />
-            {noMemo && <small className={detail.error}>처리 사유를 입력해 주세요.</small>}
+            {noMemo && <small className="u-field-error">처리 사유를 입력해 주세요.</small>}
           </label>
           <div className={styles.start}>
             <button
@@ -97,7 +97,7 @@ export function ReportDecisionPanel({ report }: { report: AdminReportDetail }) {
               {resolveReport.isPending ? '저장 중' : '처리 완료'}
             </button>
             {resolveReport.isError && (
-              <p role="alert" className={detail.error}>
+              <p role="alert" className="u-field-error">
                 {errorText(resolveReport.error)}
               </p>
             )}

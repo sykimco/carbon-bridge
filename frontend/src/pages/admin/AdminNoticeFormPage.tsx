@@ -86,7 +86,7 @@ export function AdminNoticeFormPage() {
             aria-describedby={noTitle ? 'notice-title-error' : undefined}
           />
           {noTitle && (
-            <small id="notice-title-error" className={styles.error}>
+            <small id="notice-title-error" className="u-field-error">
               제목을 입력해 주세요.
             </small>
           )}
@@ -101,7 +101,7 @@ export function AdminNoticeFormPage() {
             aria-describedby={noBody ? 'notice-body-error' : undefined}
           />
           {noBody && (
-            <small id="notice-body-error" className={styles.error}>
+            <small id="notice-body-error" className="u-field-error">
               내용을 입력해 주세요.
             </small>
           )}
@@ -115,7 +115,7 @@ export function AdminNoticeFormPage() {
           중요 공지
         </label>
         {mutation.isError && (
-          <p role="alert" className={styles.error}>
+          <p role="alert" className="u-field-error">
             저장하지 못했습니다. 다시 시도해 주세요.
           </p>
         )}

@@ -62,7 +62,7 @@ export function CompanyReviewPanel({
   };
 
   return (
-    <section className={styles.card} aria-label="기업 상세">
+    <section className={`u-box ${styles.panel}`} aria-label="기업 상세">
       <header className={styles.panelHeading}>
         <h2>{company.companyName}</h2>
         <span className={styles[company.verificationStatus]}>

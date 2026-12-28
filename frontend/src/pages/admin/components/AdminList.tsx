@@ -39,11 +39,11 @@ export function AdminList<T>({
   const visible = matched.filter(tab.matches);
 
   return (
-    <div className={styles.page}>
-      <h1>{title}</h1>
+    <div className="u-page">
+      <h1 className="u-page-title">{title}</h1>
       <section className={styles.card} aria-label={`${title} 목록`}>
-        <div className={styles.bar}>
-          <div className={styles.tabs} role="group" aria-label="상태">
+        <div className="u-list-bar">
+          <div className="u-tabs" role="group" aria-label="상태">
             {tabs.map((item) => (
               <button
                 key={item.key}
@@ -56,7 +56,7 @@ export function AdminList<T>({
             ))}
           </div>
           <input
-            className={styles.search}
+            className="u-search"
             type="search"
             value={query}
             onChange={(event) => onQuery(event.target.value)}
@@ -67,7 +67,7 @@ export function AdminList<T>({
         {visible.length > 0 ? (
           children(visible)
         ) : (
-          <p className={styles.empty}>
+          <p className="u-empty">
             {search ? '조건에 맞는 항목이 없습니다.' : '해당하는 항목이 없습니다.'}
           </p>
         )}

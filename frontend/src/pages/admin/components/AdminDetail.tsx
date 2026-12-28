@@ -21,9 +21,9 @@ export function AdminDetail({
   children: ReactNode;
 }) {
   return (
-    <div className={styles.page}>
-      <header className={styles.heading}>
-        <Link className={styles.back} to={backTo} aria-label={backLabel}>
+    <div className={`u-page ${styles.page}`}>
+      <header className="u-detail-heading">
+        <Link className="u-back" to={backTo} aria-label={backLabel}>
           <ChevronLeft size={24} aria-hidden="true" />
         </Link>
         <div>
@@ -31,7 +31,7 @@ export function AdminDetail({
           <p>{meta}</p>
         </div>
       </header>
-      <div className={styles.columns}>
+      <div className="u-columns">
         <div className={styles.stack}>{children}</div>
         <div className={styles.stack}>{side}</div>
       </div>

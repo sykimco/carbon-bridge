@@ -6,9 +6,9 @@ import styles from './AdminNoticePages.module.css';
 
 export function AdminNoticesPage() {
   return (
-    <div className={styles.page}>
-      <header className={styles.heading}>
-        <h1>공지 관리</h1>
+    <div className="u-page">
+      <header className="u-page-heading">
+        <h1 className="u-page-title">공지 관리</h1>
         <Link className={styles.write} to="/admin/notices/new">
           공지 작성
         </Link>

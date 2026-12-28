@@ -66,12 +66,12 @@ export function AdminCompaniesPage() {
   };
 
   return (
-    <div className={styles.page}>
-      <h1>기업 관리</h1>
-      <div className={styles.columns}>
+    <div className="u-page">
+      <h1 className="u-page-title">기업 관리</h1>
+      <div className="u-columns">
         <section className={styles.card} aria-label="기업 목록">
-          <div className={styles.bar}>
-            <div className={styles.tabs} role="group" aria-label="신원 인증">
+          <div className="u-list-bar">
+            <div className="u-tabs" role="group" aria-label="신원 인증">
               {tabs.map((item) => (
                 <button
                   key={item.key}
@@ -84,7 +84,7 @@ export function AdminCompaniesPage() {
               ))}
             </div>
             <input
-              className={styles.search}
+              className="u-search"
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -93,7 +93,7 @@ export function AdminCompaniesPage() {
             />
           </div>
           {visible.length > 0 ? (
-            <table className={styles.table}>
+            <table className={`u-table ${styles.table}`}>
               <thead>
                 <tr>
                   <th scope="col">기업</th>
@@ -111,6 +111,7 @@ export function AdminCompaniesPage() {
                     <th scope="row">
                       <button
                         type="button"
+                        className="u-row-link"
                         aria-pressed={company.id === selected?.id}
                         onClick={() => select(company)}
                       >
@@ -128,7 +129,7 @@ export function AdminCompaniesPage() {
               </tbody>
             </table>
           ) : (
-            <p className={styles.empty}>조건에 맞는 기업이 없습니다.</p>
+            <p className="u-empty">조건에 맞는 기업이 없습니다.</p>
           )}
         </section>
 

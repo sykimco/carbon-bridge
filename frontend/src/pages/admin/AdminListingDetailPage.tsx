@@ -69,7 +69,7 @@ export function AdminListingDetailPage() {
         backTo="/admin/listings"
         backLabel="게시물 관리로"
         side={
-          <section className={`${styles.card} ${styles.panel}`} aria-label="게시물 상태">
+          <section className={`u-box ${styles.card} ${styles.panel}`} aria-label="게시물 상태">
             <Facts
               rows={[
                 ['모집', listing.status === 'OPEN' ? '모집 중' : '모집 종료'],
@@ -103,7 +103,7 @@ export function AdminListingDetailPage() {
               )
             )}
             {showListing.isError && (
-              <p role="alert" className={styles.error}>
+              <p role="alert" className="u-field-error">
                 저장하지 못했습니다. 다시 시도해 주세요.
               </p>
             )}
@@ -124,7 +124,7 @@ export function AdminListingDetailPage() {
           </section>
         }
       >
-        <section className={`${styles.card} ${styles.main}`} aria-label="게시물 정보">
+        <section className={`u-box ${styles.card} ${styles.main}`} aria-label="게시물 정보">
           <div className={styles.total}>
             <span>총액</span>
             <strong>{won(listing.quantity * listing.unitPrice)}</strong>
@@ -133,7 +133,7 @@ export function AdminListingDetailPage() {
             rows={[
               [
                 '구분',
-                <span key="side" className={selling ? styles.sell : styles.danger}>
+                <span key="side" className={selling ? 'u-sell' : 'u-buy'}>
                   {selling ? '매도' : '매수'}
                 </span>,
               ],
@@ -161,7 +161,7 @@ export function AdminListingDetailPage() {
               onChange={(event) => setReason(event.target.value)}
               aria-invalid={noReason}
             />
-            {noReason && <small className={styles.error}>사유를 입력해 주세요.</small>}
+            {noReason && <small className="u-field-error">사유를 입력해 주세요.</small>}
           </label>
           {hideListing.isError && <p role="alert">저장하지 못했습니다. 다시 시도해 주세요.</p>}
           <DialogActions>

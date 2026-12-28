@@ -48,7 +48,7 @@ export function AdminReportDetailPage() {
         </>
       }
     >
-      <section className={`${styles.card} ${styles.main}`} aria-label="신고 내용">
+      <section className={`u-box ${styles.card} ${styles.main}`} aria-label="신고 내용">
         <Facts
           rows={[
             ['신고당한 기업', report.targetCompanyName],

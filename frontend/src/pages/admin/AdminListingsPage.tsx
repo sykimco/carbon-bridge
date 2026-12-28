@@ -39,7 +39,7 @@ export function AdminListingsPage() {
       textOf={(item) => `${item.title} ${item.companyName}`}
     >
       {(visible) => (
-        <table className={styles.table}>
+        <table className={`u-table ${styles.table}`}>
           <thead>
             <tr>
               <th scope="col">게시물</th>
@@ -58,7 +58,7 @@ export function AdminListingsPage() {
           <tbody>
             {visible.map((item) => {
               const side = (
-                <b className={item.side === 'SELL' ? styles.blue : styles.red}>
+                <b className={item.side === 'SELL' ? 'u-sell' : 'u-buy'}>
                   {item.side === 'SELL' ? '매도' : '매수'}
                 </b>
               );
@@ -67,7 +67,9 @@ export function AdminListingsPage() {
               return (
                 <tr key={item.id}>
                   <th scope="row">
-                    <Link to={`/admin/listings/${item.id}`}>{item.title}</Link>
+                    <Link className="u-row-link" to={`/admin/listings/${item.id}`}>
+                      {item.title}
+                    </Link>
                     <small className={styles.desktop}>{productCode(item.vintageYear)}</small>
                     <small className={styles.mobile}>
                       {side} · {amount(item.quantity)} t · {won(item.unitPrice)}

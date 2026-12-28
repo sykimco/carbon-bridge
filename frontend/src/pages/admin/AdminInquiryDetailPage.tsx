@@ -77,13 +77,13 @@ export function AdminInquiryDetailPage() {
             aria-describedby={noBody ? 'reply-error' : undefined}
           />
           {noBody && (
-            <small id="reply-error" className={styles.error}>
+            <small id="reply-error" className="u-field-error">
               답변을 입력해 주세요.
             </small>
           )}
         </label>
         {answerInquiry.isError && (
-          <p role="alert" className={styles.error}>
+          <p role="alert" className="u-field-error">
             보내지 못했습니다. 다시 시도해 주세요.
           </p>
         )}

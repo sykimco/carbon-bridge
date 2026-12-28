@@ -42,7 +42,7 @@ export function AdminReportsPage() {
       }
     >
       {(visible) => (
-        <table className={styles.table}>
+        <table className={`u-table ${styles.table}`}>
           <thead>
             <tr>
               <th scope="col">신고 사유</th>
@@ -64,7 +64,9 @@ export function AdminReportsPage() {
               return (
                 <tr key={item.id}>
                   <th scope="row">
-                    <Link to={`/admin/reports/${item.id}`}>{reportReasonLabel[item.reason]}</Link>
+                    <Link className="u-row-link" to={`/admin/reports/${item.id}`}>
+                      {reportReasonLabel[item.reason]}
+                    </Link>
                     <small className={styles.mobile}>
                       {state} · {item.targetCompanyName} · {formatDate(item.createdAt)}
                     </small>

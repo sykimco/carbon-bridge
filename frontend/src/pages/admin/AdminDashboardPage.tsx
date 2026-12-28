@@ -59,8 +59,8 @@ export function AdminDashboardPage() {
   const failed = [...queues, listings].some((query) => query.isError);
 
   return (
-    <div className={styles.page}>
-      <h1>대시보드</h1>
+    <div className="u-page">
+      <h1 className="u-page-title">대시보드</h1>
 
       {failed && (
         <p role="alert" className={styles.alert}>
@@ -103,7 +103,7 @@ export function AdminDashboardPage() {
           {!loading && <span>{waiting.length}</span>}
         </header>
         {waiting.length > 0 ? (
-          <table className={styles.table}>
+          <table className={`u-table ${styles.table}`}>
             <thead>
               <tr>
                 <th scope="col">구분</th>
@@ -117,7 +117,9 @@ export function AdminDashboardPage() {
                 <tr key={item.to}>
                   <td>{item.kind}</td>
                   <th scope="row">
-                    <Link to={item.to}>{item.text}</Link>
+                    <Link className="u-row-link" to={item.to}>
+                      {item.text}
+                    </Link>
                     <small>
                       {item.kind} · {item.company} · {formatDate(item.createdAt)}
                     </small>
@@ -129,7 +131,7 @@ export function AdminDashboardPage() {
             </tbody>
           </table>
         ) : (
-          <p className={styles.empty}>
+          <p className="u-empty">
             {loading
               ? '불러오는 중...'
               : failed
