@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 
+import { ActionMenu } from '../../../components/ui/ActionMenu';
 import type { ListingResponse } from '../../../features/listings/listingApi';
 import { amount, won } from '../../../shared/mockData';
 import { productCode } from '../../market/marketFilters';
 import type { ListingNegotiations } from '../useListingNegotiations';
 
-import { ListingActionMenu } from './ListingActionMenu';
 import styles from './MyListingRows.module.css';
 
 interface MyListingRowsProps {
@@ -69,7 +69,7 @@ export function MyListingRows({ listings, negotiationsOf, onEdit, onDelete }: My
     reason: listing.visibility === 'HIDDEN' && listing.moderationReason,
     links: <NegotiationLinks negotiations={negotiationsOf?.(listing.id)} />,
     menu: (
-      <ListingActionMenu
+      <ActionMenu
         title={listing.title}
         onEdit={listing.status === 'OPEN' ? () => onEdit(listing) : undefined}
         onDelete={() => onDelete(listing)}

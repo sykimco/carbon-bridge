@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ellipsis } from 'lucide-react';
 
-import styles from './ListingActionMenu.module.css';
+import styles from './ActionMenu.module.css';
 
-interface ListingActionMenuProps {
+interface ActionMenuProps {
   title: string;
-  /** 모집이 끝난 매물은 수정할 수 없어 넘기지 않는다. */
+  /** 수정할 수 없으면 넘기지 않는다. */
   onEdit?: () => void;
   onDelete: () => void;
 }
 
-export function ListingActionMenu({ title, onEdit, onDelete }: ListingActionMenuProps) {
+export function ActionMenu({ title, onEdit, onDelete }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
