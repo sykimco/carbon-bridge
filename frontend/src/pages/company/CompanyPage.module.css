@@ -17,6 +17,7 @@
   font-weight: 600;
 }
 .company > div {
+  flex: 1;
   min-width: 0;
   font-weight: 600;
 }
@@ -27,14 +28,35 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.pending {
+.NONE,
+.PENDING {
   color: var(--color-muted);
 }
-.approved {
+.APPROVED {
   color: var(--color-accent);
 }
-.rejected {
+.REJECTED {
   color: var(--color-buy);
+}
+.request {
+  min-height: 44px;
+  padding: 0 20px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.request:hover {
+  background: var(--color-accent-soft);
+}
+.verification {
+  margin: 0;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
 }
 .facts {
   margin: 0;
@@ -130,6 +152,59 @@
 .form input[aria-invalid='true'] {
   border-color: var(--color-buy);
 }
+.requestForm {
+  padding: 18px 28px 22px;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.file {
+  position: relative;
+  min-height: 48px;
+  display: flex;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-control);
+  font-weight: 400;
+}
+/* 브라우저 기본 모양 대신 아래 글자를 보여주고, 누르는 일은 input이 그대로 받는다. */
+.file input[type='file'] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.file:has([aria-invalid='true']) {
+  border-color: var(--color-buy);
+}
+.file b {
+  padding: 0 18px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--color-border-input);
+  background: var(--color-surface-subtle);
+  font-weight: 600;
+}
+.file > span {
+  min-width: 0;
+  padding: 11px 14px;
+  overflow-wrap: anywhere;
+}
+.fileError,
+.fileHelp {
+  margin: 0;
+}
+.fileError:empty {
+  display: none;
+}
+.fileHelp {
+  color: var(--color-muted);
+  font-size: 13px;
+}
 .actions {
   display: flex;
   gap: 8px;
@@ -173,7 +248,9 @@
     padding: 18px 16px;
   }
   .facts,
-  .note {
+  .note,
+  .verification,
+  .requestForm {
     padding-inline: 16px;
   }
 }
