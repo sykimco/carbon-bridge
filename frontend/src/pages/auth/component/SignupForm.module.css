@@ -21,7 +21,7 @@
 .sectionTitle::after {
   content: '';
   height: 1px;
-  background: #cbd3d9;
+  background: var(--color-border-strong);
   flex: 1;
 }
 
@@ -42,28 +42,28 @@
 .form .fields input {
   min-height: 34px;
   padding: 6px 14px;
-  border-color: #cbd3d9;
+  border-color: var(--color-border-strong);
   border-radius: 5px;
   font-size: 14px;
 }
 
 .form .fields input::placeholder {
-  color: #272c29;
+  color: var(--color-text);
   opacity: 1;
 }
 
 .form .fields input[aria-invalid='true'] {
-  border-color: #b5585e;
+  border-color: var(--color-buy);
 }
 
 .passwordMismatch {
-  color: #b5585e;
+  color: var(--color-buy);
   font-size: 12px;
   font-weight: 400;
 }
 
 .error {
-  color: #b5585e;
+  color: var(--color-buy);
   font-size: 12px;
   margin: 0 0 10px;
 }
@@ -71,14 +71,14 @@
 .switch {
   text-align: center;
   margin-top: 18px;
-  color: #5e6660;
+  color: var(--color-muted);
   font-size: 13px;
 }
 
 .switch button {
   border: 0;
   background: none;
-  color: #23492b;
+  color: var(--color-accent);
   font-size: 13px;
   font-weight: 700;
   text-decoration: underline;
