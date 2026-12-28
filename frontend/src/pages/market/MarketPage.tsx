@@ -8,7 +8,6 @@ import { useMarketListings } from '../../features/listings/listingQueries';
 
 import { ListingResults } from './components/ListingResults';
 import { MarketFilters } from './components/MarketFilters';
-import { MarketSummary } from './components/MarketSummary';
 import { filterListings, readFilters, type FilterKey } from './marketFilters';
 import { useClosingPrices } from './useClosingPrices';
 
@@ -40,17 +39,15 @@ export function MarketPage() {
   if (isError) return <p role="alert">매물을 불러오지 못했습니다.</p>;
 
   return (
-    <div className={styles.market}>
-      <header className={styles.heading}>
-        <h1>거래 마켓</h1>
+    <div className={`u-page ${styles.market}`}>
+      <header className="u-page-heading">
+        <h1 className="u-page-title">거래 마켓</h1>
         <Button className={styles.registerButton} onClick={() => navigate('/my/listings/new')}>
           매물 등록
         </Button>
       </header>
 
-      <MarketSummary listings={listings} year={filters.year} closingPrices={closingPrices} />
-
-      <Card>
+      <Card plain>
         <MarketFilters
           filters={filters}
           matched={matched}
@@ -67,7 +64,7 @@ export function MarketPage() {
         )}
       </Card>
 
-      <p className={styles.footnote}>
+      <p className="u-footnote">
         가격과 수량은 등록 기업의 희망 조건입니다. 신원 인증은 배출권 보유 수량을 보증하지 않습니다.
       </p>
     </div>

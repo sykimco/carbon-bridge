@@ -28,7 +28,7 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
     listing,
     code: productCode(listing.vintageYear),
     sideLabel: listing.side === 'SELL' ? '매도' : '매수',
-    sideClass: listing.side === 'SELL' ? styles.sell : styles.buy,
+    sideClass: listing.side === 'SELL' ? 'u-sell' : 'u-buy',
     date: new Date(listing.createdAt).toLocaleDateString('ko-KR', {
       month: 'long',
       day: 'numeric',
@@ -44,16 +44,16 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
   return (
     <>
       <div className={`${styles.tableWrap} u-scroll-x`}>
-        <table className={styles.table}>
+        <table className={`u-table ${styles.table}`}>
           <thead>
             <tr>
               <th scope="col">구분</th>
+              <th scope="col">상품</th>
               <th scope="col">매물</th>
               <th scope="col">등록 기업</th>
               <th scope="col">수량(t)</th>
-              <th scope="col">
-                {closingPrices.size ? '희망 단가(원) / 종가 대비' : '희망 단가(원)'}
-              </th>
+              <th scope="col">희망 단가(원)</th>
+              {closingPrices.size > 0 && <th scope="col">종가 대비</th>}
               <th scope="col">총액(원)</th>
             </tr>
           </thead>
@@ -61,12 +61,13 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
             {rows.map(({ listing, code, sideLabel, sideClass, date, status, closing }) => (
               <tr key={listing.id}>
                 <td className={sideClass}>{sideLabel}</td>
+                <td>{code}</td>
                 <th scope="row">
-                  <Link to={`/market/${listing.id}`}>{listing.title}</Link>
+                  <Link className="u-row-link" to={`/market/${listing.id}`}>
+                    {listing.title}
+                  </Link>
                   {statusBadge(status)}
-                  <small>
-                    {code} · {date}
-                  </small>
+                  <small>{date}</small>
                 </th>
                 <td>
                   {listing.companyName}
@@ -75,8 +76,12 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
                 <td>{amount(listing.quantity)}</td>
                 <td>
                   <strong>{amount(listing.unitPrice)}</strong>
-                  <PriceGap price={listing.unitPrice} closingPrice={closing} />
                 </td>
+                {closingPrices.size > 0 && (
+                  <td>
+                    <PriceGap price={listing.unitPrice} closingPrice={closing} />
+                  </td>
+                )}
                 <td>{amount(listing.quantity * listing.unitPrice)}</td>
               </tr>
             ))}
@@ -84,7 +89,7 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
         </table>
       </div>
 
-      <ul className={styles.cards}>
+      <ul className={`u-cards ${styles.cards}`}>
         {rows.map(({ listing, code, sideLabel, sideClass, date, status, closing }) => (
           <li key={listing.id}>
             <Link to={`/market/${listing.id}`}>

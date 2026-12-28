@@ -21,22 +21,13 @@ export function MarketFilters({ filters, matched, onChange, onClear }: MarketFil
   const hasFilter = Boolean(side || year || minQuantity || query);
 
   return (
-    <div className={styles.bar}>
-      {/* 좁은 화면에서는 위쪽 바의 검색창이 숨겨지므로 여기에서 검색한다. */}
-      <input
-        className={styles.search}
-        type="search"
-        value={query}
-        onChange={(event) => onChange('q', event.target.value)}
-        placeholder="기업명, 매물 검색"
-        aria-label="매물 검색"
-      />
-      <div className={styles.tabs} role="group" aria-label="거래 구분">
+    <div className={`u-list-bar ${styles.bar}`}>
+      <div className={`u-tabs ${styles.tabs}`} role="group" aria-label="거래 구분">
         {sideTabs.map((tab) => (
           <button
             key={tab.label}
             type="button"
-            className={side === tab.side ? styles.selected : ''}
+
             aria-pressed={side === tab.side}
             onClick={() => onChange('side', tab.param)}
           >
@@ -48,9 +39,17 @@ export function MarketFilters({ filters, matched, onChange, onClear }: MarketFil
       <div className={styles.selects}>
         {hasFilter && (
           <button type="button" className={styles.clear} onClick={onClear}>
-            {query ? `‘${query}’ 검색 지우기` : '조건 지우기'}
+            조건 지우기
           </button>
         )}
+        <input
+          className={styles.search}
+          type="search"
+          value={query}
+          onChange={(event) => onChange('q', event.target.value)}
+          placeholder="기업명, 매물 검색"
+          aria-label="매물 검색"
+        />
         <select
           value={year}
           onChange={(event) => onChange('year', event.target.value)}

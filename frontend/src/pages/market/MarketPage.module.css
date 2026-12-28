@@ -1,36 +1,8 @@
 .market {
-  zoom: var(--design-zoom, 1);
-  min-width: 0;
   padding: 8px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  word-break: keep-all;
 }
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.heading h1 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-.heading .registerButton {
+.market .registerButton {
   min-height: 48px;
   padding: 0 22px;
   font-size: 14px;
-}
-.footnote {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 13px;
 }
