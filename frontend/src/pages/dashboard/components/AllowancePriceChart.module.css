@@ -20,11 +20,8 @@
   font-weight: 600;
 }
 .title span {
-  padding: 2px 8px;
-  background: var(--color-gap-soft);
-  color: var(--color-gap);
+  color: var(--color-muted);
   font-size: 13px;
-  font-weight: 600;
 }
 .periods {
   display: flex;
@@ -49,11 +46,6 @@
   border-radius: var(--radius-control);
   background: var(--color-surface-white);
   color: var(--color-text);
-}
-.periods button:focus-visible,
-.controls select:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 .body {
   position: relative;

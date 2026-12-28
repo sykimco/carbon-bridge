@@ -17,9 +17,9 @@ export default function DashboardPage() {
   const negotiations = useDashboardNegotiations();
 
   return (
-    <div className={styles.dashboard}>
-      <header className={styles.heading}>
-        <h1>거래 현황</h1>
+    <div className={`u-page ${styles.dashboard}`}>
+      <header className="u-page-heading">
+        <h1 className="u-page-title">거래 현황</h1>
         <Button
           className={styles.registerButton}
           onClick={() => navigate("/my/listings/new")}

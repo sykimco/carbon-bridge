@@ -33,7 +33,7 @@ export function ActiveNegotiations({ negotiations }: ActiveNegotiationsProps) {
   const { active, isPending, isError } = negotiations;
 
   return (
-    <Card>
+    <Card plain>
       <div className={styles.heading}>
         <h2>진행 중인 협의</h2>
         <Link to="/negotiations">전체 보기</Link>
@@ -45,7 +45,7 @@ export function ActiveNegotiations({ negotiations }: ActiveNegotiationsProps) {
       )}
       {active.length > 0 && (
         <div className="u-scroll-x">
-          <table className={styles.table}>
+          <table className={`u-table ${styles.table}`}>
             <thead>
               <tr>
                 <th scope="col">상대 기업</th>
@@ -76,7 +76,7 @@ export function ActiveNegotiations({ negotiations }: ActiveNegotiationsProps) {
                         })}
                       </small>
                     </th>
-                    <td className={sellerIsMe ? styles.sell : styles.buy}>
+                    <td className={sellerIsMe ? 'u-sell' : 'u-buy'}>
                       {sellerIsMe ? '매도' : '매수'}
                     </td>
                     <td>{amount(mine?.quantity ?? theirs?.quantity ?? listingQuantity)} t</td>
