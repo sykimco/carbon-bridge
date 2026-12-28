@@ -1,5 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import { getAdminListing, getAdminListings } from './adminListingApi';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  deleteListing,
+  getAdminListing,
+  getAdminListings,
+  hideListing,
+  showListing,
+  type AdminListing,
+} from './adminListingApi';
 
 export const adminListingKeys = {
   list: ['admin', 'listings'] as const,
@@ -18,5 +25,35 @@ export function useAdminListing(id: number) {
     queryKey: adminListingKeys.detail(id),
     queryFn: () => getAdminListing(id),
     enabled: Number.isSafeInteger(id) && id > 0,
+  });
+}
+
+function useListingUpdated() {
+  const queryClient = useQueryClient();
+  return (listing: AdminListing) => {
+    queryClient.setQueryData(adminListingKeys.detail(listing.id), listing);
+    void queryClient.invalidateQueries({ queryKey: adminListingKeys.list, exact: true });
+  };
+}
+
+export function useHideListing() {
+  const onSuccess = useListingUpdated();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) => hideListing(id, reason),
+    onSuccess,
+  });
+}
+
+export function useShowListing() {
+  const onSuccess = useListingUpdated();
+  return useMutation({ mutationFn: showListing, onSuccess });
+}
+
+export function useDeleteAdminListing() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteListing,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: adminListingKeys.list, exact: true }),
   });
 }

@@ -7,6 +7,7 @@ import {
   updateListing,
   deleteListing
 } from './listingApi';
+import { negotiationKeys } from '../negotiations/negotiationQueries';
 
 export const listingKeys = {
   all: ['listings'] as const,
@@ -76,6 +77,8 @@ export function useDeleteListing() {
       void queryClient.invalidateQueries({ queryKey: listingKeys.market });
       void queryClient.invalidateQueries({ queryKey: listingKeys.mine });
       queryClient.removeQueries({ queryKey: listingKeys.detail(id) });
+      // 서버가 남은 협의도 함께 종료한다.
+      void queryClient.invalidateQueries({ queryKey: negotiationKeys.all });
     },
   });
 }

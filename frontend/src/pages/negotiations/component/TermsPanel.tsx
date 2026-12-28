@@ -60,7 +60,7 @@ export function TermsPanel({
 
   const help = () => {
     if (status === 'AGREED') return '양쪽이 동의해 합의가 완료되었습니다.';
-    if (status === 'CLOSED') return '다른 협의에서 합의되어 종료되었습니다.';
+    if (status === 'CLOSED') return '매물이 마감되거나 삭제되어 종료되었습니다.';
     if (consent?.myConsent) return `${otherCompany}도 동의하면 합의가 완료됩니다.`;
     if (canConsent) return '수량과 단가가 같습니다. 양쪽이 동의하면 합의가 완료됩니다.';
     return '양쪽의 수량과 단가가 같아지면 동의할 수 있습니다.';

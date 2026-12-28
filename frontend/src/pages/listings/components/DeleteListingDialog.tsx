@@ -30,7 +30,7 @@ export function DeleteListingDialog({
     <Dialog title="이 매물을 삭제할까요?" onClose={onClose}>
       <p>{listing.title}</p>
       {ongoing.length > 0 && (
-        <p className={styles.warning}>이 매물에 {ongoing.join(', ')}이 있습니다</p>
+        <p className={styles.warning}>{ongoing.join(', ')}도 함께 종료됩니다</p>
       )}
       {deleteMutation.isError && <p role="alert">삭제하지 못했습니다. 다시 시도해 주세요.</p>}
       <DialogActions>

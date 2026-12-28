@@ -20,10 +20,15 @@ import java.time.LocalDateTime;
 public class ListingService {
     private final CompanyRepository companies;
     private final TradePostRepository posts;
+    private final ListingRemover remover;
 
-    public ListingService(CompanyRepository companies, TradePostRepository posts) {
+    public ListingService(
+            CompanyRepository companies,
+            TradePostRepository posts,
+            ListingRemover remover) {
         this.companies = companies;
         this.posts = posts;
+        this.remover = remover;
     }
 
     @Transactional
@@ -141,7 +146,7 @@ public class ListingService {
     public void delete(String loginId, Long id) {
         Company me = findMyCompany(loginId);
 
-        TradePost post = posts.findById(id)
+        TradePost post = posts.findByIdForUpdate(id)
                 .filter(item -> item.getDeletedAt() == null)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "매물을 찾을 수 없습니다."));
@@ -151,6 +156,6 @@ public class ListingService {
                     HttpStatus.FORBIDDEN, "다른 기업의 매물은 삭제할 수 없습니다.");
         }
 
-        post.delete();
+        remover.remove(post);
     }
 }

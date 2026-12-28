@@ -109,6 +109,16 @@ public class TradePost {
         this.deletedAt = LocalDateTime.now();
     }
 
+    public void hide(String reason) {
+        visibility = "HIDDEN";
+        moderationReason = reason;
+    }
+
+    public void show() {
+        visibility = "PUBLIC";
+        moderationReason = null;
+    }
+
     public void close() {
         if (!"OPEN".equals(status)) {
             throw new IllegalStateException("이미 모집이 종료된 매물입니다.");
