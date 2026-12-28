@@ -1,6 +1,7 @@
 import { FormMessage } from '../component/FormMessage';
 import { TextField } from '../component/TextField';
 
+import { VerificationResult } from './VerificationResult';
 import { BusinessNumberField } from './BusinessNumberField';
 import { checkUnavailable } from './signupErrors';
 import type { SignupErrors, SignupValues } from './signupFields';
@@ -25,19 +26,28 @@ const buttonLabels = {
   unavailable: '다시 확인',
 };
 
-/** 국세청과 대조하는 세 칸과 확인 버튼, 그 결과 */
+/** 국세청과 대조하는 네 칸과 확인 버튼, 그 결과 */
 export function BusinessFields({ values, errors, check, onChange, onCheck }: BusinessFieldsProps) {
   const confirmed = check.status === 'confirmed';
-  const ownerField = (name: 'representativeName' | 'businessStartDate') => ({
+  const field = (name: keyof SignupValues) => ({
     value: values[name],
     error: errors[name],
     confirmed,
     onChange: (event: { target: { value: string } }) => onChange(name, event.target.value),
+  });
+  const ownerField = (name: 'representativeName' | 'businessStartDate') => ({
+    ...field(name),
     ...(errors.owner && { 'aria-invalid': true, 'aria-describedby': 'owner-error' }),
   });
 
   return (
     <>
+      <TextField
+        label="기업명"
+        maxLength={100}
+        autoComplete="organization"
+        {...field('companyName')}
+      />
       <BusinessNumberField
         value={values.businessRegistrationNumber}
         error={errors.businessRegistrationNumber}
@@ -58,8 +68,11 @@ export function BusinessFields({ values, errors, check, onChange, onCheck }: Bus
         >
           {buttonLabels[check.status]}
         </button>
-        {confirmed && (
-          <FormMessage tone="success" message={{ title: '사업자 정보를 확인했습니다.' }} />
+        {check.status === 'confirmed' && (
+          <>
+            <FormMessage tone="success" message={{ title: '사업자 정보를 확인했습니다.' }} />
+            <VerificationResult verified={check.verified} />
+          </>
         )}
         {check.status === 'unavailable' && (
           <FormMessage tone="neutral" message={checkUnavailable} />
