@@ -14,8 +14,13 @@ public class BusinessVerifier {
     /** 번호가 없는 것과 정보가 다른 것을 구분하려고 번호부터 본다. */
     public void verify(BusinessInfo info) {
         requireActive(info.number());
-        if (!registry.matches(info)) {
-            throw new BusinessCheckException(BusinessCheckFailure.BUSINESS_INFO_MISMATCH);
+        switch (registry.match(info)) {
+            case MATCHED -> {
+            }
+            case OWNER_MISMATCH ->
+                throw new BusinessCheckException(BusinessCheckFailure.BUSINESS_INFO_MISMATCH);
+            case NAME_MISMATCH ->
+                throw new BusinessCheckException(BusinessCheckFailure.BUSINESS_NAME_MISMATCH);
         }
     }
 

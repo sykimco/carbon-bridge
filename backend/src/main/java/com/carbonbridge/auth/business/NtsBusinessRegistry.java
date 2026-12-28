@@ -1,6 +1,8 @@
 package com.carbonbridge.auth.business;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,29 +38,59 @@ public class NtsBusinessRegistry implements BusinessRegistry {
 
     @Override
     public BusinessState findState(BusinessNumber number) {
-        StatusRow row = post(
+        List<StatusRow> rows = post(
                 "/status",
                 Map.of("b_no", List.of(number.value())),
                 new ParameterizedTypeReference<NtsResponse<StatusRow>>() {},
-                number);
+                number,
+                1);
+        StatusRow row = rows.getFirst();
         return toState(row.stateCode(), row.taxType());
     }
 
     @Override
-    public boolean matches(BusinessInfo info) {
-        ValidationRow row = post(
+    public BusinessMatch match(BusinessInfo info) {
+        List<Map<String, String>> questions = questions(info);
+        List<ValidationRow> rows = post(
                 "/validate",
-                Map.of("businesses", List.of(Map.of(
-                        "b_no", info.number().value(),
-                        "p_nm", info.representativeName(),
-                        "start_dt", info.startDate()))),
+                Map.of("businesses", questions),
                 new ParameterizedTypeReference<NtsResponse<ValidationRow>>() {},
-                info.number());
-        return switch (row.valid() == null ? "" : row.valid()) {
-            case "01" -> true;
-            case "02" -> false;
-            default -> throw unavailable();
-        };
+                info.number(),
+                questions.size());
+        return toMatch(rows.stream().map(ValidationRow::valid).toList());
+    }
+
+    /**
+     * 국세청은 무엇이 다른지 알려주지 않고 기업명은 띄어쓰기까지 비교한다.
+     * 그래서 기업명을 뺀 질문 하나와 표기별 질문을 한 번에 보낸다.
+     */
+    static List<Map<String, String>> questions(BusinessInfo info) {
+        Map<String, String> owner = Map.of(
+                "b_no", info.number().value(),
+                "p_nm", info.representativeName(),
+                "start_dt", info.startDate());
+
+        List<Map<String, String>> questions = new ArrayList<>();
+        questions.add(owner);
+        for (String name : info.companyName().spellings()) {
+            Map<String, String> withName = new HashMap<>(owner);
+            withName.put("b_nm", name);
+            questions.add(withName);
+        }
+        return questions;
+    }
+
+    /** 답은 질문한 순서대로 온다. 첫 번째가 기업명을 뺀 답이다. */
+    static BusinessMatch toMatch(List<String> answers) {
+        if (!answers.stream().allMatch(answer -> "01".equals(answer) || "02".equals(answer))) {
+            throw unavailable();
+        }
+        if ("02".equals(answers.getFirst())) {
+            return BusinessMatch.OWNER_MISMATCH;
+        }
+        return answers.subList(1, answers.size()).contains("01")
+                ? BusinessMatch.MATCHED
+                : BusinessMatch.NAME_MISMATCH;
     }
 
     /** 등록되지 않은 번호는 상태 코드가 비어 있고 tax_type에 안내 문구가 온다. */
@@ -77,11 +109,12 @@ public class NtsBusinessRegistry implements BusinessRegistry {
         };
     }
 
-    private <T extends NtsRow> T post(
+    private <T extends NtsRow> List<T> post(
             String path,
             Map<String, ?> payload,
             ParameterizedTypeReference<NtsResponse<T>> type,
-            BusinessNumber number) {
+            BusinessNumber number,
+            int expectedRows) {
         if (serviceKey.isBlank()) {
             throw unavailable();
         }
@@ -104,11 +137,12 @@ public class NtsBusinessRegistry implements BusinessRegistry {
         if (response == null
                 || !"OK".equals(response.statusCode())
                 || response.data() == null
-                || response.data().size() != 1
-                || !number.value().equals(response.data().getFirst().businessNumber())) {
+                || response.data().size() != expectedRows
+                || !response.data().stream()
+                        .allMatch(row -> number.value().equals(row.businessNumber()))) {
             throw unavailable();
         }
-        return response.data().getFirst();
+        return response.data();
     }
 
     private static BusinessCheckException unavailable() {

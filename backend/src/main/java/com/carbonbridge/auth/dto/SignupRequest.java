@@ -2,6 +2,7 @@ package com.carbonbridge.auth.dto;
 
 import com.carbonbridge.auth.business.BusinessInfo;
 import com.carbonbridge.auth.business.BusinessNumber;
+import com.carbonbridge.company.CompanyName;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -35,6 +36,7 @@ public record SignupRequest(
     public BusinessInfo toBusinessInfo() {
         return new BusinessInfo(
                 BusinessNumber.parse(businessRegistrationNumber),
+                new CompanyName(companyName),
                 representativeName.strip(),
                 businessStartDate);
     }

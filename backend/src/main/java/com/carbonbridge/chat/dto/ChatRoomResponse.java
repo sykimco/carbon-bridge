@@ -7,6 +7,7 @@ public record ChatRoomResponse(
                 Long listingId,
                 String listingTitle,
                 String counterpartyCompanyName,
+                boolean counterpartyVerified,
                 Long myCompanyId,
                 String myCompanyName,
                 String sellerCompanyName,

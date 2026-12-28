@@ -15,6 +15,11 @@ public class Company {
         ACTIVE, SUSPENDED, BANNED
     }
 
+    /** 배출권 할당 대상 기업인지 관리자가 확인한 상태. NONE은 아직 신청하지 않은 기업이다. */
+    public enum VerificationStatus {
+        NONE, PENDING, APPROVED, REJECTED
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "company_id")
@@ -30,8 +35,12 @@ public class Company {
     @Column(name = "business_number", nullable = false, unique = true, length = 10)
     private String businessNumber;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "verification_status", nullable = false, length = 20)
-    private String verificationStatus;
+    private VerificationStatus verificationStatus = VerificationStatus.NONE;
+
+    @Column(name = "verification_requested_at")
+    private LocalDateTime verificationRequestedAt;
 
     @Column(name = "verified_at")
     private LocalDateTime verifiedAt;
@@ -56,14 +65,43 @@ public class Company {
         accountStatus = AccountStatus.SUSPENDED;
     }
 
+    public boolean isVerified() {
+        return verificationStatus == VerificationStatus.APPROVED;
+    }
+
+    /** 할당 명단에서 확인된 기업은 심사 없이 인증한다. */
+    public void verifyOnSignup() {
+        verificationStatus = VerificationStatus.APPROVED;
+        verifiedAt = LocalDateTime.now();
+    }
+
+    public void requestVerification() {
+        if (verificationStatus == VerificationStatus.PENDING) {
+            throw new IllegalStateException("이미 인증을 신청했습니다.");
+        }
+        if (verificationStatus == VerificationStatus.APPROVED) {
+            throw new IllegalStateException("이미 인증된 기업입니다.");
+        }
+        verificationStatus = VerificationStatus.PENDING;
+        verificationRequestedAt = LocalDateTime.now();
+    }
+
     public void approveVerification() {
-        verificationStatus = "APPROVED";
+        requireVerificationRequest();
+        verificationStatus = VerificationStatus.APPROVED;
         verifiedAt = LocalDateTime.now();
     }
 
     public void rejectVerification() {
-        verificationStatus = "REJECTED";
+        requireVerificationRequest();
+        verificationStatus = VerificationStatus.REJECTED;
         verifiedAt = null;
+    }
+
+    private void requireVerificationRequest() {
+        if (verificationStatus == VerificationStatus.NONE) {
+            throw new IllegalStateException("인증을 신청하지 않은 기업입니다.");
+        }
     }
 
     protected Company() {
@@ -78,6 +116,5 @@ public class Company {
         this.companyName = companyName;
         this.businessNumber = businessNumber;
         this.representativeName = representativeName;
-        this.verificationStatus = "PENDING";
     }
 }

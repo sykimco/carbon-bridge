@@ -3,9 +3,13 @@ package com.carbonbridge.admin.service;
 import com.carbonbridge.admin.dto.AdminCompanyDetailResponse;
 import com.carbonbridge.admin.dto.AdminCompanyResponse;
 import com.carbonbridge.admin.dto.VerificationDecisionRequest.Decision;
+import com.carbonbridge.allocation.AllocationListService;
+import com.carbonbridge.company.CompanyName;
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyManagerRepository;
 import com.carbonbridge.company.repository.CompanyRepository;
+import com.carbonbridge.company.repository.VerificationDocumentRepository;
+import com.carbonbridge.company.service.CompanyVerificationService;
 import com.carbonbridge.listing.repository.TradePostRepository;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
 import com.carbonbridge.negotiation.repository.NegotiationRoomRepository;
@@ -28,18 +32,27 @@ public class AdminCompanyService {
     private final TradePostRepository posts;
     private final NegotiationRoomRepository rooms;
     private final ReportRepository reports;
+    private final AllocationListService allocationList;
+    private final CompanyVerificationService verifications;
+    private final VerificationDocumentRepository documents;
 
     public AdminCompanyService(
             CompanyRepository companies,
             CompanyManagerRepository managers,
             TradePostRepository posts,
             NegotiationRoomRepository rooms,
-            ReportRepository reports) {
+            ReportRepository reports,
+            AllocationListService allocationList,
+            CompanyVerificationService verifications,
+            VerificationDocumentRepository documents) {
         this.companies = companies;
         this.managers = managers;
         this.posts = posts;
         this.rooms = rooms;
         this.reports = reports;
+        this.allocationList = allocationList;
+        this.verifications = verifications;
+        this.documents = documents;
     }
 
     @Transactional(readOnly = true)
@@ -80,13 +93,12 @@ public class AdminCompanyService {
 
     @Transactional
     public AdminCompanyDetailResponse decideVerification(Long id, Decision decision) {
-        Company company = findCompany(id);
         if (decision == Decision.APPROVED) {
-            company.approveVerification();
+            verifications.approve(id);
         } else {
-            company.rejectVerification();
+            verifications.reject(id);
         }
-        return response(company);
+        return response(findCompany(id));
     }
 
     private Company findCompany(Long id) {
@@ -100,6 +112,8 @@ public class AdminCompanyService {
         return AdminCompanyDetailResponse.from(
                 company,
                 managers.findByCompany_Id(id).orElse(null),
+                allocationList.find(new CompanyName(company.getCompanyName())).orElse(null),
+                documents.findFileName(id).orElse(null),
                 posts.countByCompany_IdAndDeletedAtIsNull(id),
                 rooms.countForCompanyByStatus(id, NegotiationRoom.Status.ACTIVE),
                 reports.countByReportedCompany_Id(id));

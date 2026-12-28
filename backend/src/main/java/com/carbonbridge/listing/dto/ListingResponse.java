@@ -1,5 +1,6 @@
 package com.carbonbridge.listing.dto;
 
+import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.listing.entity.TradePost;
 
 import java.math.BigDecimal;
@@ -14,7 +15,7 @@ public record ListingResponse(
         BigDecimal unitPrice,
         String description,
         String companyName,
-        String companyVerificationStatus,
+        Company.VerificationStatus companyVerificationStatus,
         String status,
         String visibility,
         String moderationReason,
