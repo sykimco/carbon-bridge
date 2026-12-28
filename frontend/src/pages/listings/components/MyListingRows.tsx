@@ -60,7 +60,7 @@ export function MyListingRows({ listings, negotiationsOf, onEdit, onDelete }: My
   const rows = listings.map((listing) => ({
     listing,
     sideLabel: listing.side === 'SELL' ? '매도' : '매수',
-    sideClass: listing.side === 'SELL' ? styles.sell : styles.buy,
+    sideClass: listing.side === 'SELL' ? 'u-sell' : 'u-buy',
     status: statusOf(listing),
     meta: `${productCode(listing.vintageYear)} · ${new Date(listing.createdAt).toLocaleDateString(
       'ko-KR',
@@ -79,7 +79,7 @@ export function MyListingRows({ listings, negotiationsOf, onEdit, onDelete }: My
 
   return (
     <>
-      <table className={styles.table}>
+      <table className={`u-table ${styles.table}`}>
         <thead>
           <tr>
             <th scope="col">구분</th>
@@ -97,7 +97,7 @@ export function MyListingRows({ listings, negotiationsOf, onEdit, onDelete }: My
             <tr key={listing.id}>
               <td className={sideClass}>{sideLabel}</td>
               <th scope="row">
-                <Link className={styles.title} to={`/market/${listing.id}`}>
+                <Link className={`u-row-link ${styles.title}`} to={`/market/${listing.id}`}>
                   {listing.title}
                 </Link>
                 <small>{meta}</small>
@@ -118,7 +118,7 @@ export function MyListingRows({ listings, negotiationsOf, onEdit, onDelete }: My
         </tbody>
       </table>
 
-      <ul className={styles.cards}>
+      <ul className={`u-cards ${styles.cards}`}>
         {rows.map(({ listing, sideLabel, sideClass, status, meta, reason, links, menu }) => (
           <li key={listing.id}>
             <div className={styles.cardMeta}>
@@ -128,7 +128,7 @@ export function MyListingRows({ listings, negotiationsOf, onEdit, onDelete }: My
               <span className={status.className}>{status.label}</span>
               {menu}
             </div>
-            <Link className={styles.title} to={`/market/${listing.id}`}>
+            <Link className={`u-row-link ${styles.title}`} to={`/market/${listing.id}`}>
               {listing.title}
             </Link>
             {reason && <small className={styles.hidden}>비공개 사유: {reason}</small>}

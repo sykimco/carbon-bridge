@@ -42,9 +42,9 @@ export default function MyListingsPage() {
       : '—';
 
   return (
-    <div className={styles.page}>
-      <header className={styles.heading}>
-        <h1>내 거래 관리</h1>
+    <div className={`u-page ${styles.page}`}>
+      <header className="u-page-heading">
+        <h1 className="u-page-title">내 거래 관리</h1>
         <Button className={styles.registerButton} onClick={() => navigate('/my/listings/new')}>
           매물 등록
         </Button>
@@ -71,13 +71,13 @@ export default function MyListingsPage() {
         ]}
       />
 
-      <Card>
-        <div className={styles.tabs} role="group" aria-label="모집 상태">
+      <Card plain>
+        <div className={`u-tabs ${styles.tabs}`} role="group" aria-label="모집 상태">
           {tabs.map((item) => (
             <button
               key={item.label}
               type="button"
-              className={item === tab ? styles.selected : ''}
+
               aria-pressed={item === tab}
               onClick={() =>
                 setSearchParams(item.status ? { status: item.status } : {}, { replace: true })
