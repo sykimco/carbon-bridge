@@ -5,10 +5,17 @@ import { AdminLayout } from '../components/layout/AdminLayout';
 import { AppShell } from '../components/layout/AppShell';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
-import AdminPage from '../pages/admin/AdminPage';
+import { AdminCompaniesPage } from '../pages/admin/AdminCompaniesPage';
+import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { AdminInquiriesPage } from '../pages/admin/AdminInquiriesPage';
+import { AdminInquiryDetailPage } from '../pages/admin/AdminInquiryDetailPage';
 import { AdminListingDetailPage } from '../pages/admin/AdminListingDetailPage';
+import { AdminListingsPage } from '../pages/admin/AdminListingsPage';
 import { AdminNoticeDetailPage } from '../pages/admin/AdminNoticeDetailPage';
 import { AdminNoticeFormPage } from '../pages/admin/AdminNoticeFormPage';
+import { AdminNoticesPage } from '../pages/admin/AdminNoticesPage';
+import { AdminReportDetailPage } from '../pages/admin/AdminReportDetailPage';
+import { AdminReportsPage } from '../pages/admin/AdminReportsPage';
 import AuthPage from '../pages/auth/AuthPage';
 import { CompanyPage } from '../pages/company/CompanyPage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
@@ -92,16 +99,18 @@ export const router = createBrowserRouter([
             element: <AdminLayout />,
             children: [
               { index: true, element: <Navigate to="/admin/dashboard" replace /> },
-              { path: 'dashboard', element: <AdminPage /> },
-              { path: 'companies', element: <AdminPage /> },
-              { path: 'listings', element: <AdminPage /> },
+              { path: 'dashboard', element: <AdminDashboardPage /> },
+              { path: 'companies', element: <AdminCompaniesPage /> },
+              { path: 'listings', element: <AdminListingsPage /> },
               { path: 'listings/:id', element: <AdminListingDetailPage /> },
-              { path: 'inquiries', element: <AdminPage /> },
-              { path: 'notices', element: <AdminPage /> },
+              { path: 'inquiries', element: <AdminInquiriesPage /> },
+              { path: 'inquiries/:id', element: <AdminInquiryDetailPage /> },
+              { path: 'notices', element: <AdminNoticesPage /> },
               { path: 'notices/new', element: <AdminNoticeFormPage /> },
               { path: 'notices/:id', element: <AdminNoticeDetailPage /> },
               { path: 'notices/:id/edit', element: <AdminNoticeFormPage /> },
-              {path:'reports', element: <AdminPage/>},
+              { path: 'reports', element: <AdminReportsPage /> },
+              { path: 'reports/:id', element: <AdminReportDetailPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },
