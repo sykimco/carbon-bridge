@@ -2,7 +2,7 @@
 .shell {
   --design-zoom: calc(max(1, var(--shell-scale, 1) / 1.35) / var(--shell-scale, 1));
   display: flex;
-  min-height: 100vh;
+  min-height: var(--shell-height, 100vh);
 }
 .mainArea {
   flex: 1;
