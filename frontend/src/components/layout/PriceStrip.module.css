@@ -1,0 +1,79 @@
+.strip {
+  zoom: var(--design-zoom, 1);
+  /* 위쪽 메뉴(68px) 바로 아래에 고정한다. */
+  position: sticky;
+  top: 68px;
+  z-index: 19;
+  background: var(--color-accent-soft);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.inner {
+  max-width: 1280px;
+  min-height: 52px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.inner ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+.inner li {
+  white-space: nowrap;
+}
+.inner strong {
+  margin: 0 6px 0 8px;
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+.inner p {
+  margin: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.up,
+.down {
+  font-weight: 600;
+}
+.up {
+  color: var(--color-buy);
+}
+.down {
+  color: var(--color-sell);
+}
+/* 메뉴 높이가 60px로 줄어드는 폭 */
+@media (max-width: 1000px) {
+  .strip {
+    top: 60px;
+  }
+}
+@media (max-width: 680px) {
+  .inner {
+    min-height: 0;
+    padding: 8px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .inner ul {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .inner strong {
+    margin: 0 4px 0 6px;
+    font-size: 15px;
+  }
+  .inner p {
+    font-size: 12px;
+  }
+}

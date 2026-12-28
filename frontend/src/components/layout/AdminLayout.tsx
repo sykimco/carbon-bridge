@@ -1,56 +1,34 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import { ListFilter } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 
-import { AdminSidebar } from './AdminSidebar';
+import { AccountMenu } from './AccountMenu';
+import { MainHeader } from './MainHeader';
+import { adminNavigation } from './navigation';
+import { useShellStyle } from './useShellStyle';
 
-import shellStyles from './AppShell.module.css';
-import styles from './AdminLayout.module.css';
+import styles from './AppShell.module.css';
 
 export function AdminLayout() {
-  const [viewport, setViewport] = useState(() => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }));
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const scale = viewport.width < 1067 ? 1 : Math.min(viewport.width / 1067, 1.75);
-  const shellStyle = {
-    zoom: scale,
-    '--shell-scale': scale,
-    '--shell-height': `${viewport.height / scale}px`,
-  } as CSSProperties;
+  const shellStyle = useShellStyle();
 
   return (
-    <div className={shellStyles.shell} style={shellStyle}>
-      <AdminSidebar mobileOpen={mobileOpen} onCloseMenu={() => setMobileOpen(false)} />
-      <div className={shellStyles.mainArea}>
-        <header className={styles.header}>
-          <button
-            className={styles.menuButton}
-            onClick={() => setMobileOpen(true)}
-            aria-label="관리자 메뉴 열기"
-          >
-            <ListFilter size={18} />
-          </button>
-          <span>Workspace</span>
-          <b>/</b>
-          <strong>관리자</strong>
-        </header>
-        <main className={shellStyles.content}>
-          <Outlet />
-        </main>
-        <footer className={shellStyles.footer}>
-          <span>© 2026 Carbon Bridge · 관리자 워크스페이스</span>
+    <div className={styles.shell} style={shellStyle}>
+      <MainHeader
+        homePath="/admin/dashboard"
+        menuLabel="관리자 메뉴"
+        items={adminNavigation}
+        role="관리자"
+      >
+        <AccountMenu name="관리자" />
+      </MainHeader>
+      <main className={styles.content}>
+        <Outlet />
+      </main>
+      <footer className={styles.footer}>
+        <div>
+          <span>© 2026 Carbon Bridge · 관리자</span>
           <span>서비스 프로토타입</span>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,65 +1,38 @@
 /* --design-zoom: 셸의 zoom을 상쇄해 1440px 이하에서는 지정한 px 그대로, 그보다 넓으면 함께 커진다. */
 .shell {
   --design-zoom: calc(max(1, var(--shell-scale, 1) / 1.35) / var(--shell-scale, 1));
-  display: flex;
   min-height: var(--shell-height, 100vh);
-}
-.mainArea {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 .content {
   width: 100%;
-  max-width: 1540px;
+  max-width: calc(1280px * var(--design-zoom));
   margin: 0 auto;
-  padding: 22px 28px 40px;
+  padding: calc(28px * var(--design-zoom)) calc(24px * var(--design-zoom))
+    calc(48px * var(--design-zoom));
   flex: 1;
 }
 .footer {
+  zoom: var(--design-zoom);
   border-top: 1px solid var(--color-border);
-  padding: 12px 28px;
-  color: #999d99;
-  font-size: 9px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.footer > div {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 24px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-}
-@media (max-width: 900px) {
-  .content {
-    padding: 20px;
-  }
-  .footer {
-    padding: 12px 20px;
-  }
+  gap: 4px 12px;
 }
 @media (max-width: 680px) {
   .content {
-    padding: 16px 14px 30px;
+    padding: 16px 16px 32px;
   }
-  .footer {
-    flex-direction: column;
-    padding: 12px 14px;
-  }
-}
-.content {
-  padding: 12px 15px 26px;
-}
-.footer {
-  padding: 9px 15px;
-  font-size: 8px;
-}
-@media (max-width: 900px) {
-  .content {
-    padding: 12px;
-  }
-}
-@media (max-width: 680px) {
-  .content {
-    padding: 11px;
-  }
-  .footer {
-    padding: 9px 11px;
+  .footer > div {
+    padding: 14px 16px;
   }
 }
