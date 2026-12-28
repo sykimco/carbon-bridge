@@ -4,7 +4,7 @@
 
 Carbon Bridge는 기업 간 탄소배출권 장외거래(OTC)의 조건을 협의하고 기록하는 플랫폼입니다. 기업 사용자는 매수·매도 매물을 등록하고, 거래 상대와 1:1 채팅을 하며 수량과 단가를 제안할 수 있습니다. 양측이 같은 조건에 동의하면 합의 내역이 남습니다.
 
-관리자는 기업과 매물을 조회하고, 공지·문의·신고를 처리합니다. 협의방 신고는 AI로 대화를 분류해 관리자 검토에 참고할 수 있습니다.
+대시보드와 상단 시세 줄에서는 KAU 종가를 확인하고, 거래 마켓에서는 종가와 매물의 희망 단가를 비교할 수 있습니다. 관리자는 기업 신원 인증을 심사하고 매물·공지·문의·신고를 관리합니다. AI 신고 분석은 대화를 분류해 관리자 판단을 돕습니다.
 
 > 플랫폼에서 기록하는 범위는 거래 조건 합의까지입니다. 실제 계약 체결, 대금 결제, 배출권 이전, 규제 신고는 별도 절차입니다.
 
@@ -14,6 +14,7 @@ Carbon Bridge는 기업 간 탄소배출권 장외거래(OTC)의 조건을 협�
 .
 ├── frontend/                  # React 사용자·관리자 화면
 │   └── src/
+│       ├── assets/svg/        # 화면별 SVG 컴포넌트
 │       ├── pages/             # 사용자 화면과 관리자 화면
 │       └── features/          # 도메인별 API, TanStack Query, 실시간 이벤트
 ├── backend/                   # Spring Boot API와 비즈니스 로직
@@ -24,6 +25,8 @@ Carbon Bridge는 기업 간 탄소배출권 장외거래(OTC)의 조건을 협�
 ├── benchmarks/                # 성능·동시성 실험 실행기와 검증 결과
 ├── docs/                      # API 경로와 DB 구조
 ├── compose.yaml               # MySQL, Spring Boot, 선택형 FastAPI 서비스
+├── compose.ai-image.yaml      # 모델이 포함된 AI 이미지로 실행하는 설정
+├── DESIGN.md                  # 화면 구성과 공통 스타일 기준
 └── CONTRIBUTING.md            # 개발 환경과 협업 규칙
 ```
 
@@ -39,14 +42,19 @@ Carbon Bridge는 기업 간 탄소배출권 장외거래(OTC)의 조건을 협�
 | AI 신고 분석 | Python 3.13, scikit-learn, FastAPI, Uvicorn |
 | 로컬 실행 | Docker Compose로 서버와 DB 실행, Vite로 화면 실행 |
 
-로컬 개발에는 Node.js 22.x와 Docker Desktop을 사용합니다. Gradle을 호스트에서 실행할 때는 Java 21이 필요합니다. 아래 명령은 Windows PowerShell 기준이며, 브라우저는 로컬 시연에 사용한 Chrome을 기준으로 안내합니다.
+로컬 개발에는 Node.js 22.x와 Docker Desktop을 사용합니다. Gradle을 호스트에서 실행할 때는 Java 21이 필요합니다. 아래 명령은 Windows PowerShell 기준입니다.
 
 ### 설치 및 실행
 
-프로젝트 루트에서 `.env`를 준비한 뒤 DB와 백엔드를 실행합니다. 처음 실행할 때는 `.env`의 DB 설정과 개발용 계정에 사용할 `DEV_SEED_PASSWORD_HASH`를 확인합니다. Docker 백엔드는 `local` 프로필에서 Flyway 마이그레이션과 개발 시드를 적용합니다. 환경변수 설정은 [기여 가이드](CONTRIBUTING.md)를 참고하세요.
+프로젝트 루트에서 `.env`를 준비합니다.
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+처음 실행할 때는 `.env`의 DB 설정과 개발용 계정에 사용할 `DEV_SEED_PASSWORD_HASH`를 설정합니다. Docker 백엔드는 `local` 프로필에서 Flyway 마이그레이션과 개발 시드를 적용합니다. [로컬 환경변수 설정](CONTRIBUTING.md)
+
+```powershell
 docker compose up --build -d backend
 docker compose ps
 ```
@@ -67,11 +75,21 @@ npm run dev
 
 Vite는 `/api`와 `/ws` 요청을 Spring Boot로 전달합니다.
 
+#### 공공데이터 배출권 시세 사용
+
+[공공데이터포털의 금융위원회 일반상품시세정보](https://www.data.go.kr/data/15094805/openapi.do) 활용 승인을 받은 키를 루트 `.env`의 `ALLOWANCE_PRICE_SERVICE_KEY`에 한 줄로 저장하고 `ALLOWANCE_PRICE_ENABLED=true`를 설정합니다. 백엔드를 다시 실행하면 `GET /api/allowance-prices`에서 수집한 종가를 조회할 수 있습니다.
+
+```powershell
+docker compose up -d backend
+```
+
+기업 화면의 상단 시세 줄과 대시보드 차트는 실제 시세를 읽을 수 없으면 **예시 데이터**로 표시합니다. 거래 마켓의 종가 비교는 실제 시세를 받은 종목에 표시합니다. 화면의 기준일은 거래일별 종가 기준입니다.
+
 #### AI 신고 분석도 함께 실행하기
 
 1. 로컬 모델로 실행하려면 `ai-review/models/v0.2/exp002_context.joblib`을 준비합니다. 학습 및 평가 과정은 [AI 실험 문서](ai-review/README.md)에 있습니다.
 2. 루트 `.env`에 직접 생성한 `AI_REVIEW_API_KEY`와 `AI_REVIEW_ENABLED=true`를 설정합니다. API 키는 Spring Boot와 FastAPI가 내부 통신에 함께 사용합니다.
-3. 프로젝트 루트에서 아래 명령을 실행하고 `ai-review`가 `healthy`인지 확인합니다. AI 처리 대상은 기능을 켠 뒤 접수된 신고입니다.
+3. 프로젝트 루트에서 아래 명령을 실행하고 `ai-review`가 `healthy`인지 확인합니다. AI 처리 대상은 기능을 켠 뒤 접수된 신고입니다. 신고 대상 기업의 발언이 없으면 분석을 건너뜁니다.
 
 ```powershell
 docker compose --profile ai up --build -d backend ai-review
@@ -100,21 +118,25 @@ GitHub Actions는 CI 전용 MySQL 스키마 `carbon_bridge_ci_test`로 일반 �
 | 영역 | 구현된 기능 |
 | --- | --- |
 | 계정·기업 | 기업 회원가입, 세션 로그인·로그아웃, 로그인 상태 복원, 기업 정보 조회, 담당자 수정 |
-| 거래 마켓 | 매물 목록·상세 조회, 매물 등록·수정·삭제, 내 매물 관리 |
+| 대시보드·시세 | 거래 현황과 진행 중인 협의, KAU25·KAU26 종가 차트, 기업 화면 상단 시세 줄 |
+| 거래 마켓 | 매수·매도 매물 검색과 필터, 종가 대비 희망 단가, 매물 등록·수정·삭제, 내 매물 관리 |
 | 협의·채팅 | 협의 요청·수락·거절·취소, 참여 기업 간 실시간 채팅과 메시지 저장 |
 | 제안·합의 | 수량·단가 제안 이력, 양측 동의, 매물당 한 건의 최종 합의, 합의 내역 조회 |
 | 알림 | 협의·채팅·제안·합의 등 주요 이벤트의 알림 저장, 실시간 전달, 읽음 처리 |
-| 고객지원·관리자 | 공지 CRUD와 사용자 조회, 문의 접수·답변, 기업·매물 조회, 기업 신원 인증 승인·반려, 매물 비공개·삭제, 신고 검토와 처리 결정 기록 |
+| 고객지원 | 이용안내·FAQ·공지 조회, 문의 접수와 답변 확인 |
+| 관리자 | 기업 신원 인증 승인·반려, 매물 비공개·복구·삭제, 공지 작성·수정·삭제, 문의 답변과 신고 처리 결정 기록 |
 | AI 신고 분석 | 신고 저장 후 FastAPI 호출, 분석 상태와 결과 저장, 관리자 상세 화면 표시 |
 
-현재 AI 모델은 대표 유형 한 개를 예측하며, 저장 구조와 관리 화면은 여러 유형을 담을 수 있습니다. 복수 라벨 모델 학습, 채팅 발송 규칙 검사, 행동 패턴 탐지, 위험도 산정은 후속 작업입니다. 신고의 정지 결정 기록과 실제 계정 이용 제한도 후속 연동 범위입니다. 사업자등록정보 외부 검증은 미연동 상태이며 일부 대시보드 값과 가격 차트는 시연용입니다.
+관리자 신원 심사는 기업 프로필의 인증 상태에 반영됩니다. 국세청 사업자등록정보 자동 검증, 배출권 보유 확인, 보유 여부에 따른 가입·이용 제한은 후속 범위입니다.
+
+현재 AI 모델은 대표 유형 한 개를 예측하며, 저장 구조와 관리 화면은 여러 유형을 담을 수 있습니다. 복수 라벨 모델 학습, 채팅 발송 규칙 검사, 행동 패턴 탐지, 위험도 산정과 신고 처리 결정에 따른 실제 계정 이용 제한은 후속 범위입니다.
 
 ### 사용 예시
 
 1. 일반 창과 시크릿 창에서 기업 A와 B로 각각 로그인합니다.
 2. A가 매물을 등록하고 B가 거래 마켓에서 해당 매물에 협의를 요청합니다. A가 수락하면 양쪽에서 협의방을 열 수 있습니다.
 3. 채팅으로 협의하면서 양측이 같은 수량과 단가를 제안하고 각각 동의합니다. 매물 모집이 종료되고 거래 내역에 합의 조건이 표시됩니다.
-4. AI를 켠 상태에서 대화가 있는 협의방의 신고 버튼으로 새 신고를 접수합니다. 관리자 계정으로 신고 관리 → 신고 상세를 열면 AI 분석 결과를 확인할 수 있습니다.
+4. AI를 켠 상태에서 신고 대상 기업의 발언이 있는 협의방에서 새 신고를 접수합니다. 관리자 계정으로 신고 관리 → 신고 상세를 열면 AI 분석 상태와 결과를 확인할 수 있습니다.
 
 ## 3. 프로젝트 결과물
 
@@ -122,10 +144,13 @@ GitHub Actions는 CI 전용 MySQL 스키마 `carbon_bridge_ci_test`로 일반 �
 
 | 화면 | 확인할 항목 |
 | --- | --- |
-| 거래 마켓 (`/market`) | 매수·매도 매물을 조회하고 다른 기업에 협의를 요청할 수 있습니다. |
+| 대시보드 (`/dashboard`) | KAU 종가와 진행 중인 협의를 확인할 수 있습니다. |
+| 거래 마켓 (`/market`) | 매물을 검색하고 희망 단가를 종가와 비교할 수 있습니다. |
 | 거래 협의 (`/negotiations`) | 두 계정으로 실시간 채팅, 조건 제안, 합의 완료, 상대 기업 신고를 확인할 수 있습니다. |
-| 거래 내역 (`/trades`) | 합의한 수량·단가와 합의 시점을 다시 확인할 수 있습니다. |
+| 거래 내역 (`/trades`) | 합의한 수량·단가와 합의 시점을 확인하고, 계약·이전·지급은 두 기업이 직접 진행할 단계로 볼 수 있습니다. |
 | 고객지원 (`/support/inquiries`) | 문의를 작성한 기업이 관리자 답변을 확인할 수 있습니다. |
+| 관리자 기업 관리 (`/admin/companies`) | 기업 상세를 열고 신원 인증을 승인하거나 반려할 수 있습니다. |
+| 관리자 게시물 관리 (`/admin/listings`) | 매물을 비공개로 전환하거나 복구·삭제할 수 있습니다. |
 | 관리자 신고 관리 (`/admin/reports`) | 신고 내용과 대화, AI 분석 결과, 처리 이력을 확인할 수 있습니다. |
 
 ```mermaid
@@ -164,7 +189,8 @@ API와 스키마 문서의 위치는 [API 문서](docs/api/README.md), [DB 문�
 
 | 리소스 | 사용처 | 라이선스 및 출처 |
 | --- | --- | --- |
-| TradingView Lightweight Charts | 대시보드의 시연용 가격 차트 | Apache-2.0 · [저장소 내 고지](frontend/THIRD_PARTY_NOTICES.md) |
+| 금융위원회 일반상품시세정보 | KAU 종가 조회 | [공공데이터포털 이용 조건 및 출처](https://www.data.go.kr/data/15094805/openapi.do) |
+| TradingView Lightweight Charts | 대시보드의 배출권 시세 차트 | Apache-2.0 · [저장소 내 고지](frontend/THIRD_PARTY_NOTICES.md) |
 | Lucide | 사용자·관리자 UI 아이콘 | ISC, 일부 Feather 파생 아이콘은 MIT · [Lucide 라이선스](https://lucide.dev/license) |
 | scikit-learn | TF-IDF, 로지스틱 회귀, 모델 평가 | BSD 3-Clause · [scikit-learn 라이선스](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | FastAPI | 내부 AI 추론 API | MIT · [FastAPI 라이선스](https://github.com/fastapi/fastapi/blob/master/LICENSE) |
