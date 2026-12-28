@@ -43,7 +43,7 @@ export function useRealtimeNotifications(enabled: boolean) {
 
               if (notification.type === 'NEGOTIATION_REQUEST' || notification.type === 'NEGOTIATION_ACCEPTED' || notification.type === 'CONSENT_GIVEN' || notification.type === 'AGREEMENT_COMPLETED') {
                 void queryClient.invalidateQueries({
-                  queryKey: negotiationKeys.list,
+                  queryKey: negotiationKeys.all,
                 });
               }
 
