@@ -62,7 +62,7 @@ export function ManagerPanel({ name, phone }: { name: string | null; phone: stri
   };
 
   return (
-    <section className={styles.card} aria-label="거래 담당자">
+    <section className="u-box" aria-label="거래 담당자">
       <header className={styles.panelHeading}>
         <h2>거래 담당자</h2>
         {!editing && (
@@ -85,7 +85,7 @@ export function ManagerPanel({ name, phone }: { name: string | null; phone: stri
               aria-describedby={tried && nameError ? 'manager-name-error' : undefined}
             />
             {tried && nameError && (
-              <small id="manager-name-error" className={styles.error}>
+              <small id="manager-name-error" className="u-field-error">
                 {nameError}
               </small>
             )}
@@ -102,13 +102,13 @@ export function ManagerPanel({ name, phone }: { name: string | null; phone: stri
               aria-describedby={tried && phoneError ? 'manager-phone-error' : undefined}
             />
             {tried && phoneError && (
-              <small id="manager-phone-error" className={styles.error}>
+              <small id="manager-phone-error" className="u-field-error">
                 {phoneError}
               </small>
             )}
           </label>
           {updateManager.isError && (
-            <p role="alert" className={styles.error}>
+            <p role="alert" className="u-field-error">
               저장하지 못했습니다. 잠시 후 다시 시도해 주세요.
             </p>
           )}

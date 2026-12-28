@@ -28,10 +28,10 @@ export function CompanyPage() {
   ];
 
   return (
-    <div className={styles.page}>
-      <h1>기업 정보</h1>
-      <div className={styles.columns}>
-        <section className={styles.card} aria-label="우리 기업">
+    <div className="u-page">
+      <h1 className="u-page-title">기업 정보</h1>
+      <div className="u-columns">
+        <section className="u-box" aria-label="우리 기업">
           <header className={styles.company}>
             <span className={styles.initial} aria-hidden="true">
               {company.companyName.charAt(0)}
