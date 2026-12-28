@@ -70,9 +70,14 @@ public class Company {
     }
 
     public Company(User user, String companyName, String businessNumber) {
+        this(user, companyName, businessNumber, null);
+    }
+
+    public Company(User user, String companyName, String businessNumber, String representativeName) {
         this.user = user;
         this.companyName = companyName;
         this.businessNumber = businessNumber;
+        this.representativeName = representativeName;
         this.verificationStatus = "PENDING";
     }
 }

@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { getCurrentUser, login, logout, type AuthUser, type LoginRequest } from './authApi';
+import {
+  checkBusiness,
+  getCurrentUser,
+  login,
+  logout,
+  signup,
+  type AuthUser,
+  type LoginRequest,
+} from './authApi';
 
 export const currentUserKey = ['auth', 'me'] as const;
 
@@ -30,4 +38,12 @@ export function useLogout() {
       queryClient.clear();
     },
   });
+}
+
+export function useSignup() {
+  return useMutation({ mutationFn: signup });
+}
+
+export function useCheckBusiness() {
+  return useMutation({ mutationFn: checkBusiness });
 }

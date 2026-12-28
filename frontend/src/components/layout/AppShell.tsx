@@ -42,7 +42,7 @@ export function AppShell() {
       </main>
       <footer className={styles.footer}>
         <div>
-          <span>© 2026 Carbon Bridge · 서비스 프로토타입</span>
+          <span>© 2026 Carbon Bridge</span>
           <span>조건 합의는 실제 계약·배출권 이전·대금 지급을 의미하지 않습니다.</span>
         </div>
       </footer>

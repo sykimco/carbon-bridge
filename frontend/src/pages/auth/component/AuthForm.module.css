@@ -1,0 +1,28 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.submit {
+  min-height: 48px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+.submit:hover {
+  background: var(--color-accent-hover);
+}
+.switch {
+  margin: 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+.switch a {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+}

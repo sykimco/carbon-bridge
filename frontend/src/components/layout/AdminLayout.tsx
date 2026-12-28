@@ -26,7 +26,6 @@ export function AdminLayout() {
       <footer className={styles.footer}>
         <div>
           <span>© 2026 Carbon Bridge · 관리자</span>
-          <span>서비스 프로토타입</span>
         </div>
       </footer>
     </div>

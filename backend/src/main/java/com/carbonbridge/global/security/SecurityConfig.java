@@ -38,7 +38,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/negotiations/*/proposals/**")
                                                 .hasRole("COMPANY")
                                                 .requestMatchers("/api/auth/csrf", "/api/auth/login",
-                                                                "/api/auth/register")
+                                                                "/api/auth/register",
+                                                                "/api/auth/business/check")
                                                 .permitAll()
                                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                                                 .requestMatchers("/api/inquiries/**").hasRole("COMPANY")
