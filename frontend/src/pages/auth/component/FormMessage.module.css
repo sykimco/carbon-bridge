@@ -1,0 +1,26 @@
+.message {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.message svg {
+  flex-shrink: 0;
+  margin-top: 2.5px;
+}
+.message strong {
+  font-weight: 600;
+}
+.message span > span {
+  display: block;
+}
+.error {
+  color: var(--color-buy);
+}
+.success {
+  color: var(--color-match);
+}
+.neutral {
+  color: var(--color-muted);
+}
