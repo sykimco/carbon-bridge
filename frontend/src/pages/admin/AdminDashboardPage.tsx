@@ -32,10 +32,10 @@ export function AdminDashboardPage() {
 
   const waiting = [
     ...(waitingCompanies ?? []).map((item) => ({
-      kind: '기업 승인',
-      text: '새로 가입한 기업',
+      kind: '기업 인증',
+      text: '인증 신청',
       company: item.companyName,
-      createdAt: item.createdAt,
+      createdAt: item.verificationRequestedAt ?? item.createdAt,
       to: `/admin/companies?status=PENDING&id=${item.id}`,
     })),
     ...(openReports ?? []).map((item) => ({

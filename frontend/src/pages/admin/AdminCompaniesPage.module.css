@@ -1,3 +1,8 @@
+.openList {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
 .card {
   min-width: 0;
 }
@@ -25,6 +30,10 @@
 .panel .APPROVED,
 .panel .REJECTED {
   font-weight: 600;
+}
+.table .NONE,
+.panel .NONE {
+  color: var(--color-muted);
 }
 .table .APPROVED,
 .panel .APPROVED {
@@ -68,6 +77,20 @@
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
+}
+.facts a,
+.searchList {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.searchList {
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0;
+  display: block;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
 }
 .decision {
   padding: 14px 20px 20px;

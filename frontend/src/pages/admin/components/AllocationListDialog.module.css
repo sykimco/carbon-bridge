@@ -1,0 +1,44 @@
+.search {
+  width: 100%;
+  margin-top: 18px;
+}
+.count {
+  margin: 14px 0 8px;
+  display: block;
+  font-weight: 600;
+}
+/* 결과 수가 달라져도 창 크기가 바뀌지 않게 높이를 정해 둔다. */
+.result {
+  height: min(360px, 45vh);
+}
+.scroll {
+  max-height: 100%;
+  overflow-y: auto;
+}
+.table {
+  table-layout: fixed;
+}
+.table thead th {
+  position: sticky;
+  top: -1px;
+  z-index: 1;
+}
+.table th,
+.table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.table tbody th {
+  font-weight: 600;
+}
+.table td {
+  color: var(--color-muted);
+}
+@media (max-width: 680px) {
+  .table tr > :first-child {
+    padding-left: 12px;
+  }
+  .table tr > :last-child {
+    padding-right: 12px;
+  }
+}

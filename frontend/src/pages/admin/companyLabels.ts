@@ -1,6 +1,7 @@
 import type { AdminCompany } from '../../features/admin/adminCompanyApi';
 
 export const verificationLabel: Record<AdminCompany['verificationStatus'], string> = {
+  NONE: '신청 전',
   PENDING: '승인 대기',
   APPROVED: '승인',
   REJECTED: '반려',
