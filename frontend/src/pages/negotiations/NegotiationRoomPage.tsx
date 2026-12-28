@@ -350,10 +350,10 @@ export function NegotiationRoomPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <header className={styles.heading}>
+    <div className={`u-page ${styles.page}`}>
+      <header className={`u-detail-heading ${styles.heading}`}>
         <Link
-          className={styles.back}
+          className="u-back"
           to={returnTo?.startsWith('/') ? returnTo : '/negotiations'}
           aria-label="이전 화면으로"
         >
@@ -362,7 +362,7 @@ export function NegotiationRoomPage() {
         <div className={styles.title}>
           <h1>{counterpartyCompanyName}</h1>
           <p>
-            <b className={room.sellerIsMe ? styles.sell : styles.buy}>
+            <b className={room.sellerIsMe ? 'u-sell' : 'u-buy'}>
               {room.sellerIsMe ? '매도' : '매수'}
             </b>{' '}
             · {productCode(room.vintageYear)} · {room.listingTitle}

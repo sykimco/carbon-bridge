@@ -32,7 +32,7 @@ function RowTitle({
     return (
       <button
         type="button"
-        className={`${styles.name} ${styles.rowLink}`}
+        className={`${styles.name} u-row-link`}
         onClick={() => onOpenRequest(negotiation)}
       >
         {name}
@@ -40,7 +40,7 @@ function RowTitle({
     );
   }
   return (
-    <Link className={`${styles.name} ${styles.rowLink}`} to={`/negotiations/${id}`}>
+    <Link className={`${styles.name} u-row-link`} to={`/negotiations/${id}`}>
       {name}
     </Link>
   );
@@ -63,7 +63,7 @@ export function NegotiationRows({ negotiations, onOpenRequest }: NegotiationRows
       title: <RowTitle negotiation={negotiation} onOpenRequest={onOpenRequest} />,
       listing: `${productCode(negotiation.vintageYear)} · ${negotiation.listingTitle}`,
       side: sellerIsMe ? '매도' : '매수',
-      sideClass: ended ? styles.ended : sellerIsMe ? styles.sell : styles.buy,
+      sideClass: ended ? styles.ended : sellerIsMe ? 'u-sell' : 'u-buy',
       status,
       detail: rejectionReason ? `${updatedAt} · 사유: ${rejectionReason}` : updatedAt,
       myPrice: myUnitPrice === null ? '—' : amount(myUnitPrice),
@@ -73,7 +73,7 @@ export function NegotiationRows({ negotiations, onOpenRequest }: NegotiationRows
 
   return (
     <>
-      <table className={styles.table}>
+      <table className={`u-table ${styles.table}`}>
         <thead>
           <tr>
             <th scope="col">상대 기업</th>
@@ -102,7 +102,7 @@ export function NegotiationRows({ negotiations, onOpenRequest }: NegotiationRows
         </tbody>
       </table>
 
-      <ul className={styles.cards}>
+      <ul className={`u-cards ${styles.cards}`}>
         {rows.map((row) => (
           <li key={row.id}>
             <div className={styles.cardHead}>

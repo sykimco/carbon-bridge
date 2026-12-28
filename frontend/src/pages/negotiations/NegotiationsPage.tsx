@@ -47,8 +47,8 @@ export function NegotiationsPage() {
     }건`;
 
   return (
-    <div className={styles.page}>
-      <h1>거래 협의</h1>
+    <div className={`u-page ${styles.page}`}>
+      <h1 className="u-page-title">거래 협의</h1>
 
       <StatSummary
         stats={[
@@ -59,14 +59,14 @@ export function NegotiationsPage() {
         ]}
       />
 
-      <Card>
-        <div className={styles.bar}>
-          <div className={styles.tabs} role="group" aria-label="협의 상태">
+      <Card plain>
+        <div className="u-list-bar">
+          <div className="u-tabs" role="group" aria-label="협의 상태">
             {tabs.map((item) => (
               <button
                 key={item.key}
                 type="button"
-                className={item === tab ? styles.selected : ''}
+
                 aria-pressed={item === tab}
                 onClick={() =>
                   setSearchParams(item.key ? { tab: item.key } : {}, { replace: true })
@@ -77,7 +77,7 @@ export function NegotiationsPage() {
             ))}
           </div>
           <input
-            className={styles.search}
+            className="u-search"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
