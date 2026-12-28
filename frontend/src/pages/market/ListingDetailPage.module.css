@@ -1,61 +1,5 @@
 .page {
-  zoom: var(--design-zoom, 1);
-  min-width: 0;
-  padding: 4px 0;
-  display: flex;
-  flex-direction: column;
   gap: 16px;
-  color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  word-break: keep-all;
-}
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.back {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  margin-left: -10px;
-  display: grid;
-  place-items: center;
-}
-.back:hover {
-  background: var(--color-accent-soft);
-}
-.back:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-.heading h1 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.heading p {
-  margin: 0;
-  color: var(--color-muted);
-}
-.heading b {
-  font-weight: 600;
-}
-.buy {
-  color: var(--color-buy);
-}
-.sell {
-  color: var(--color-sell);
-}
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  align-items: start;
-  gap: 20px;
 }
 .main {
   min-width: 0;
@@ -65,8 +9,6 @@
 }
 .card {
   padding: 22px 28px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
 }
 .card h2 {
   margin: 0 0 8px;
@@ -120,17 +62,8 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-.footnote {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 13px;
-}
 /* 좁은 화면에서는 단가 다음에 바로 할 일이 보이도록 한 줄로 쌓는다. */
 @media (max-width: 900px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
   .main {
     display: contents;
   }

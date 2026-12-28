@@ -22,7 +22,7 @@ export function MyListingPanel({ listing, negotiations, onDelete }: MyListingPan
   const active = negotiations?.active;
 
   return (
-    <aside className={styles.panel} aria-label="내 매물 관리">
+    <aside className={`u-box ${styles.panel}`} aria-label="내 매물 관리">
       <div className={styles.status}>
         <strong>내 매물</strong>
         <strong className={hidden ? styles.hidden : open ? styles.open : styles.closed}>

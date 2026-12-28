@@ -45,10 +45,10 @@ export function ListingDetailPage() {
   const negotiations = negotiationsOf?.(listing.id);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.heading}>
+    <div className={`u-page ${styles.page}`}>
+      <header className="u-detail-heading">
         <Link
-          className={styles.back}
+          className="u-back"
           to={listing.owned ? '/my/listings' : '/market'}
           aria-label={listing.owned ? '내 거래 관리로' : '거래 마켓으로'}
         >
@@ -57,7 +57,7 @@ export function ListingDetailPage() {
         <div>
           <h1>{listing.title}</h1>
           <p>
-            <b className={listing.side === 'SELL' ? styles.sell : styles.buy}>
+            <b className={listing.side === 'SELL' ? 'u-sell' : 'u-buy'}>
               {listing.side === 'SELL' ? '매도' : '매수'}
             </b>{' '}
             ·{' '}
@@ -71,9 +71,9 @@ export function ListingDetailPage() {
         </div>
       </header>
 
-      <div className={styles.columns}>
+      <div className="u-columns">
         <div className={styles.main}>
-          <section className={styles.card} aria-label="거래 조건">
+          <section className={`u-box ${styles.card}`} aria-label="거래 조건">
             <span className={styles.label}>희망 단가</span>
             <div className={styles.price}>
               <strong>{won(listing.unitPrice)}</strong>
@@ -103,7 +103,7 @@ export function ListingDetailPage() {
               </div>
             </dl>
           </section>
-          <section className={styles.card}>
+          <section className={`u-box ${styles.card}`}>
             <h2>거래 설명</h2>
             <p className={styles.description}>{listing.description}</p>
           </section>
@@ -120,7 +120,7 @@ export function ListingDetailPage() {
         )}
       </div>
 
-      <p className={styles.footnote}>
+      <p className="u-footnote">
         가격과 수량은 등록 기업의 희망 조건입니다. 신원 인증은 배출권 보유 수량을 보증하지 않습니다.
       </p>
 

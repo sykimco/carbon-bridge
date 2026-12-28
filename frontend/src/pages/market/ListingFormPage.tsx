@@ -58,7 +58,7 @@ function Choices<T extends string | number>({
 
 function FieldError({ name, message }: { name: FieldName; message?: string }) {
   return message ? (
-    <span id={`${name}-error`} className={styles.error}>
+    <span id={`${name}-error`} className="u-field-error">
       {message}
     </span>
   ) : null;
@@ -200,10 +200,10 @@ export function ListingFormPage() {
   const closing = closingPrices.get(code);
 
   return (
-    <form ref={formRef} className={styles.page} onSubmit={handleSubmit} noValidate>
-      <header className={styles.heading}>
+    <form ref={formRef} className={`u-page ${styles.page}`} onSubmit={handleSubmit} noValidate>
+      <header className="u-detail-heading">
         <Link
-          className={styles.back}
+          className="u-back"
           to={editing ? `/market/${id}` : '/my/listings'}
           aria-label={editing ? '매물 상세로' : '내 거래 관리로'}
         >
@@ -212,8 +212,8 @@ export function ListingFormPage() {
         <h1>{editing ? '매물 수정' : '매물 등록'}</h1>
       </header>
 
-      <div className={styles.columns}>
-        <section className={styles.form} aria-label="매물 정보">
+      <div className="u-columns">
+        <section className={`u-box ${styles.form}`} aria-label="매물 정보">
           <Choices label="구분" options={sides} selected={side} onSelect={setSide} />
           <Choices
             label="상품"
@@ -265,7 +265,7 @@ export function ListingFormPage() {
           </Field>
         </section>
 
-        <aside className={styles.summary} aria-label="등록 내용 확인">
+        <aside className={`u-box ${styles.summary}`} aria-label="등록 내용 확인">
           <div className={styles.total}>
             <span>총액</span>
             <strong>
@@ -275,7 +275,7 @@ export function ListingFormPage() {
           <dl>
             <div>
               <dt>구분</dt>
-              <dd className={selling ? styles.sell : styles.buy}>{selling ? '매도' : '매수'}</dd>
+              <dd className={selling ? 'u-sell' : 'u-buy'}>{selling ? '매도' : '매수'}</dd>
             </div>
             <div>
               <dt>상품</dt>
@@ -309,7 +309,7 @@ export function ListingFormPage() {
               </>
             )}
             {mutation.isError && (
-              <p className={styles.error} role="alert">
+              <p className="u-field-error" role="alert">
                 {editing ? '수정하지 못했습니다.' : '등록하지 못했습니다.'} 다시 시도해 주세요.
               </p>
             )}

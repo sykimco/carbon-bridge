@@ -104,7 +104,7 @@ export function RequestPanel({ listing }: { listing: ListingResponse }) {
   };
 
   return (
-    <aside className={styles.panel} aria-label="등록 기업">
+    <aside className={`u-box ${styles.panel}`} aria-label="등록 기업">
       <div className={styles.company}>
         <span className={styles.initial} aria-hidden="true">
           {listing.companyName.slice(0, 1)}
