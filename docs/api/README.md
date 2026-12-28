@@ -18,6 +18,8 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 | 알림 | `GET /api/notifications/unread`, `POST /api/notifications/{notificationId}/read`, `POST /api/notifications/read-all` |
 | 공지·문의 | `GET /api/notices`, `GET /api/notices/{id}`, `GET`·`POST /api/inquiries`, `GET /api/inquiries/{id}` |
 | 상대 기업 신고 | `POST /api/negotiations/{roomId}/reports` |
+| 기업 신원 인증 처리 | `PATCH /api/admin/companies/{id}/verification` |
+| 매물 비공개·삭제 | `POST /api/admin/listings/{id}/hide`, `POST /api/admin/listings/{id}/show`, `DELETE /api/admin/listings/{id}` |
 | 관리자 조회 | `GET /api/admin/companies`, `GET /api/admin/companies/{id}`, `GET /api/admin/listings`, `GET /api/admin/listings/{id}` |
 | 관리자 공지·문의 | `POST /api/admin/notices`, `PUT`·`DELETE /api/admin/notices/{id}`, `GET /api/admin/inquiries`, `POST /api/admin/inquiries/{id}/replies` |
 | 관리자 신고 검토 | `GET /api/admin/reports`, `GET /api/admin/reports/{id}`, `POST /api/admin/reports/{id}/review`, `POST /api/admin/reports/{id}/resolution` |
