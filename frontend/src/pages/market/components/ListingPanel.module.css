@@ -1,0 +1,152 @@
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.company {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.initial {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+.company strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.company div span {
+  color: var(--color-muted);
+}
+.body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.body strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.body p {
+  margin: 0;
+  color: var(--color-muted);
+}
+.body .help {
+  font-size: 13px;
+}
+.body .error {
+  color: var(--color-buy);
+}
+.panel .primary,
+.secondary {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.panel .primary:hover {
+  background: var(--color-accent-hover);
+}
+.secondary {
+  min-height: 44px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 400;
+}
+.secondary:hover {
+  background: var(--color-surface-subtle);
+}
+.panel a:focus-visible,
+.panel button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.status {
+  padding: 16px 20px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.status strong {
+  font-weight: 600;
+}
+.status strong:first-child {
+  font-size: 16px;
+}
+.open {
+  color: var(--color-match);
+}
+.hidden,
+.reason {
+  color: var(--color-buy);
+}
+.closed {
+  color: var(--color-muted);
+}
+.reason {
+  margin: 0;
+  padding: 14px 20px 0;
+}
+.counts {
+  margin: 0;
+  padding: 4px 20px;
+}
+.counts > div {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.counts > div + div {
+  border-top: 1px solid var(--color-border-subtle);
+}
+.counts dt {
+  color: var(--color-muted);
+}
+.counts dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.counts a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.manage {
+  padding: 8px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.delete {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--color-buy);
+}
