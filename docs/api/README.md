@@ -9,7 +9,7 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 | 기능 | 메서드와 경로 |
 | --- | --- |
 | 세션·계정 | `GET /api/auth/csrf`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` |
-| 내 기업 정보 | `GET /api/companies/me` |
+| 내 기업 정보 | `GET /api/companies/me`, `PATCH /api/companies/me/manager` |
 | 거래 매물 | `GET /api/listings`, `GET /api/listings/mine`, `GET /api/listings/{id}`, `POST /api/listings`, `PUT /api/listings/{id}`, `DELETE /api/listings/{id}` |
 | 협의 요청·관리 | `POST /api/listings/{listingId}/negotiations`, `GET /api/listings/{listingId}/negotiations/mine`, `GET /api/negotiations`, `POST /api/negotiations/{id}/accept`, `POST /api/negotiations/{id}/reject`, `DELETE /api/negotiations/{id}` |
 | 채팅 이력 | `GET /api/negotiations/{roomId}/chat`, `GET /api/negotiations/{roomId}/chat/messages` |

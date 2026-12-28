@@ -1,106 +1,62 @@
-import { useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { CardHeader } from '../../components/ui/CardHeader';
-import { Field } from '../../components/ui/Field';
-import { PageHeading } from '../../components/ui/PageHeading';
+import { useMyCompany } from '../../features/company/companyQueries';
+
+import { ManagerPanel } from './components/ManagerPanel';
 
 import styles from './CompanyPage.module.css';
-import { useMyCompany } from '../../features/company/companyQueries';
+
+const verification = {
+  PENDING: { label: '신원 인증 전', className: styles.pending },
+  APPROVED: { label: '신원 인증 완료', className: styles.approved },
+  REJECTED: { label: '신원 인증 반려', className: styles.rejected },
+} as const;
+
+const businessNumber = (value: string) => value.replace(/^(\d{3})(\d{2})(\d{5})$/, '$1-$2-$3');
+
 export function CompanyPage() {
-  const [editing, setEditing] = useState(false);
-  const [contact, setContact] = useState(
-    () => localStorage.getItem('cb-contact') || '02-1234-5678',
-  );
-  const [manager, setManager] = useState(() => localStorage.getItem('cb-manager') || '김민준');
-  const {data : company, isPending,isError} = useMyCompany();
+  const { data: company, isPending, isError } = useMyCompany();
 
-  if(isPending) return <p>기업 정보를 불러오는 중..</p>;
-  if(isError) return <p role="alert">기업 정보를 불러오지 못했습니다.</p>;
-
-  const verification = {
-    PENDING: { label: '확인 전', tone: 'neutral' },
-    APPROVED: { label: '인증 완료', tone: 'green' },
-    REJECTED: { label: '인증 반려', tone: 'red' },
-  } as const;
+  if (isPending) return <p>기업 정보를 불러오는 중...</p>;
+  if (isError) return <p role="alert">기업 정보를 불러오지 못했습니다.</p>;
 
   const status = verification[company.verificationStatus];
-  const save = () => {
-    localStorage.setItem('cb-contact', contact);
-    localStorage.setItem('cb-manager', manager);
-    setEditing(false);
-  };
+  const facts = [
+    ['사업자등록번호', businessNumber(company.businessRegistrationNumber)],
+    ['대표자', company.representativeName],
+    ['주소', company.address],
+    ['로그인 이메일', company.loginEmail],
+  ];
+
   return (
-    <>
-      <PageHeading
-        eyebrow="COMPANY"
-        title="기업 정보"
-        description="기업과 거래 담당자 정보를 확인하세요."
-        action={
-          <Button variant="secondary" onClick={() => (editing ? save() : setEditing(true))}>
-            {editing ? '변경 저장' : '정보 수정'}
-          </Button>
-        }
-      />
-      <div className={styles.grid}>
-        <Card>
-          <CardHeader
-            title="기업 기본 정보"
-            action={
-              <Badge tone={status.tone}>
-                <ShieldCheck size={11} /> {status.label}
-              </Badge>
-            }
-          />
-          <div className={styles.facts}>
+    <div className={styles.page}>
+      <h1>기업 정보</h1>
+      <div className={styles.columns}>
+        <section className={styles.card} aria-label="우리 기업">
+          <header className={styles.company}>
+            <span className={styles.initial} aria-hidden="true">
+              {company.companyName.charAt(0)}
+            </span>
             <div>
-              <span>기업명</span>
               <strong>{company.companyName}</strong>
+              <span className={status.className}>{status.label}</span>
             </div>
-            <div>
-              <span>사업자등록번호</span>
-              <strong>{company.businessRegistrationNumber}</strong>
-            </div>
-            <div>
-              <span>대표자명</span>
-              <strong>{company.representativeName ?? '미등록'}</strong>
-            </div>
-            <div>
-              <span>기업 주소</span>
-              <strong>{company.address ?? '미등록'}</strong>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <CardHeader title="거래 담당자" />
-          <div className={styles.manager}>
-            {editing ? (
-              <>
-                <Field label="담당자명">
-                  <input value={manager} onChange={(e) => setManager(e.target.value)} />
-                </Field>
-                <Field label="연락처">
-                  <input value={contact} onChange={(e) => setContact(e.target.value)} />
-                </Field>
-              </>
-            ) : (
-              <>
-                <div>
-                  <span>담당자</span>
-                  <strong>{company.managerName ?? '미등록'}</strong>
-                </div>
-                <div>
-                  <span>연락처</span>
-                  <strong>{company.managerPhone ?? '미등록'}</strong>
-                </div>
-              </>
-            )}
-          </div>
-        </Card>
+          </header>
+          <dl className={styles.facts}>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd className={value ? undefined : styles.empty}>{value || '미등록'}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={styles.note}>
+            위 정보를 바꾸려면 <Link to="/support/inquiries/new">고객지원</Link>에 문의해 주세요.
+          </p>
+        </section>
+
+        <ManagerPanel name={company.managerName} phone={company.managerPhone} />
       </div>
-    </>
+    </div>
   );
 }

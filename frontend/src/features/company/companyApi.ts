@@ -17,3 +17,19 @@ export async function getMyCompany(): Promise<CompanyProfile> {
   });
   return response.data;
 }
+
+export interface UpdateManagerRequest {
+  managerName: string;
+  managerPhone: string;
+}
+
+export async function updateManager(request: UpdateManagerRequest): Promise<CompanyProfile> {
+  const { data: csrf } = await axios.get<{ token: string; headerName: string }>('/api/auth/csrf', {
+    withCredentials: true,
+  });
+  const response = await axios.patch<CompanyProfile>('/api/companies/me/manager', request, {
+    withCredentials: true,
+    headers: { [csrf.headerName]: csrf.token },
+  });
+  return response.data;
+}

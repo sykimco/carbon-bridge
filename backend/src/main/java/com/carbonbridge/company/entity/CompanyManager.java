@@ -35,4 +35,9 @@ public class CompanyManager {
         this.phone = phone;
         this.primary = true;
     }
+
+    public void updateContact(String managerName, String phone) {
+        this.managerName = managerName;
+        this.phone = phone;
+    }
 }
