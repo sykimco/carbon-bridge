@@ -69,10 +69,7 @@ export function ListingResults({ listings, closingPrices }: ListingResultsProps)
                   {statusBadge(status)}
                   <small>{date}</small>
                 </th>
-                <td>
-                  {listing.companyName}
-                  {listing.companyVerificationStatus === 'APPROVED' && <small>신원 인증</small>}
-                </td>
+                <td>{listing.companyName}</td>
                 <td>{amount(listing.quantity)}</td>
                 <td>
                   <strong>{amount(listing.unitPrice)}</strong>

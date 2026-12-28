@@ -65,7 +65,7 @@ export function MarketPage() {
       </Card>
 
       <p className="u-footnote">
-        가격과 수량은 등록 기업의 희망 조건입니다. 신원 인증은 배출권 보유 수량을 보증하지 않습니다.
+        가격과 수량은 등록 기업의 희망 조건입니다. 배출권 보유 수량은 확인하지 않습니다.
       </p>
     </div>
   );
