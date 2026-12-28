@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Check, CircleAlert } from 'lucide-react';
 
 import styles from './FormMessage.module.css';
@@ -11,10 +12,13 @@ export interface Message {
 export function FormMessage({
   id,
   tone = 'error',
+  icon,
   message,
 }: {
   id?: string;
-  tone?: 'error' | 'success' | 'neutral';
+  tone?: 'error' | 'success' | 'neutral' | 'accent';
+  /** 정하지 않으면 tone에 맞는 아이콘을 쓴다. */
+  icon?: ReactNode;
   message: Message;
 }) {
   const Icon = tone === 'success' ? Check : CircleAlert;
@@ -24,7 +28,7 @@ export function FormMessage({
       className={`${styles.message} ${styles[tone]}`}
       role={tone === 'error' ? 'alert' : 'status'}
     >
-      <Icon size={16} aria-hidden="true" />
+      {icon ?? <Icon size={16} aria-hidden="true" />}
       <span>
         <strong>{message.title}</strong>
         {message.detail && <span>{message.detail}</span>}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { Button } from '../../../components/ui/Button';
+import { VerifiedMark } from '../../../components/ui/VerifiedMark';
 import type { ListingResponse } from '../../../features/listings/listingApi';
 import type { NegotiationRequest } from '../../../features/negotiations/negotiationApi';
 import {
@@ -109,12 +110,10 @@ export function RequestPanel({ listing }: { listing: ListingResponse }) {
         <span className={styles.initial} aria-hidden="true">
           {listing.companyName.slice(0, 1)}
         </span>
-        <div>
-          <strong>{listing.companyName}</strong>
-          <span>
-            {listing.companyVerificationStatus === 'APPROVED' ? '신원 인증 완료' : '신원 인증 전'}
-          </span>
-        </div>
+        <strong>
+          {listing.companyName}
+          {listing.companyVerificationStatus === 'APPROVED' && <VerifiedMark />}
+        </strong>
       </div>
       <div className={styles.body}>{action()}</div>
     </aside>

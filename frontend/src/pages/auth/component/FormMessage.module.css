@@ -5,7 +5,8 @@
   font-size: 14px;
   font-weight: 400;
 }
-.message svg {
+.message svg,
+.message img {
   flex-shrink: 0;
   margin-top: 2.5px;
 }
@@ -22,5 +23,11 @@
   color: var(--color-match);
 }
 .neutral {
+  color: var(--color-muted);
+}
+.accent strong {
+  color: var(--color-accent);
+}
+.accent span > span {
   color: var(--color-muted);
 }

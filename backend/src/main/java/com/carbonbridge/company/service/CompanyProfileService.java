@@ -65,6 +65,8 @@ public class CompanyProfileService {
                 company.getRepresentativeName(),
                 company.getAddress(),
                 company.getVerificationStatus(),
+                company.getVerificationRequestedAt(),
+                company.getVerifiedAt(),
                 manager == null ? null : manager.getManagerName(),
                 manager == null ? null : manager.getPhone(),
                 company.getUser().getLoginId());

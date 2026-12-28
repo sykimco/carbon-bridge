@@ -32,15 +32,19 @@ public class CompanyAccountCreator {
     }
 
     @Transactional
-    public void create(String email, BusinessInfo business, SignupRequest request) {
+    public void create(String email, BusinessInfo business, boolean verified, SignupRequest request) {
         User user = users.save(
                 new User(email, passwordEncoder.encode(request.password())));
 
-        Company company = companies.save(new Company(
+        Company company = new Company(
                 user,
-                request.companyName().trim(),
+                business.companyName().value(),
                 business.number().value(),
-                business.representativeName()));
+                business.representativeName());
+        if (verified) {
+            company.verifyOnSignup();
+        }
+        companies.save(company);
 
         managers.save(new CompanyManager(
                 company,

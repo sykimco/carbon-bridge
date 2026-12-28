@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-export type VerificationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
-export type VerificationDecision = Exclude<VerificationStatus, 'PENDING'>;
+import type { VerificationStatus } from '../company/verificationStatus';
+
+export type VerificationDecision = Extract<VerificationStatus, 'APPROVED' | 'REJECTED'>;
 
 export interface AdminCompany {
   id: number;
@@ -10,6 +11,7 @@ export interface AdminCompany {
   createdAt: string;
   accountStatus: 'ACTIVE' | 'SUSPENDED' | 'BANNED';
   verificationStatus: VerificationStatus;
+  verificationRequestedAt: string | null;
   listingCount: number;
   activeNegotiationCount: number;
   receivedReportCount: number;
@@ -19,6 +21,10 @@ export interface AdminCompanyDetail extends AdminCompany {
   managerName: string | null;
   managerPhone: string | null;
   loginEmail: string;
+  /** 제출한 서류의 파일 이름. 심사가 끝나면 삭제되어 null이다. */
+  documentName: string | null;
+  /** 할당 명단에서 기업명이 같은 곳. 없으면 null이다. */
+  allocationMatch: { companyName: string; industry: string } | null;
 }
 
 export async function getAdminCompanies(): Promise<AdminCompany[]> {
@@ -34,6 +40,9 @@ export async function getAdminCompany(id: number): Promise<AdminCompanyDetail> {
   });
   return data;
 }
+
+export const verificationDocumentUrl = (id: number) =>
+  `/api/admin/companies/${id}/verification/document`;
 
 export async function decideVerification(
   id: number,

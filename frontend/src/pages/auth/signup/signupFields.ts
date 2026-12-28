@@ -12,10 +12,10 @@ export interface SignupValues extends SignupRequest {
 export type SignupErrors = Partial<Record<keyof SignupValues | 'owner' | 'form', Message>>;
 
 export const emptySignupValues: SignupValues = {
+  companyName: '',
   businessRegistrationNumber: '',
   representativeName: '',
   businessStartDate: '',
-  companyName: '',
   email: '',
   password: '',
   passwordConfirm: '',
@@ -25,6 +25,7 @@ export const emptySignupValues: SignupValues = {
 
 /** 국세청과 대조하는 칸 */
 export const businessFields = [
+  'companyName',
   'businessRegistrationNumber',
   'representativeName',
   'businessStartDate',
@@ -36,10 +37,10 @@ export const isBusinessField = (name: keyof SignupValues) =>
 export const invalidBusinessNumber: Message = { title: '숫자 10자리를 입력해 주세요.' };
 
 const requiredMessages: Record<keyof SignupValues, string> = {
+  companyName: '기업명을 입력해 주세요.',
   businessRegistrationNumber: invalidBusinessNumber.title,
   representativeName: '대표자명을 입력해 주세요.',
   businessStartDate: '개업일자를 입력해 주세요.',
-  companyName: '기업명을 입력해 주세요.',
   email: '이메일을 입력해 주세요.',
   password: '비밀번호를 입력해 주세요.',
   passwordConfirm: '비밀번호를 한 번 더 입력해 주세요.',
@@ -77,6 +78,7 @@ export function validateBusiness(values: SignupValues): SignupErrors {
 }
 
 export const toBusinessCheckRequest = (values: SignupValues): BusinessCheckRequest => ({
+  companyName: values.companyName.trim(),
   businessRegistrationNumber: businessNumberDigits(values.businessRegistrationNumber),
   representativeName: values.representativeName.trim(),
   businessStartDate: values.businessStartDate.replaceAll('-', ''),
@@ -86,7 +88,6 @@ export function toSignupRequest(values: SignupValues): SignupRequest {
   return {
     ...toBusinessCheckRequest(values),
     password: values.password,
-    companyName: values.companyName.trim(),
     email: values.email.trim(),
     managerName: values.managerName.trim(),
     managerPhone: values.managerPhone.trim(),

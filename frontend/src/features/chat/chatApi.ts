@@ -5,6 +5,7 @@ export interface ChatRoom {
   listingId: number;
   listingTitle: string;
   counterpartyCompanyName: string;
+  counterpartyVerified: boolean;
   myCompanyId: number;
   myCompanyName: string;
   sellerCompanyName: string;

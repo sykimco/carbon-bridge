@@ -3,15 +3,10 @@ import { Link } from 'react-router-dom';
 import { useMyCompany } from '../../features/company/companyQueries';
 import { formatBusinessNumber } from '../../shared/businessNumber';
 
+import { CompanyHeading } from './components/CompanyHeading';
 import { ManagerPanel } from './components/ManagerPanel';
 
 import styles from './CompanyPage.module.css';
-
-const verification = {
-  PENDING: { label: '신원 인증 전', className: styles.pending },
-  APPROVED: { label: '신원 인증 완료', className: styles.approved },
-  REJECTED: { label: '신원 인증 반려', className: styles.rejected },
-} as const;
 
 export function CompanyPage() {
   const { data: company, isPending, isError } = useMyCompany();
@@ -19,7 +14,6 @@ export function CompanyPage() {
   if (isPending) return <p>기업 정보를 불러오는 중...</p>;
   if (isError) return <p role="alert">기업 정보를 불러오지 못했습니다.</p>;
 
-  const status = verification[company.verificationStatus];
   const facts = [
     ['사업자등록번호', formatBusinessNumber(company.businessRegistrationNumber)],
     ['대표자', company.representativeName],
@@ -32,15 +26,7 @@ export function CompanyPage() {
       <h1 className="u-page-title">기업 정보</h1>
       <div className="u-columns">
         <section className="u-box" aria-label="우리 기업">
-          <header className={styles.company}>
-            <span className={styles.initial} aria-hidden="true">
-              {company.companyName.charAt(0)}
-            </span>
-            <div>
-              <strong>{company.companyName}</strong>
-              <span className={status.className}>{status.label}</span>
-            </div>
-          </header>
+          <CompanyHeading company={company} />
           <dl className={styles.facts}>
             {facts.map(([label, value]) => (
               <div key={label}>

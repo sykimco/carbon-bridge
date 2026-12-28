@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { VerifiedMark } from '../../components/ui/VerifiedMark';
 import { Dialog, DialogActions } from '../../components/ui/Dialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useChatMessages, useChatRoom } from '../../features/chat/chatQueries';
@@ -360,7 +361,10 @@ export function NegotiationRoomPage() {
           <ChevronLeft size={24} aria-hidden="true" />
         </Link>
         <div className={styles.title}>
-          <h1>{counterpartyCompanyName}</h1>
+          <h1>
+            {counterpartyCompanyName}
+            {room.counterpartyVerified && <VerifiedMark />}
+          </h1>
           <p>
             <b className={room.sellerIsMe ? 'u-sell' : 'u-buy'}>
               {room.sellerIsMe ? '매도' : '매수'}

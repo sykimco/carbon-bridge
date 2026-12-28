@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { Button } from '../../components/ui/Button';
 import type { AdminCompany } from '../../features/admin/adminCompanyApi';
 import { useAdminCompanies } from '../../features/admin/adminCompanyQueries';
 import { formatBusinessNumber } from '../../shared/businessNumber';
 import { formatDate } from '../support/supportFormat';
 
+import { AllocationListDialog } from './components/AllocationListDialog';
 import { CompanyReviewPanel } from './components/CompanyReviewPanel';
 import { accountLabel, verificationLabel } from './companyLabels';
 
@@ -22,6 +24,8 @@ export function AdminCompaniesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: companies = [], isPending, isError } = useAdminCompanies();
   const [query, setQuery] = useState('');
+  /** 할당 명단 창에 넣을 검색어. null이면 닫혀 있다. */
+  const [listSearch, setListSearch] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const clicked = useRef(false);
 
@@ -67,11 +71,16 @@ export function AdminCompaniesPage() {
 
   return (
     <div className="u-page">
-      <h1 className="u-page-title">기업 관리</h1>
+      <header className="u-page-heading">
+        <h1 className="u-page-title">기업 관리</h1>
+        <Button variant="secondary" className={styles.openList} onClick={() => setListSearch('')}>
+          할당 명단
+        </Button>
+      </header>
       <div className="u-columns">
         <section className={styles.card} aria-label="기업 목록">
           <div className="u-list-bar">
-            <div className="u-tabs" role="group" aria-label="신원 인증">
+            <div className="u-tabs" role="group" aria-label="기업 인증">
               {tabs.map((item) => (
                 <button
                   key={item.key}
@@ -98,7 +107,7 @@ export function AdminCompaniesPage() {
                 <tr>
                   <th scope="col">기업</th>
                   <th scope="col">가입일</th>
-                  <th scope="col">신원 인증</th>
+                  <th scope="col">기업 인증</th>
                   <th scope="col">계정</th>
                 </tr>
               </thead>
@@ -140,10 +149,15 @@ export function AdminCompaniesPage() {
               company={selected}
               // 승인 후 탭에서 빠져도 처리한 기업을 계속 보여준다.
               onDecide={() => update({ id: selected.id })}
+              onSearchList={() => setListSearch(selected.companyName)}
             />
           </div>
         )}
       </div>
+
+      {listSearch !== null && (
+        <AllocationListDialog initialName={listSearch} onClose={() => setListSearch(null)} />
+      )}
     </div>
   );
 }

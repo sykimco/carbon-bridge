@@ -51,6 +51,7 @@ public class ChatService {
                                 post.getId(),
                                 post.getTitle(),
                                 other.getCompanyName(),
+                                other.isVerified(),
                                 me.getId(),
                                 me.getCompanyName(),
                                 sellerIsMe ? me.getCompanyName() : other.getCompanyName(),

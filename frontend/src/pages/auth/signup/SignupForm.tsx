@@ -56,12 +56,6 @@ export function SignupForm() {
           onChange={form.change}
           onCheck={form.checkBusiness}
         />
-        <TextField
-          label="기업명"
-          maxLength={100}
-          autoComplete="organization"
-          {...field('companyName')}
-        />
       </Section>
 
       <Section title="계정">

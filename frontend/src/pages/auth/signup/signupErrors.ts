@@ -42,6 +42,13 @@ const failures: Record<string, SignupFailure> = {
       detail: '사업자등록증과 똑같이 입력해 주세요.',
     },
   },
+  BUSINESS_NAME_MISMATCH: {
+    field: 'companyName',
+    message: {
+      title: '기업명이 등록 정보와 다릅니다.',
+      detail: '사업자등록증과 똑같이 입력해 주세요.',
+    },
+  },
   DUPLICATE_EMAIL: { field: 'email', message: { title: '이미 사용 중인 이메일입니다.' } },
 };
 

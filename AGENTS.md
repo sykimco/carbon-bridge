@@ -17,7 +17,7 @@ Carbon Bridge는 기업 간 탄소배출권 장외거래(OTC)를 위한 매물 �
 - P0 (핵심 MVP): 세션 로그인/회원가입, 기업 식별, 매물 CRUD, 협의 요청/수락/거절, 1:1 채팅과 DB 저장, 제안 이력, 조건 일치·합의 및 중복 방지, 합의 내역, 기존 React 화면 연동.
 - P1 (완성도): 기업 프로필 수정, 관리자 조회/매물 숨김·복구, 공지 CRUD, 문의/답변, 대시보드, 알림, 실제 사업자등록정보 검증 API.
 - P2 (명시 요청 시): 읽음 상태/안 읽은 수, 감사/이벤트 이력 강화, 인증 재심사 이력, 복잡한 통계, 합의 철회 신청, 거래 결과 자체 신고 등.
-- 기본 제외: 증빙서류 업로드·저장(company_documents), 실제 배출권 보유량 인증, 실제 계약·결제·배출권 이전, 신고 자동화, 포인트/블록체인/AI 기능. 요구 없이 추가하지 않는다.
+- 기본 제외: 기업 인증 신청 PDF(verification_documents) 외의 증빙서류 업로드·저장, 실제 배출권 보유량 인증, 실제 계약·결제·배출권 이전, 신고 자동화, 포인트/블록체인/AI 기능. 요구 없이 추가하지 않는다.
 사업자등록정보의 상태/진위 검증은 신청자의 회사 대표 권한이나 배출권 보유를 증명하지 않는다. 화면·API에서 이 검증 범위를 구분한다.
 2. 실행 전 반드시 확인할 실제 구조
 - 모노레포 구조: frontend/(React + TypeScript + Vite), backend/(Spring Boot), docs/, 루트 compose.yaml.
@@ -96,7 +96,7 @@ backend/src/main/java/com/carbonbridge/
 - 로컬 테스트 시드는 backend/src/main/resources/db/dev-seed/V202610301124__seed_test_accounts.sql이며 application-local.yml에서만 로드한다. 운영에서 개발용 계정을 만들지 않는다.
 - DB 엔티티를 새로 추가하면 필요한 FK, 유니크 제약, 상태값, 인덱스를 사용 패턴에 맞게 설계한다. PK/UNIQUE로 이미 커버되는 인덱스를 중복 추가하지 않는다.
 - 아직 없는 trade_posts, negotiation_rooms, negotiation_proposals, chat_messages, trade_agreements 등은 담당 기능 구현 시 순서대로 추가한다. 테이블 19개를 선제 생성하지 않는다.
-- company_documents는 현재 범위 밖이다. company_verifications, chat_read_states, withdrawal_requests, trade_outcome_reports, trade_events, admin_action_logs, faq_items도 요구가 분명할 때 추가한다.
+- 기업 인증 신청 PDF 외의 서류 저장은 현재 범위 밖이다. company_verifications, chat_read_states, withdrawal_requests, trade_outcome_reports, trade_events, admin_action_logs, faq_items도 요구가 분명할 때 추가한다.
 - 기존 데이터가 있는 로컬 DB를 무단 초기화하지 않는다. docker compose down -v, 마이그레이션 히스토리 강제 조작, 데이터 파괴는 명시적 확인 없이는 금지한다.
 - 실제 스키마가 바뀌면 docs/database/에 설계 의도·제약·관계를 기록한다.
 8. REST API 계약

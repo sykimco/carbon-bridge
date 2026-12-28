@@ -34,8 +34,8 @@ public class SignupService {
             throw new SignupConflictException(
                     "DUPLICATE_EMAIL", "email", "이미 사용 중인 이메일입니다.");
         }
-        businesses.check(business);
+        boolean verified = businesses.check(business);
 
-        accounts.create(email, business, request);
+        accounts.create(email, business, verified, request);
     }
 }

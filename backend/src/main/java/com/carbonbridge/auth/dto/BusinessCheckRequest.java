@@ -2,11 +2,15 @@ package com.carbonbridge.auth.dto;
 
 import com.carbonbridge.auth.business.BusinessInfo;
 import com.carbonbridge.auth.business.BusinessNumber;
+import com.carbonbridge.company.CompanyName;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record BusinessCheckRequest(
+        @NotBlank @Size(max = 100)
+        String companyName,
+
         @NotBlank
         String businessRegistrationNumber,
 
@@ -19,6 +23,7 @@ public record BusinessCheckRequest(
     public BusinessInfo toBusinessInfo() {
         return new BusinessInfo(
                 BusinessNumber.parse(businessRegistrationNumber),
+                new CompanyName(companyName),
                 representativeName.strip(),
                 businessStartDate);
     }
