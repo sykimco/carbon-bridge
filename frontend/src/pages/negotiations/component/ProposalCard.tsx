@@ -1,3 +1,4 @@
+import { ProposalNotch, ProposalPerforation } from '../../../assets/svg/negotiations/ProposalCardGraphics';
 import type { Proposal } from '../../../features/negotiations/proposalApi';
 import { amount, won } from '../../../shared/mockData';
 
@@ -20,16 +21,11 @@ interface ProposalCardProps {
 /** 카드 옆의 반원 홈. 세로선은 홈이 지나는 자리의 카드 테두리를 지운다. */
 function Notch({ className }: { className: string }) {
   return (
-    <svg
+    <ProposalNotch
       className={`${styles.notch} ${className}`}
-      width="11"
-      height="20"
-      viewBox="0 0 11 20"
-      aria-hidden="true"
-    >
-      <path className={styles.notchEdge} d="M0 0A10 10 0 0 1 0 20" />
-      <path className={styles.notchGap} d="M0 0.6V19.4" />
-    </svg>
+      edgeClassName={styles.notchEdge}
+      gapClassName={styles.notchGap}
+    />
   );
 }
 
@@ -47,9 +43,7 @@ export function ProposalCard({ proposal, owner, mine, latest, action }: Proposal
       <div className={styles.details}>
         <Notch className={styles.left} />
         <Notch className={styles.right} />
-        <svg className={styles.perforation} width="100%" height="2" aria-hidden="true">
-          <line x1="1" y1="1" x2="100%" y2="1" />
-        </svg>
+        <ProposalPerforation className={styles.perforation} />
         <dl>
           <div>
             <dt>수량</dt>

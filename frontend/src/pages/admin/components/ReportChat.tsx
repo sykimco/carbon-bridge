@@ -1,3 +1,4 @@
+import { ReportChatAvatar, ReportChatTail } from '../../../assets/svg/admin/ReportChatGraphics';
 import type { ReportChatMessage } from '../../../features/reports/reportApi';
 import { formatDate } from '../../support/supportFormat';
 
@@ -20,7 +21,7 @@ export function ReportChat({
   targetCompanyName: string;
 }) {
   return (
-    <section className={detail.card} aria-label="채팅 내용">
+    <section className={`u-box ${detail.card}`} aria-label="채팅 내용">
       <h2 className={styles.title}>채팅 내용</h2>
       {messages.length > 0 ? (
         <ul className={styles.list} tabIndex={0} aria-label="메시지">
@@ -34,19 +35,14 @@ export function ReportChat({
                 <div
                   className={`${styles.message} ${reported ? styles.reported : styles.reporter}`}
                 >
-                  <svg className={styles.avatar} viewBox="0 0 40 40" aria-hidden="true">
-                    <circle cx="20" cy="20" r="19.5" />
-                    <path d="M13.5 28.5V14h9v14.5M22.5 18.5h5v10M11.5 28.5h17M16.5 17.5h3M16.5 21h3M16.5 24.5h3" />
-                  </svg>
+                  <ReportChatAvatar className={styles.avatar} />
                   <div className={styles.body}>
                     <div className={styles.sender}>
                       <strong>{message.senderCompanyName}</strong>
                       <time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>
                     </div>
                     <div className={styles.bubble}>
-                      <svg className={styles.tail} viewBox="0 0 10 14" aria-hidden="true">
-                        <path d="M10 0.5L1 5.5L10 13.5" />
-                      </svg>
+                      <ReportChatTail className={styles.tail} />
                       {message.content}
                     </div>
                   </div>

@@ -1,3 +1,4 @@
+import { ScoreRing } from '../../../assets/svg/admin/ScoreRing';
 import type { ReportAiAnalysis, ReportAiLabel } from '../../../features/reports/reportApi';
 
 import detail from '../AdminDetail.module.css';
@@ -25,40 +26,22 @@ const labelText: Record<ReportAiLabel, string> = {
 
 const percent = new Intl.NumberFormat('ko-KR', { style: 'percent', maximumFractionDigits: 1 });
 
-const radius = 42;
-const circumference = 2 * Math.PI * radius;
-
-function ScoreRing({ score }: { score: number }) {
-  return (
-    <svg className={styles.ring} viewBox="0 0 112 112" role="img" aria-label="AI 모델 점수">
-      <title>{`AI 모델 점수 ${percent.format(score)}`}</title>
-      <circle cx="56" cy="56" r={radius} />
-      <circle
-        className={styles.score}
-        cx="56"
-        cy="56"
-        r={radius}
-        strokeDasharray={`${circumference * score} ${circumference}`}
-        transform="rotate(-90 56 56)"
-      />
-      <text x="56" y="63">
-        {percent.format(score)}
-      </text>
-    </svg>
-  );
-}
-
 export function ReportAiAnalysisCard({ analysis }: { analysis: ReportAiAnalysis | null }) {
   const scores = Object.entries(analysis?.labelScores ?? {}) as [ReportAiLabel, number][];
   scores.sort((first, second) => second[1] - first[1]);
   const [top, ...others] = scores;
 
   return (
-    <section className={`${detail.card} ${detail.panel}`} aria-label="AI 분석">
+    <section className={`u-box ${detail.card} ${detail.panel}`} aria-label="AI 분석">
       <h2>AI 분석</h2>
       {top ? (
         <div className={styles.result}>
-          <ScoreRing score={Number(top[1])} />
+          <ScoreRing
+            score={Number(top[1])}
+            scoreLabel={percent.format(Number(top[1]))}
+            className={styles.ring}
+            scoreClassName={styles.score}
+          />
           <div>
             <span>예상 유형</span>
             <strong>{labelText[top[0]]}</strong>
