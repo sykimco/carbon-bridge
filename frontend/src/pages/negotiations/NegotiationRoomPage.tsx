@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, CircleHelp, Leaf, Send, ShieldCheck, X, Siren } from 'lucide-react';
-import type { Proposal as CardProposal } from '../../shared/types';
-import type { Proposal as SavedProposal } from '../../features/negotiations/proposalApi';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { Dialog, DialogActions } from '../../components/ui/Dialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useChatMessages, useChatRoom } from '../../features/chat/chatQueries';
 import { useChatSocket } from '../../features/chat/useChatSocket';
@@ -14,12 +13,13 @@ import {
   useMarkRoomProposalsRead,
   useUnreadNotifications,
 } from '../../features/notifications/notificationQueries';
-import { NegotiationCompanyCard } from './NegotiationCompanyCard';
-import { NegotiationMemo } from './NegotiationMemo';
+import { productCode } from '../market/marketFilters';
 import { useProposals,useSubmitProposal } from '../../features/negotiations/proposalQueries';
 import { useConsentState, useGiveConsent } from '../../features/negotiations/consentQueries';
 import { useNegotiationEvents } from '../../features/negotiations/useNegotiationEvents';
-import { ProposalConfirmModal } from './component/ProposalConfirmModal';
+import { ChatPanel } from './component/ChatPanel';
+import { TermsConfirmDialog, TermsList } from './component/TermsConfirmDialog';
+import { TermsPanel } from './component/TermsPanel';
 import { submitReport } from '../../features/reports/reportApi';
 import { ReportModal } from './component/ReportModal';
 import styles from './NegotiationRoomPage.module.css';
@@ -50,7 +50,7 @@ export function NegotiationRoomPage() {
   const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [proposalError, setProposalError] = useState('');
   const [consentError, setConsentError] = useState('');
-  const [reportMenuOpen, setReportMenuOpen] = useState(false);
+  const [confirmingConsent, setConfirmingConsent] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const reportMutation = useMutation({
     mutationFn: (request: Parameters<typeof submitReport>[1]) => submitReport(roomId, request),
@@ -86,12 +86,8 @@ export function NegotiationRoomPage() {
     roomId,
     roomQuery.data?.status === 'ACTIVE' || roomQuery.data?.status === 'AGREED',
   );
-  const [message, setMessage] = useState('');
   const [quantity, setQuantity] = useState('');
   const [price, setPrice] = useState('');
-  const [sendError, setSendError] = useState('');
-
-  
 
   useEffect(() => {
     const room = roomQuery.data;
@@ -113,7 +109,7 @@ export function NegotiationRoomPage() {
     );
 
     setPrice(
-      String(myLatest?.unitPrice ?? room.listingUnitPrice)
+      String(Number(myLatest?.unitPrice ?? room.listingUnitPrice))
     );
 
     initializedRoomIdRef.current = roomId;
@@ -240,18 +236,6 @@ export function NegotiationRoomPage() {
     markProposalsRead.mutate,
   ]);
 
-  function toCardProposal(
-    proposal: SavedProposal | undefined,
-  ): CardProposal | undefined {
-    if (!proposal) return undefined;
-
-    return {
-      quantity: proposal.quantity,
-      price: Number(proposal.unitPrice),
-      at: new Date(proposal.createdAt).toLocaleString('ko-KR'),
-    };
-  }
-
   function submitTerms() {
     const parsedQuantity = Number(quantity);
 
@@ -272,29 +256,6 @@ export function NegotiationRoomPage() {
     });
   }
 
-  function submitMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!send(message)) {
-      setSendError('채팅 연결 상태와 메시지 내용을 확인해 주세요.');
-      return;
-    }
-    setMessage('');
-    setSendError('');
-  }
-
-  function applyTheirTerms() {
-    if (!theirLatest || roomQuery.data?.status !== 'ACTIVE') {
-      return;
-    }
-
-    setQuantity(String(theirLatest.quantity));
-    setPrice(String(theirLatest.unitPrice));
-
-    setToast(
-      '상대 조건을 입력창에 적용했습니다. 제안 보내기를 눌러 전송하세요.'
-    );
-  }
-
   function confirmProposal() {
     if (!confirmTerms) return;
 
@@ -305,6 +266,8 @@ export function NegotiationRoomPage() {
       },
       {
         onSuccess: () => {
+          setQuantity(String(confirmTerms.quantity));
+          setPrice(confirmTerms.unitPrice);
           setConfirmTerms(null);
           setProposalError('');
           setToast('거래 조건을 전송했습니다.');
@@ -323,6 +286,7 @@ export function NegotiationRoomPage() {
       { ownProposalId: myLatest.id, otherProposalId: theirLatest.id },
       {
         onSuccess: (result) => {
+          setConfirmingConsent(false);
           if (result.agreed) {
             setNewProposalNotice(false);
             setShowAgreementModal(true);
@@ -358,185 +322,104 @@ export function NegotiationRoomPage() {
 
   const room = roomQuery.data;
 
-  const sellerProposal = toCardProposal(
-    room.sellerIsMe ? myLatest : theirLatest,
-  );
-
-  const buyerProposal = toCardProposal(
-    room.sellerIsMe ? theirLatest : myLatest,
-  );
-
+  const { counterpartyCompanyName, status } = room;
   const returnTo = (location.state as { returnTo?: string } | null)?.returnTo;
+  const consent = consentQuery.data;
+
+  function openConsent() {
+    setConsentError('');
+    setConfirmingConsent(true);
+  }
+
+  // 상대의 최신 제안에 채팅에서 바로 답할 수 있게 한다.
+  function theirProposalAction() {
+    if (status !== 'ACTIVE' || !theirLatest || !consent) return undefined;
+    if (consent.termsMatch) {
+      return consent.myConsent ? undefined : { label: '동의하기', onClick: openConsent };
+    }
+    return {
+      label: '같은 조건으로 제안',
+      onClick: () => {
+        setProposalError('');
+        setConfirmTerms({
+          quantity: theirLatest.quantity,
+          unitPrice: String(Number(theirLatest.unitPrice)),
+        });
+      },
+    };
+  }
 
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
-        <button className={styles.back} onClick={() => navigate('/negotiations')} aria-label="협의 목록으로 돌아가기">
-          <ArrowLeft size={17} />
-        </button>
-        <div className={styles.headingIcon}><Leaf size={19} /></div>
-        <div className={styles.headingCopy}>
-          <span>NEGOTIATION / #{room.id}</span>
-          <h1>1:1 거래 협의</h1>
-          <p>{room.counterpartyCompanyName}과의 협의 공간입니다.</p>
-        </div>
-        <div className={styles.reportMenu}>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setReportModalOpen(true)}
-          >
-            <Siren size={15} aria-hidden="true" />
-            신고
-          </Button>
-          {reportMenuOpen && (
-            <button
-              type="button"
-              className={styles.reportMenuItem}
-              onClick={() => {
-                setReportMenuOpen(false);
-                setReportModalOpen(true);
-              }}
-            >
-              상대 기업 신고
-            </button>
-          )}
-        </div>
-        <button
-          className={styles.close}
-          onClick={() => navigate(returnTo?.startsWith('/') ? returnTo : '/negotiations')}
-          aria-label="협의 화면 닫기"
+        <Link
+          className={styles.back}
+          to={returnTo?.startsWith('/') ? returnTo : '/negotiations'}
+          aria-label="이전 화면으로"
         >
-          <X size={19} />
-        </button>
+          <ChevronLeft size={24} aria-hidden="true" />
+        </Link>
+        <div className={styles.title}>
+          <h1>{counterpartyCompanyName}</h1>
+          <p>
+            <b className={room.sellerIsMe ? styles.sell : styles.buy}>
+              {room.sellerIsMe ? '매도' : '매수'}
+            </b>{' '}
+            · {productCode(room.vintageYear)} · {room.listingTitle}
+          </p>
+        </div>
+        <Button variant="secondary" onClick={() => navigate(`/market/${room.listingId}`)}>
+          매물 보기
+        </Button>
+        <Button variant="ghost" className={styles.report} onClick={() => setReportModalOpen(true)}>
+          신고
+        </Button>
       </header>
 
-      <div className={styles.surface}>
-        <div className={styles.productBar}>
-          <div>
-            <strong>배출권 종류: KAU{String(room.vintageYear).slice(-2)}</strong>
-            <i />
-            <span>{room.vintageYear}년 배출권 (K-ETS) · {room.listingTitle}</span>
-          </div>
-          <button onClick={() => navigate(`/market/${room.listingId}`)}>
-            <CircleHelp size={14} /> 거래 게시물 보기 <ArrowRight size={12} />
-          </button>
-        </div>
-
-        <div className={styles.roomGrid}>
-          <NegotiationCompanyCard
-            role="매도기업"
-            company={room.sellerCompanyName}
-            editable={room.sellerIsMe}
-            quantity={quantity}
-            proposal={sellerProposal}
-            price={price}
-            setQuantity={setQuantity}
-            setPrice={setPrice}
-            disabled={room.status !== 'ACTIVE'}
-          />
-          <div className={styles.actions}>
-            <div className={styles.exchangeIcon}><ArrowLeftRight size={25} /></div>
-            <span className={styles.status}>
-                {room.status === 'ACTIVE'
-                  ? '협의 중'
-                  : room.status === 'AGREED'
-                    ? '조건 합의 완료'
-                    : room.status === 'CLOSED'
-                      ? '협의 종료'
-                      : room.status === 'PENDING'
-                        ? '수락 대기'
-                        : '거절됨'}
-              </span>
-            <button
-              className={styles.offerButton}
-              type="button"
-              disabled={submitProposal.isPending || room.status !== 'ACTIVE'}
-              onClick={submitTerms}
-            >
-              <Send size={14} />
-              {submitProposal.isPending ? '제안 중...' : '제안 보내기'}
-            </button>
-            <button
-              type="button"
-              className={styles.agreeButton}
-              onClick={applyTheirTerms}
-              disabled={!theirLatest || room.status !== 'ACTIVE'}>
-                상대 조건 가져오기
-              </button>
-            <button
-              className={styles.agreeButton}
-              type="button"
-              disabled={
-                room.status !== 'ACTIVE' ||
-                !myLatest ||
-                !theirLatest ||
-                !consentQuery.data?.termsMatch ||
-                consentQuery.data.myConsent ||
-                giveConsent.isPending
-              }
-              onClick={consentToTerms}
-            >
-              <Check size={15} />
-              {room.status === 'AGREED'
-                ? '거래 합의'
-                : giveConsent.isPending
-                ? '동의 처리 중...'
-                : consentQuery.data?.myConsent
-                  ? '상대 동의 대기'
-                  : '상대 조건 동의'}
-            </button>
-            <small>
-              {room.status === 'AGREED'
-                ? '양측의 조건 합의가 기록되었습니다.'
-                : room.status === 'CLOSED'
-                  ? '다른 협의에서 합의되어 종료되었습니다.'
-                  : consentQuery.data?.termsMatch
-                    ? '양측이 동의하면 조건 합의가 기록됩니다.'
-                    : '양측의 최신 수량과 단가가 같아야 동의할 수 있습니다.'}
-            </small>
-            {!confirmTerms && proposalError && (
-              <p className={styles.error} role="alert">{proposalError}</p>
-            )}
-            {consentError && <p className={styles.error} role="alert">{consentError}</p>}
-          </div>
-          <NegotiationCompanyCard
-            role="매수기업"
-            company={room.buyerCompanyName}
-            editable={!room.sellerIsMe}
-            proposal={buyerProposal}
-            quantity={quantity}
-            price={price}
-            setQuantity={setQuantity}
-            setPrice={setPrice}
-            disabled={room.status !== 'ACTIVE'}
-          />
-          <NegotiationMemo
-            messages={messagesQuery.data ?? []}
-            myCompanyId={room.myCompanyId}
-            otherCompany={room.counterpartyCompanyName}
-            message={message}
-            setMessage={setMessage}
-            connected={connected}
-            connectionError={connectionError}
-            messagesError={messagesQuery.isError}
-            sendError={sendError}
-            onSubmit={submitMessage}
-            agreement={room.status === 'AGREED' ? consentQuery.data : undefined}
-            consentNotice={room.status === 'ACTIVE' && !!consentQuery.data?.theirConsent}
-          />
-        </div>
+      <div className={styles.room}>
+        <ChatPanel
+          key={`chat-${roomId}`}
+          messages={messagesQuery.data ?? []}
+          proposals={proposals}
+          consent={consent}
+          proposalAction={theirProposalAction()}
+          myCompanyId={room.myCompanyId}
+          otherCompany={counterpartyCompanyName}
+          closed={status !== 'ACTIVE' && status !== 'AGREED'}
+          connected={connected}
+          connectionError={connectionError}
+          messagesError={messagesQuery.isError}
+          onSend={send}
+        />
+        <TermsPanel
+          key={`terms-${roomId}`}
+          status={status}
+          otherCompany={counterpartyCompanyName}
+          mine={myLatest}
+          theirs={theirLatest}
+          consent={consent}
+          quantity={quantity}
+          price={price}
+          onQuantityChange={setQuantity}
+          onPriceChange={setPrice}
+          onPropose={submitTerms}
+          onConsent={openConsent}
+          pending={
+            proposalsQuery.isPending || submitProposal.isPending || giveConsent.isPending
+          }
+          error={
+            proposalsQuery.isError || consentQuery.isError
+              ? '거래 조건을 불러오지 못했습니다. 화면을 새로고침해 주세요.'
+              : confirmTerms
+                ? ''
+                : proposalError
+          }
+        />
       </div>
 
-      <footer className={styles.footer}>
-        <div className={styles.disclaimer}>
-          <ShieldCheck size={18} />
-          <span>채팅과 제안 이력은 저장됩니다. 조건 합의는 양측이 최신 조건에 동의하면 기록됩니다.</span>
-        </div>
-      </footer>
       {reportModalOpen && (
         <ReportModal
-          targetCompanyName={room.counterpartyCompanyName}
+          targetCompanyName={counterpartyCompanyName}
           pending={reportMutation.isPending}
           onClose={() => setReportModalOpen(false)}
           onSubmit={async (request) => {
@@ -546,54 +429,71 @@ export function NegotiationRoomPage() {
           }}
         />
       )}
+
+      {confirmTerms && (
+        <TermsConfirmDialog
+          title="이 조건으로 제안할까요?"
+          confirmLabel="제안 보내기"
+          quantity={confirmTerms.quantity}
+          unitPrice={Number(confirmTerms.unitPrice)}
+          pending={submitProposal.isPending}
+          error={proposalError}
+          onCancel={() => {
+            setProposalError('');
+            setConfirmTerms(null);
+          }}
+          onConfirm={confirmProposal}
+        />
+      )}
+
+      {confirmingConsent && myLatest && (
+        <TermsConfirmDialog
+          title="이 조건에 동의할까요?"
+          confirmLabel="동의하기"
+          quantity={myLatest.quantity}
+          unitPrice={Number(myLatest.unitPrice)}
+          pending={giveConsent.isPending}
+          error={
+            consent?.termsMatch || giveConsent.isPending
+              ? consentError
+              : '그사이 조건이 바뀌었습니다. 창을 닫고 최신 제안을 확인해 주세요.'
+          }
+          onCancel={() => setConfirmingConsent(false)}
+          onConfirm={consentToTerms}
+        />
+      )}
+
+      {showAgreementModal &&
+        consent?.agreed &&
+        consent.agreedQuantity != null &&
+        consent.agreedUnitPrice != null && (
+          <Dialog title="거래 조건 합의 완료" onClose={() => setShowAgreementModal(false)}>
+            <p>양쪽 기업이 같은 조건에 동의했습니다.</p>
+            <TermsList
+              quantity={consent.agreedQuantity}
+              unitPrice={Number(consent.agreedUnitPrice)}
+            />
+            <p>합의는 이 사이트 안의 기록입니다. 실제 계약과 대금 지급은 따로 진행됩니다.</p>
+            <DialogActions>
+              <Button onClick={() => setShowAgreementModal(false)}>확인</Button>
+            </DialogActions>
+          </Dialog>
+        )}
+
+      {newProposalNotice && !showAgreementModal && !confirmTerms && !confirmingConsent && (
+        <Dialog title="새 제안이 도착했습니다" onClose={() => setNewProposalNotice(false)}>
+          <p>상대 기업이 보낸 수량과 단가를 확인해 주세요.</p>
+          <DialogActions>
+            <Button onClick={() => setNewProposalNotice(false)}>확인</Button>
+          </DialogActions>
+        </Dialog>
+      )}
+
       {toast && (
-  <div role="status" className={styles.toast}>
-    {toast}
-  </div>
-)}
-
-    {confirmTerms && (
-      <ProposalConfirmModal
-        quantity={confirmTerms.quantity}
-        unitPrice={confirmTerms.unitPrice}
-        pending={submitProposal.isPending}
-        error={proposalError}
-        onCancel={() => {
-          setProposalError('');
-          setConfirmTerms(null);
-        }}
-        onConfirm={confirmProposal}
-      />
-    )}
-
-    {showAgreementModal && consentQuery.data?.agreed && consentQuery.data.agreedQuantity != null && consentQuery.data.agreedUnitPrice != null && (
-      <div className={styles.noticeBackdrop}>
-        <div className={styles.agreementDialog} role="alertdialog" aria-modal="true" aria-labelledby="agreement-title">
-          <Check className={styles.agreementIcon} size={30} />
-          <h2 id="agreement-title">거래 조건 합의 완료</h2>
-          <p>양측 기업이 동일한 거래 조건에 동의했습니다.</p>
-          <div className={styles.agreementTerms}>
-            <span>합의 수량 <strong>{consentQuery.data.agreedQuantity.toLocaleString()} t</strong></span>
-            <span>합의 단가 <strong>{Number(consentQuery.data.agreedUnitPrice).toLocaleString('ko-KR')}원/t</strong></span>
-            <span>총 합의 금액 <strong>{(consentQuery.data.agreedQuantity * Number(consentQuery.data.agreedUnitPrice)).toLocaleString('ko-KR')}원</strong></span>
-          </div>
-          <small>본 합의는 플랫폼 내 거래 조건 기록입니다. 실제 계약·배출권 이전·대금 지급은 별개입니다.</small>
-          <button onClick={() => setShowAgreementModal(false)}>합의 내역 확인</button>
+        <div role="status" className={styles.toast}>
+          {toast}
         </div>
-      </div>
-    )}
-
-    {newProposalNotice && !showAgreementModal && (
-      <div className={styles.noticeBackdrop}>
-        <div className={styles.noticeDialog} role="alertdialog" aria-modal="true">
-          <h2>새 제안이 도착했습니다</h2>
-          <p>상대 기업의 최신 수량과 단가를 확인해 주세요.</p>
-          <button onClick={() => setNewProposalNotice(false)}>
-            확인
-          </button>
-        </div>
-      </div>
-    )}
+      )}
     </div>
   );
 }

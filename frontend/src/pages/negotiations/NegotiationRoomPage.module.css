@@ -1,201 +1,78 @@
 .page {
+  zoom: var(--design-zoom, 1);
+  min-width: 0;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
 }
 .heading {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 68px;
-  margin-bottom: 10px;
+  gap: 8px;
 }
 .back {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-left: -10px;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--color-border);
-  background: white;
-  color: #606660;
-  cursor: pointer;
 }
 .back:hover {
-  color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
-.headingIcon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  background: var(--color-accent);
-  color: #fff;
-  border-radius: 50%;
+.back:focus-visible,
+.heading button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
-.headingCopy {
+.title {
   flex: 1;
-}
-.headingCopy > span {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  color: var(--color-muted);
-}
-.heading h1 {
-  margin: 3px 0;
-  font-size: 19px;
-  line-height: 1.2;
-}
-.heading p {
-  margin: 0;
-  font-size: 10px;
-  color: var(--color-muted);
-}
-.close {
-  border: 0;
-  background: transparent;
-  color: #606660;
-  padding: 8px;
-}
-.reportMenu { position: relative; }
-.reportMenuButton { display: grid; place-items: center; padding: 8px; border: 0; background: transparent; color: #606660; cursor: pointer; }
-.reportMenuItem { position: absolute; top: 100%; right: 0; z-index: 5; min-width: 130px; padding: 10px 12px; border: 1px solid var(--color-border); background: #fff; color: var(--color-text); text-align: left; box-shadow: 0 8px 20px rgb(0 0 0 / 12%); cursor: pointer; }
-.reportMenuItem:hover { background: var(--color-surface-subtle); }
-.surface {
-  padding: 10px;
-  border: 1px solid var(--color-border);
-  background: #fff;
-}
-.previewNotice {
-  margin-bottom: 10px;
-  padding: 10px 13px;
-  border: 1px solid #d8e4d9;
-  background: #f7faf7;
-  color: #4f7058;
-  font-size: 10px;
-}
-.productBar {
-  min-height: 39px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 0 13px;
-  margin-bottom: 10px;
-  background: #f6f6f5;
-}
-.productBar > div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   min-width: 0;
-  font-size: 10px;
 }
-.productBar strong {
-  white-space: nowrap;
+.title h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
 }
-.productBar span {
-  color: #797e79;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.title p {
+  margin: 0;
+  color: var(--color-muted);
 }
-.productBar i {
-  width: 1px;
-  height: 13px;
-  background: #c7cac7;
+.title b {
+  font-weight: 600;
 }
-.productBar button {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  background: #fff;
-  border: 1px solid #d6d8d6;
-  color: #4c524d;
-  padding: 6px 9px;
-  font-size: 9px;
+.buy {
+  color: var(--color-buy);
 }
-.stateNotice {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 7px 10px;
-  margin-bottom: 10px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-subtle);
-  color: #626962;
-  font-size: 10px;
+.sell {
+  color: var(--color-sell);
 }
-.stateNotice span {
-  flex: 1;
+.heading button {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 400;
 }
-.stateNotice button {
-  border: 1px solid var(--color-border);
-  background: white;
-  padding: 5px 8px;
-  font-size: 9px;
+.heading .report {
+  padding: 0 12px;
+  color: var(--color-muted);
 }
-.roomGrid {
+/* 위쪽 바와 제목을 뺀 화면 높이를 채팅이 채우고, 대화는 안에서 스크롤한다. */
+.room {
+  height: calc(var(--shell-height, 100vh) / var(--design-zoom, 1) - 184px);
+  min-height: 480px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 91px minmax(0, 1fr) minmax(220px, 1.12fr);
-  align-items: stretch;
-  gap: 9px;
-}
-.actions {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
-}
-.exchangeIcon {
-  color: #777e77;
-  margin-bottom: 5px;
-}
-.status {
-  display: block;
-  border: 1px solid var(--color-border);
-  background: #f5f5f4;
-  color: #565d56;
-  padding: 8px 2px;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 1px solid var(--color-accent);
-  min-height: 36px;
-  padding: 5px 2px;
-  font-size: 9px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.actions button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.offerButton {
-  background: var(--color-accent);
-  color: #fff;
-}
-.agreeButton {
-  background: #fff;
-  color: var(--color-accent);
-}
-.actions small {
-  font-size: 8px;
-  line-height: 1.5;
-  color: #a1a6a1;
-}
-.error {
-  margin: 9px 0 0;
-  font-size: 10px;
-  color: #b5585e;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 20px;
 }
 .toast {
   position: fixed;
@@ -203,243 +80,26 @@
   bottom: 24px;
   z-index: 1100;
   padding: 14px 18px;
-  border-radius: 10px;
-  background: #243b2b;
+  background: var(--color-text);
   color: #fff;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+  box-shadow: var(--shadow-popover);
 }
-.noticeBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1050;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgb(0 0 0 / 55%);
-}
-.noticeDialog {
-  width: min(100%, 400px);
-  padding: 28px;
-  border-radius: 14px;
-  background: #fff;
-  text-align: center;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
-}
-.noticeDialog button {
-  margin-top: 16px;
-  padding: 9px 28px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--color-accent);
-  color: #fff;
-}
-.agreementDialog {
-  width: min(100%, 520px);
-  padding: 28px;
-  border-radius: 14px;
-  background: #fff;
-  text-align: center;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
-}
-.agreementIcon {
-  color: #268246;
-}
-.agreementDialog h2 {
-  margin: 12px 0 6px;
-}
-.agreementDialog p,
-.agreementDialog small {
-  color: #667269;
-  line-height: 1.5;
-}
-.agreementTerms {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0;
-  padding: 18px 0;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-}
-.agreementTerms span {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.agreementDialog button {
-  width: 100%;
-  margin-top: 20px;
-  padding: 11px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--color-accent);
-  color: white;
-  cursor: pointer;
-}
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 13px 4px 0;
-}
-.disclaimer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #899089;
-  font-size: 8px;
-  line-height: 1.5;
-}
-.disclaimer svg {
-  flex: none;
-  color: #636b64;
-}
-.footerActions {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-}
-.footerActions button {
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  background: white;
-  font-size: 9px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.footerActions .terminate {
-  border: 0;
-  background: transparent;
-  color: #888e88;
-}
-.footerActions .finalButton {
-  min-width: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: white;
-}
-.chatStatus {
-  padding: 8px 12px;
-  color: var(--color-muted);
-  border-bottom: 1px solid var(--color-border);
-}
-.chatMessages {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 360px;
-  max-height: 60vh;
-  overflow-y: auto;
-  padding: 18px 12px;
-}
-.chatMessage {
-  align-self: flex-start;
-  max-width: min(75%, 520px);
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: #f6f6f5;
-  overflow-wrap: anywhere;
-}
-.chatMessage.mine {
-  align-self: flex-end;
-  background: #e9f2ea;
-}
-.chatMessage strong,
-.chatMessage small {
-  display: block;
-  font-size: 12px;
-}
-.chatMessage p {
-  margin: 6px 0;
-  white-space: pre-wrap;
-}
-.chatForm {
-  display: flex;
-  gap: 8px;
-  padding: 12px;
-  border-top: 1px solid var(--color-border);
-}
-.chatForm input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--color-border);
-}
-.chatForm button {
-  padding: 0 18px;
-  border: 0;
-  background: var(--color-accent);
-  color: white;
-  cursor: pointer;
-}
-.chatForm button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-@media (max-width: 980px) {
-  .roomGrid {
-    grid-template-columns: minmax(0, 1fr) 91px minmax(0, 1fr);
+@media (max-width: 900px) {
+  .room {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
   }
-  .footer {
-    flex-wrap: wrap;
+  .room > :first-child {
+    order: 1;
+    height: calc(var(--shell-height, 100vh) - 256px);
+    min-height: 380px;
   }
 }
-@media (max-width: 620px) {
-  .roomGrid {
-    grid-template-columns: 1fr 80px 1fr;
-    gap: 5px;
-  }
-  .actions button {
-    white-space: normal;
-  }
-  .actions small {
-    display: none;
-  }
-  .productBar {
-    padding: 7px;
-  }
-  .productBar > div {
-    gap: 6px;
-  }
-  .productBar button {
-    font-size: 0;
-    gap: 0;
-  }
-  .productBar button svg {
-    width: 14px;
-  }
-  .productBar button svg:last-child {
-    display: none;
-  }
-  .footerActions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-}
-@media (max-width: 450px) {
-  .roomGrid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .actions {
-    grid-column: 1/-1;
-    grid-row: 2;
-    flex-direction: row;
-    align-items: center;
-  }
-  .actions > * {
-    flex: 1;
-  }
-  .actions .exchangeIcon {
-    display: none;
-  }
-  .footerActions .finalButton {
-    min-width: 0;
+@media (max-width: 680px) {
+  .heading button {
+    padding: 0 10px;
   }
 }

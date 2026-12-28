@@ -1,0 +1,18 @@
+.terms {
+  margin: 16px 0 0;
+  padding: 6px 16px;
+  background: var(--color-surface-subtle);
+}
+.terms > div {
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.terms dt {
+  color: var(--color-muted);
+}
+.terms dd {
+  margin: 0;
+  font-weight: 600;
+}
