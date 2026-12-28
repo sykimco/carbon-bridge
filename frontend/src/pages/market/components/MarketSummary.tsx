@@ -1,9 +1,8 @@
+import { StatSummary } from '../../../components/ui/StatSummary';
 import type { ListingResponse } from '../../../features/listings/listingApi';
 import { amount, won } from '../../../shared/mockData';
 import { productCode } from '../marketFilters';
 import type { ClosingPrices } from '../useClosingPrices';
-
-import styles from './MarketSummary.module.css';
 
 interface MarketSummaryProps {
   listings: ListingResponse[];
@@ -56,17 +55,5 @@ export function MarketSummary({ listings, year, closingPrices }: MarketSummaryPr
     });
   }
 
-  return (
-    <dl className={styles.summary}>
-      {stats.map((stat) => (
-        <div key={stat.label}>
-          <dt>{stat.label}</dt>
-          <dd>
-            <strong>{stat.value}</strong>
-            <small>{stat.meta}</small>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <StatSummary stats={stats} />;
 }
