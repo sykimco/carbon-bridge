@@ -41,8 +41,9 @@ export function useResolveReport() {
       id: number;
       request: ResolveReportRequest;
     }) => resolveAdminReport(id, request),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: reportKeys.all });
+    onSuccess: (report) => {
+      queryClient.setQueryData(reportKeys.detail(report.id), report);
+      void queryClient.invalidateQueries({ queryKey: reportKeys.list });
     },
   });
 }

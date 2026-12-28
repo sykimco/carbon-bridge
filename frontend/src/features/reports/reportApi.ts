@@ -14,7 +14,7 @@ export interface AdminReport {
   id: number;
   reporterCompanyName: string;
   targetCompanyName: string;
-  reason: string;
+  reason: ReportReason;
   description: string;
   roomId: number;
   createdAt: string;

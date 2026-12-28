@@ -1,16 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { CreateReportRequest, ReportReason } from '../../../features/reports/reportApi';
+import { reportReasonLabel } from '../../../features/reports/reportLabels';
 
 import styles from './ReportModal.module.css';
 
-const reasons: { value: ReportReason; label: string }[] = [
-  { value: 'FRAUD', label: '허위 매물 또는 사기 의심' },
-  { value: 'SPAM', label: '광고·스팸' },
-  { value: 'ABUSE', label: '욕설·협박·괴롭힘' },
-  { value: 'IMPERSONATION', label: '기업 사칭' },
-  { value: 'OTHER', label: '기타' },
-];
+const reasons = Object.keys(reportReasonLabel) as ReportReason[];
 
 interface ReportModalProps {
   targetCompanyName: string;
@@ -39,22 +34,30 @@ export function ReportModal({ targetCompanyName, pending, onClose, onSubmit }: R
 
   return createPortal(
     <div className={styles.backdrop}>
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <section
+        className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-title"
+      >
         <h2 id="report-title">상대 기업 신고</h2>
-        <p>{targetCompanyName}에 대한 신고 사유를 선택하고 상황을 설명해 주세요. 운영자가 내용을 확인한 뒤 필요한 조치를 결정합니다.</p>
+        <p>
+          {targetCompanyName}에 대한 신고 사유를 선택하고 상황을 설명해 주세요. 운영자가 내용을
+          확인한 뒤 필요한 조치를 결정합니다.
+        </p>
         <form onSubmit={handleSubmit}>
           <fieldset disabled={pending}>
             <legend>신고 사유</legend>
             {reasons.map((item) => (
-              <label className={styles.reason} key={item.value}>
+              <label className={styles.reason} key={item}>
                 <input
                   type="radio"
                   name="report-reason"
-                  value={item.value}
-                  checked={reason === item.value}
-                  onChange={() => setReason(item.value)}
+                  value={item}
+                  checked={reason === item}
+                  onChange={() => setReason(item)}
                 />
-                <span>{item.label}</span>
+                <span>{reportReasonLabel[item]}</span>
               </label>
             ))}
           </fieldset>
@@ -70,9 +73,15 @@ export function ReportModal({ targetCompanyName, pending, onClose, onSubmit }: R
               disabled={pending}
             />
           </label>
-          {error && <p className={styles.error} role="alert">{error}</p>}
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
           <div className={styles.actions}>
-            <button type="button" onClick={onClose} disabled={pending}>취소</button>
+            <button type="button" onClick={onClose} disabled={pending}>
+              취소
+            </button>
             <button type="submit" disabled={!description.trim() || pending}>
               {pending ? '접수 중...' : '신고하기'}
             </button>
