@@ -31,3 +31,8 @@ allowance:
     enabled: ${ALLOWANCE_PRICE_ENABLED:false}
     base-url: ${ALLOWANCE_PRICE_URL:https://apis.data.go.kr/1160100/GetGeneralProductInfoService_V3}
     service-key: ${ALLOWANCE_PRICE_SERVICE_KEY:}
+
+business:
+  verification:
+    base-url: https://api.odcloud.kr/api/nts-businessman/v1
+    service-key: ${NTS_BUSINESS_API_KEY:}

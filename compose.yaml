@@ -29,6 +29,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-local-dev-only}
       AI_REVIEW_ENABLED: ${AI_REVIEW_ENABLED:-false}
       AI_REVIEW_URL: http://ai-review:8000
+      NTS_BUSINESS_API_KEY: ${NTS_BUSINESS_API_KEY}
     ports:
       - "8080:8080"
     depends_on:
