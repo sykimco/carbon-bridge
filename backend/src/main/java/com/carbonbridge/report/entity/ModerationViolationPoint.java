@@ -1,0 +1,54 @@
+package com.carbonbridge.report.entity;
+
+import com.carbonbridge.report.service.ModerationPolicy.ViolationType;
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "moderation_violation_points")
+public class ModerationViolationPoint {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "company_id", nullable = false)
+    private Long companyId;
+
+    @Column(name = "case_key", nullable = false, length = 100)
+    private String caseKey;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "violation_type", nullable = false, length = 40)
+    private ViolationType violationType;
+
+    @Column(nullable = false)
+    private int points;
+
+    @Column(name = "confirmed_at", nullable = false)
+    private LocalDateTime confirmedAt;
+
+    @Column(name = "voided_at")
+    private LocalDateTime voidedAt;
+
+    protected ModerationViolationPoint() {
+    }
+
+    public ModerationViolationPoint(
+            Long companyId,
+            String caseKey,
+            ViolationType violationType,
+            int points,
+            LocalDateTime confirmedAt
+    ) {
+        if (points <= 0) {
+            throw new IllegalArgumentException("위반 점수는 0보다 커야 합니다.");
+        }
+        this.companyId = companyId;
+        this.caseKey = caseKey;
+        this.violationType = violationType;
+        this.points = points;
+        this.confirmedAt = confirmedAt;
+    }
+}

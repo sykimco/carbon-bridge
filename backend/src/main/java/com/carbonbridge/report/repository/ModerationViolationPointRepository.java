@@ -1,0 +1,28 @@
+package com.carbonbridge.report.repository;
+
+import com.carbonbridge.report.entity.ModerationViolationPoint;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+
+public interface ModerationViolationPointRepository
+        extends JpaRepository<ModerationViolationPoint, Long> {
+
+    @Query("""
+            SELECT COALESCE(SUM(point.points), 0)
+            FROM ModerationViolationPoint point
+            WHERE point.companyId = :companyId
+              AND point.voidedAt IS NULL
+              AND point.confirmedAt > :cutoff
+              AND point.confirmedAt <= :now
+            """)
+    long sumValidPoints(
+            @Param("companyId") Long companyId,
+            @Param("cutoff") LocalDateTime cutoff,
+            @Param("now") LocalDateTime now
+    );
+
+    boolean existsByCompanyIdAndCaseKey(Long companyId, String caseKey);
+}
