@@ -24,6 +24,7 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 | 알림 | `GET /api/notifications/unread`, `POST /api/notifications/{notificationId}/read`, `POST /api/notifications/read-all` |
 | 공지·문의 | `GET /api/notices`, `GET /api/notices/{id}`, `GET`·`POST /api/inquiries`, `GET /api/inquiries/{id}` |
 | 상대 기업 신고 | `POST /api/negotiations/{roomId}/reports` |
+| 신고 대화 범위 확인 | `GET /api/negotiations/{roomId}/reports/context-requirement` |
 | 기업 인증 신청 | `POST /api/companies/me/verification` (`multipart/form-data`, `document`에 PDF 1개, 최대 10MB) |
 | 기업 인증 처리 | `PATCH /api/admin/companies/{id}/verification`, `GET /api/admin/companies/{id}/verification/document` |
 | 할당 명단 검색 | `GET /api/admin/allocation-companies?name=` |
@@ -31,6 +32,9 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 | 관리자 조회 | `GET /api/admin/companies`, `GET /api/admin/companies/{id}`, `GET /api/admin/listings`, `GET /api/admin/listings/{id}` |
 | 관리자 공지·문의 | `POST /api/admin/notices`, `PUT`·`DELETE /api/admin/notices/{id}`, `GET /api/admin/inquiries`, `POST /api/admin/inquiries/{id}/replies` |
 | 관리자 신고 검토 | `GET /api/admin/reports`, `GET /api/admin/reports/{id}`, `POST /api/admin/reports/{id}/review`, `POST /api/admin/reports/{id}/resolution` |
+| 관리자 위반 확정 | `POST /api/admin/reports/{id}/confirm-incident` |
+| 기업 이의제기 접수 | `POST /api/companies/me/moderation/restrictions/{restrictionId}/appeals` |
+| 관리자 이의제기 재심 | `GET /api/admin/moderation/appeals`, `POST /api/admin/moderation/appeals/{id}/uphold`, `POST /api/admin/moderation/appeals/{id}/overturn`, `POST /api/admin/moderation/appeals/{id}/change` |
 
 ### 예시 · 거래 조건 동의
 
@@ -62,3 +66,17 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 기업 계정은 `/ws`에 STOMP로 연결합니다. 채팅 발송 경로는 `/app/chat/{roomId}/send`이고, 메시지는 `/user/queue/chat`으로 전달됩니다. 알림과 협의 상태 이벤트는 각각 `/user/queue/notifications`, `/user/queue/negotiations`로 수신합니다. [WebSocket 설정](../../backend/src/main/java/com/carbonbridge/chat/config/ChatWebSocketConfig.java)
 
 신고 분석은 Spring Boot가 별도 FastAPI 서비스의 `POST /predict`를 호출합니다. 모델 준비 확인과 요청 형식은 [AI 연동 문서](../../ai-review/README.md#9-carbon-bridge-연동)에 있습니다.
+
+Ollama 모드에서는 협의방 당사자가 대화 범위 API에서 `{"requiresTarget": true}`를 받으면 신고 요청에 같은 방에서 상대 기업이 보낸 메시지의 `targetMessageId`를 추가합니다. 대화가 4,000토큰 이하면 전체를 분석하고, 초과하면 신고 대상 메시지 주변을 사용합니다. 신고 접수 시에도 대상과 범위를 재검증합니다. 누락된 대상이 필요한 경우 `409`, 선택한 메시지가 잘못된 경우 `400`을 반환합니다. 모든 신고 유형이 동일한 조사를 거치며, 위반 유형별 근거 ID는 관리자 신고 상세의 `aiAnalysis.ollamaResult.findings`에 반환합니다.
+
+검토를 시작한 관리자는 `confirm-incident`에 같은 사건에서 확정한 유형을 `{"confirmedTypes":["ADVERTISING_SPAM"]}` 형식으로 보냅니다. 최초 확정은 정책 결과와 `200`, 이미 점수를 부과한 사건은 `204`를 반환합니다. 검토 상태나 근거가 확정 조건을 충족하지 않으면 `409`를 반환합니다.
+
+기업은 본인의 제재에 `{"reason":"이의제기 사유"}`를 보내 이의를 제기합니다. 만료된 제재도 접수할 수 있습니다. 접수에 성공하면 `201`과 이의제기 ID, 제재 ID, `PENDING` 상태, 접수 시각을 반환합니다. 타사 제재나 존재하지 않는 제재는 `404`, 같은 제재에 대한 중복 접수는 `409`를 반환합니다.
+
+`GET /api/companies/me/moderation/restrictions`는 각 제재의 `appeal`에 접수 번호, 진행 상태, 재심 결정과 사유, 처리 시각을 반환합니다. 이의제기가 없으면 `appeal`은 `null`입니다.
+
+관리자는 이의제기 목록에서 신청 사유와 기존 제재 정보를 확인하고, `uphold`에 `{"note":"판정 유지 사유"}`를 보낼 수 있습니다. 성공하면 `200`과 `RESOLVED` 상태, `UPHELD` 결정, 처리 시각을 반환합니다. 이미 재심을 마친 신청은 `409`를 반환합니다.
+
+`overturn`에 판정 취소 사유를 보내면 해당 위반 점수를 무효화하고 관련 활성 제재를 재평가합니다. 성공하면 `200`과 `RESOLVED` 상태, `OVERTURNED` 결정, 처리 시각을 반환합니다.
+
+`change`에는 `{"correctedType":"ADVERTISING_SPAM","note":"판정 변경 사유"}`를 보냅니다. 기존 사건의 위반 유형과 점수를 정정하고 관련 활성 제재를 다시 계산합니다. 성공하면 `200`과 `RESOLVED` 상태, `CHANGED` 결정, 처리 시각을 반환합니다.

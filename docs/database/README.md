@@ -15,6 +15,14 @@ Carbon Bridge는 MySQL 8.4와 Flyway를 사용합니다. [Flyway 마이그레이
 | 알림·고객지원 | `notifications`, `notices`, `inquiries`, `inquiry_replies` | 알림과 읽음 시각, 공지, 문의 및 답변을 보존합니다. |
 | 신고·AI | `reports`, `company_sanctions`, `report_ai_analyses`, `report_ai_analysis_labels` | 신고와 제재 결정 이력, 신고별 AI 처리 상태, 유형별 결과를 저장합니다. |
 
+`reports.target_message_id`는 신고 대상 채팅 메시지의 선택적 외래 키입니다. `report_ai_analyses.ollama_result`는 Ollama의 판정과 검증된 근거 메시지 ID를 저장합니다.
+
+`moderation_appeals.restriction_id`는 제재를 참조하는 외래 키이며, 고유 제약으로 제재당 이의제기 한 건만 저장합니다. 재심을 마치면 재심 결정, 사유, 처리 관리자, 처리 시각을 함께 저장합니다.
+
+판정 취소 시 위반 점수 기록에 `voided_at`을 남기고, 취소된 점수로 제한 기준을 충족했던 활성 제재를 최초 결정 시점의 유효 점수로 다시 계산합니다. 해제된 제재는 `revoked_at`에 기록합니다.
+
+판정 변경 시 같은 위반 기록의 유형과 점수를 정정합니다. `moderation_appeals.change_audit`에는 변경 전후 유형, 점수, 대상 제재의 기간과 해제 시각을 저장합니다.
+
 ## 합의 트랜잭션
 
 동의 처리에서 매물, 협의방 순으로 잠급니다. 다음으로 양측의 최신 제안과 요청에 담긴 제안 ID를 검증하고, 두 기업의 동의 행은 잠금 읽기로 조회합니다. 양측 동의가 확인되면 합의 행을 만들고 매물은 `CLOSED`, 합의한 방은 `AGREED`, 같은 매물의 나머지 협의방은 `CLOSED`로 바꿉니다. 이 변경들은 하나의 트랜잭션에서 처리합니다. [합의 서비스](../../backend/src/main/java/com/carbonbridge/negotiation/service/ConsentService.java)
