@@ -1,13 +1,39 @@
-import axios from 'axios';
+import axios from "axios";
 
-export type ReportStatus = 'PENDING' | 'REVIEWING' | 'RESOLVED';
-export type ReportDecision = 'DISMISSED' | 'WARNING' | 'SUSPENDED' | 'BANNED';
-export type ReportReason = 'FRAUD' | 'SPAM' | 'ABUSE' | 'IMPERSONATION' | 'OTHER';
-export type ReportAiLabel = 'FRAUD' | 'SPAM' | 'ABUSE' | 'IMPERSONATION';
+export type ReportStatus = "PENDING" | "REVIEWING" | "RESOLVED";
+export type ReportDecision = "DISMISSED" | "WARNING" | "SUSPENDED" | "BANNED";
+export type ReportReason =
+  "FRAUD" | "SPAM" | "ABUSE" | "IMPERSONATION" | "OTHER";
+export type ReportAiLabel = "FRAUD" | "SPAM" | "ABUSE" | "IMPERSONATION";
+export type ReportViolationType =
+  | "REPEATED_MESSAGES"
+  | "ADVERTISING_SPAM"
+  | "INSULT"
+  | "SERIOUS_THREAT"
+  | "COMPANY_IMPERSONATION"
+  | "TRADE_FRAUD";
 
 export interface CreateReportRequest {
   reason: ReportReason;
   description: string;
+  targetMessageId?: number;
+}
+
+export interface ConfirmReportIncidentResult {
+  incidentPoints: number;
+  restriction: "NONE" | "NEGOTIATION" | "TRADE_AND_CHAT";
+  duration: string | number;
+  permanentReviewRequired: boolean;
+}
+
+export interface AdminReportDetail extends AdminReport {
+  messages: ReportChatMessage[];
+  aiAnalysis: ReportAiAnalysis | null;
+}
+
+export interface ResolveReportRequest {
+  decision: ReportDecision;
+  memo: string;
 }
 
 export interface AdminReport {
@@ -33,28 +59,31 @@ export interface ReportChatMessage {
 }
 
 export interface ReportAiAnalysis {
-  status: 'PENDING' | 'READY' | 'FAILED' | 'SKIPPED';
-  outcome: 'DETECTED' | 'NONE' | 'UNCERTAIN' | null;
+  status: "PENDING" | "READY" | "FAILED" | "SKIPPED";
+  outcome: "DETECTED" | "NONE" | "UNCERTAIN" | null;
   labelScores: Partial<Record<ReportAiLabel, number>>;
+  ollamaResult?: {
+    verdict: "DETECTED" | "SPAM" | "NONE" | "UNCERTAIN";
+    evidenceMessageIds: number[];
+    findings: { type: ReportViolationType; evidenceMessageIds: number[] }[];
+  } | null;
   modelVersion: string | null;
   analyzedAt: string | null;
 }
 
-export interface AdminReportDetail extends AdminReport {
-  messages: ReportChatMessage[];
-  aiAnalysis: ReportAiAnalysis | null;
-}
-
-export interface ResolveReportRequest {
-  decision: ReportDecision;
-  memo: string;
+export async function getReportContextRequirement(roomId: number) {
+  const { data } = await axios.get<{ requiresTarget: boolean }>(
+    `/api/negotiations/${roomId}/reports/context-requirement`,
+    { withCredentials: true },
+  );
+  return data;
 }
 
 async function csrfHeaders() {
   const { data } = await axios.get<{
     token: string;
     headerName: string;
-  }>('/api/auth/csrf', { withCredentials: true });
+  }>("/api/auth/csrf", { withCredentials: true });
 
   return { [data.headerName]: data.token };
 }
@@ -72,7 +101,7 @@ export async function submitReport(
 }
 
 export async function getAdminReports(): Promise<AdminReport[]> {
-  const { data } = await axios.get<AdminReport[]>('/api/admin/reports', {
+  const { data } = await axios.get<AdminReport[]>("/api/admin/reports", {
     withCredentials: true,
   });
   return data;
@@ -86,7 +115,9 @@ export async function getAdminReport(id: number): Promise<AdminReportDetail> {
   return data;
 }
 
-export async function startAdminReportReview(id: number): Promise<AdminReportDetail> {
+export async function startAdminReportReview(
+  id: number,
+): Promise<AdminReportDetail> {
   const { data } = await axios.post<AdminReportDetail>(
     `/api/admin/reports/${id}/review`,
     {},
@@ -105,4 +136,17 @@ export async function resolveAdminReport(
     { withCredentials: true, headers: await csrfHeaders() },
   );
   return data;
+}
+
+export async function confirmReportIncident(
+  id: number,
+  confirmedTypes: ReportViolationType[],
+): Promise<ConfirmReportIncidentResult | null> {
+  const response = await axios.post<ConfirmReportIncidentResult>(
+    `/api/admin/reports/${id}/confirm-incident`,
+    { confirmedTypes },
+    { withCredentials: true, headers: await csrfHeaders() },
+  );
+
+  return response.status === 204 ? null : response.data;
 }

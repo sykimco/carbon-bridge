@@ -1,16 +1,19 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from "react-router-dom";
 
-import { reportReasonLabel, reportStatusLabel } from '../../features/reports/reportLabels';
-import { useAdminReport } from '../../features/reports/reportQueries';
-import { SupportNotFound } from '../support/components/SupportDetail';
-import { formatDate } from '../support/supportFormat';
+import {
+  reportReasonLabel,
+  reportStatusLabel,
+} from "../../features/reports/reportLabels";
+import { useAdminReport } from "../../features/reports/reportQueries";
+import { SupportNotFound } from "../support/components/SupportDetail";
+import { formatDate } from "../support/supportFormat";
 
-import { AdminDetail, Facts } from './components/AdminDetail';
-import { ReportAiAnalysisCard } from './components/ReportAiAnalysisCard';
-import { ReportChat } from './components/ReportChat';
-import { ReportDecisionPanel } from './components/ReportDecisionPanel';
+import { AdminDetail, Facts } from "./components/AdminDetail";
+import { ReportAiAnalysisCard } from "./components/ReportAiAnalysisCard";
+import { ReportChat } from "./components/ReportChat";
+import { ReportDecisionPanel } from "./components/ReportDecisionPanel";
 
-import styles from './AdminDetail.module.css';
+import styles from "./AdminDetail.module.css";
 
 export function AdminReportDetailPage() {
   const { id: reportId } = useParams<{ id: string }>();
@@ -36,7 +39,8 @@ export function AdminReportDetailPage() {
       title={reportReasonLabel[report.reason]}
       meta={
         <>
-          <b>{reportStatusLabel[report.status]}</b> · {formatDate(report.createdAt)} 접수
+          <b>{reportStatusLabel[report.status]}</b> ·{" "}
+          {formatDate(report.createdAt)} 접수
         </>
       }
       backTo={`/admin/reports?status=${report.status}`}
@@ -44,15 +48,18 @@ export function AdminReportDetailPage() {
       side={
         <>
           <ReportAiAnalysisCard analysis={report.aiAnalysis} />
-          <ReportDecisionPanel report={report} />
+          <ReportDecisionPanel key={report.id} report={report} />
         </>
       }
     >
-      <section className={`u-box ${styles.card} ${styles.main}`} aria-label="신고 내용">
+      <section
+        className={`u-box ${styles.card} ${styles.main}`}
+        aria-label="신고 내용"
+      >
         <Facts
           rows={[
-            ['신고당한 기업', report.targetCompanyName],
-            ['신고한 기업', report.reporterCompanyName],
+            ["신고당한 기업", report.targetCompanyName],
+            ["신고한 기업", report.reporterCompanyName],
           ]}
         />
         <div className={styles.text}>
@@ -60,7 +67,10 @@ export function AdminReportDetailPage() {
           <p>{report.description}</p>
         </div>
       </section>
-      <ReportChat messages={report.messages} targetCompanyName={report.targetCompanyName} />
+      <ReportChat
+        messages={report.messages}
+        targetCompanyName={report.targetCompanyName}
+      />
     </AdminDetail>
   );
 }
