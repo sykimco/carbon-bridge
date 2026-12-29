@@ -1,5 +1,7 @@
 package com.carbonbridge.negotiation.service;
 
+import com.carbonbridge.moderation.service.ModerationAccessService;
+
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.negotiation.event.NegotiationEvent;
 import com.carbonbridge.company.repository.CompanyRepository;
@@ -39,6 +41,8 @@ public class ConsentService {
     private final EntityManager entityManager;
     private final NotificationPublisher notifications;
 
+    private final ModerationAccessService moderation;
+
     public ConsentService(
             CompanyRepository companies,
             TradeLockStrategy lockStrategy,
@@ -48,7 +52,8 @@ public class ConsentService {
             NegotiationConsentRepository consents,
             ApplicationEventPublisher events,
             EntityManager entityManager,
-            NotificationPublisher notifications) {
+            NotificationPublisher notifications,
+            ModerationAccessService moderation) {
         this.companies = companies;
         this.lockStrategy = lockStrategy;
         this.rooms = rooms;
@@ -58,6 +63,7 @@ public class ConsentService {
         this.events = events;
         this.entityManager = entityManager;
         this.notifications = notifications;
+        this.moderation = moderation;
     }
 
     @Transactional(readOnly = true)
@@ -143,6 +149,7 @@ public class ConsentService {
         }
 
         // 협의방 잠금을 기다리는 동안 커밋된 동의도 조회한다.
+        moderation.requireTradingAllowed(me.getId());
         NegotiationConsent myConsent = lockStrategy
                 .loadConsent(roomId, me.getId())
                 .orElse(null);
@@ -184,6 +191,7 @@ public class ConsentService {
                 ? listingCompany
                 : tradingPartner;
 
+        moderation.requireTradingAllowed(other.getId());
         TradeAgreement agreement = agreements.saveAndFlush(
                 new TradeAgreement(room, post, seller, buyer,
                         mine.getQuantity(), mine.getUnitPrice()));

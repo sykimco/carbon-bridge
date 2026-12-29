@@ -1,5 +1,7 @@
 package com.carbonbridge.negotiation.service;
 
+import com.carbonbridge.moderation.service.ModerationAccessService;
+
 import com.carbonbridge.negotiation.event.NegotiationEvent;
 import com.carbonbridge.notification.NotificationPublisher;
 import com.carbonbridge.company.entity.Company;
@@ -32,6 +34,8 @@ public class ProposalService {
     private final ApplicationEventPublisher events;
     private final NotificationPublisher notifications;
 
+    private final ModerationAccessService moderation;
+
     public ProposalService(
             CompanyRepository companies,
             TradePostRepository posts,
@@ -39,7 +43,8 @@ public class ProposalService {
             NegotiationProposalRepository proposals,
             TradeAgreementRepository agreements,
             ApplicationEventPublisher events,
-            NotificationPublisher notifications) {
+            NotificationPublisher notifications,
+            ModerationAccessService moderation) {
         this.companies = companies;
         this.posts = posts;
         this.rooms = rooms;
@@ -47,6 +52,7 @@ public class ProposalService {
         this.agreements = agreements;
         this.events = events;
         this.notifications = notifications;
+        this.moderation = moderation;
     }
 
     @Transactional(readOnly = true)
@@ -94,6 +100,7 @@ public class ProposalService {
                     "이미 종료되었거나 제안할 수 없는 협의입니다.");
         }
 
+        moderation.requireTradingAllowed(me.getId());
         NegotiationProposal saved = proposals.saveAndFlush(
                 new NegotiationProposal(
                         room,

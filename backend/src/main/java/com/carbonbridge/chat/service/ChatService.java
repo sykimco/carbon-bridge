@@ -1,5 +1,7 @@
 package com.carbonbridge.chat.service;
 
+import com.carbonbridge.moderation.service.ModerationAccessService;
+
 import com.carbonbridge.chat.dto.ChatMessageResponse;
 import com.carbonbridge.chat.dto.ChatRoomResponse;
 import com.carbonbridge.chat.entity.ChatMessage;
@@ -24,15 +26,19 @@ public class ChatService {
         private final ChatMessageRepository messageRepository;
         private final NotificationPublisher notifications;
 
+        private final ModerationAccessService moderation;
+
         public ChatService(
                         CompanyRepository companyRepository,
                         NegotiationRoomRepository roomRepository,
                         ChatMessageRepository messageRepository,
-                        NotificationPublisher notifications) {
+                        NotificationPublisher notifications,
+                        ModerationAccessService moderation) {
                 this.companyRepository = companyRepository;
                 this.roomRepository = roomRepository;
                 this.messageRepository = messageRepository;
                 this.notifications = notifications;
+                this.moderation = moderation;
         }
 
         @Transactional(readOnly = true)
@@ -85,6 +91,7 @@ public class ChatService {
                                         HttpStatus.BAD_REQUEST, "메시지는 1~2000자로 입력해 주세요.");
                 }
 
+                moderation.requireTradingAllowed(me.getId());
                 ChatMessage saved = messageRepository.save(
                                 new ChatMessage(room, me, content));
 
