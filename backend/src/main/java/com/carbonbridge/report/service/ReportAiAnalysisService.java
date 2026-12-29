@@ -5,6 +5,7 @@ import com.carbonbridge.report.ai.AiReviewClient;
 import com.carbonbridge.report.ai.dto.ReportAiAnalysisRequested;
 import com.carbonbridge.report.ai.dto.AiPredictionRequest;
 import com.carbonbridge.report.ai.dto.AiPredictionResponse;
+import com.carbonbridge.report.ai.dto.OllamaEvidence;
 import com.carbonbridge.report.entity.Report;
 import com.carbonbridge.report.entity.ReportAiAnalysis;
 import com.carbonbridge.report.entity.ReportAiAnalysis.Label;
@@ -15,14 +16,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
-
+import com.carbonbridge.report.service.AutomaticReportResolutionService;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -34,6 +39,8 @@ public class ReportAiAnalysisService {
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transactions;
     private final boolean enabled;
+    private final boolean ollamaEnabled;
+    private final AutomaticReportResolutionService automaticResolution;
 
     public ReportAiAnalysisService(
             ReportAiAnalysisRepository analyses,
@@ -41,13 +48,78 @@ public class ReportAiAnalysisService {
             AiReviewClient client,
             ApplicationEventPublisher events,
             PlatformTransactionManager transactionManager,
-            @Value("${ai.review.enabled}") boolean enabled) {
+            @Value("${ai.review.enabled}") boolean enabled,
+            @Value("${ai.review.ollama-enabled:false}") boolean ollamaEnabled,
+            AutomaticReportResolutionService automaticResolution
+            ) {
         this.analyses = analyses;
         this.messages = messages;
         this.client = client;
         this.events = events;
         this.transactions = new TransactionTemplate(transactionManager);
         this.enabled = enabled;
+        this.ollamaEnabled = enabled && ollamaEnabled;
+        this.automaticResolution = automaticResolution;
+    }
+
+    public OllamaEvidence evidenceFor(Long roomId, Long targetMessageId, Long reportedId) {
+        List<OllamaEvidence.Message> snapshot = messages.findByRoom_IdOrderByIdAsc(roomId).stream()
+                .map(message -> new OllamaEvidence.Message(
+                        message.getId(), message.getSenderCompany().getId(), message.getContent()))
+                .toList();
+        return new OllamaEvidence(snapshot, targetMessageId, reportedId);
+    }
+
+    public boolean usesOllama() {
+        return ollamaEnabled;
+    }
+
+    public boolean requiresTarget(OllamaEvidence evidence) {
+        try {
+            return client.context(evidence).requiresTarget();
+        } catch (RuntimeException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "대화 분석 범위를 확인할 수 없습니다.", exception);
+        }
+    }
+
+    public void requestOllamaAnalysis(Report report, OllamaEvidence evidence) {
+        analyses.save(new ReportAiAnalysis(report));
+        events.publishEvent(new OllamaAnalysisRequested(report.getId(), evidence));
+    }
+
+    public record OllamaAnalysisRequested(Long reportId, OllamaEvidence evidence) {}
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void investigate(OllamaAnalysisRequested event) {
+        try {
+            OllamaEvidence.Verdict verdict = client.investigate(event.evidence());
+            Set<Long> reportedMessageIds = event.evidence().messages().stream()
+                    .filter(message -> event.evidence().reportedId().equals(message.sender()))
+                    .map(OllamaEvidence.Message::id)
+                    .collect(Collectors.toSet());
+            List<ReportAiAnalysis.OllamaFinding> findings = verdict.findings().stream()
+                    .map(finding -> new ReportAiAnalysis.OllamaFinding(finding.type(), finding.evidenceMessageIds()))
+                    .toList();
+            boolean valid = findings.stream()
+                    .allMatch(finding -> reportedMessageIds.containsAll(finding.evidenceMessageIds()));
+            updatePendingAnalysis(event.reportId(), analysis ->
+                    analysis.completeOllama(verdict.model(),
+                            valid ? verdict.verdict() : "UNCERTAIN",
+                            valid ? findings : List.of()));
+        } catch (RuntimeException exception) {
+            log.warn("Ollama analysis failed for report {} ({})",
+                    event.reportId(), exception.getClass().getSimpleName());
+            updatePendingAnalysis(event.reportId(), ReportAiAnalysis::markFailed);
+            return;
+        }
+
+        try {
+            automaticResolution.process(event.reportId());
+        } catch (RuntimeException exception) {
+            log.warn("Automatic resolution failed for report {}", event.reportId(), exception);
+        }
     }
 
     public void requestAnalysis(Report report) {

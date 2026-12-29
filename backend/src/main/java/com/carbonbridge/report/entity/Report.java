@@ -72,6 +72,9 @@ public class Report {
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "target_message_id")
+    private Long targetMessageId;
+
     protected Report() {
     }
 
@@ -80,12 +83,15 @@ public class Report {
             Company reporterCompany,
             Company reportedCompany,
             Reason reason,
-            String description) {
+            String description,
+            Long targetMessageId
+            ) {
         this.room = room;
         this.reporterCompany = reporterCompany;
         this.reportedCompany = reportedCompany;
         this.reason = reason;
         this.description = description;
+        this.targetMessageId = targetMessageId;
         this.status = Status.PENDING;
     }
 
@@ -98,6 +104,7 @@ public class Report {
         status = Status.REVIEWING;
     }
 
+    //관리자용 처리
     public void resolve(Decision decision, String note) {
         if (status != Status.REVIEWING) {
             throw new IllegalStateException("검토 중인 신고만 처리할 수 있습니다.");
@@ -107,4 +114,16 @@ public class Report {
         this.resolvedAt = LocalDateTime.now();
         this.status = Status.RESOLVED;
     }
+
+    //자동 처리
+    public void resolveAutomatically(Decision decision, String note) {
+    if (status != Status.PENDING) {
+        throw new IllegalStateException("검토 대기 신고만 자동 처리할 수 있습니다.");
+    }
+
+    this.decision = decision;
+    this.resolutionNote = note;
+    this.resolvedAt = LocalDateTime.now();
+    this.status = Status.RESOLVED;
+}
 }

@@ -5,21 +5,27 @@ import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
 import com.carbonbridge.negotiation.repository.NegotiationRoomRepository;
+import com.carbonbridge.report.ai.dto.OllamaEvidence;
 import com.carbonbridge.report.dto.CreateReportRequest;
+import com.carbonbridge.report.dto.ReportAiAnalysisResponse;
 import com.carbonbridge.report.dto.ReportResponse;
 import com.carbonbridge.report.dto.ResolveReportRequest;
 import com.carbonbridge.report.entity.Report;
+import com.carbonbridge.report.repository.ReportAiAnalysisRepository;
 import com.carbonbridge.report.repository.ReportRepository;
+import com.carbonbridge.report.service.ModerationPolicy.Decision;
+import com.carbonbridge.report.service.ModerationPolicy.ViolationType;
 import com.carbonbridge.user.entity.User;
 import com.carbonbridge.user.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import com.carbonbridge.report.dto.ReportAiAnalysisResponse;
-import com.carbonbridge.report.repository.ReportAiAnalysisRepository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class ReportService {
@@ -30,6 +36,7 @@ public class ReportService {
     private final ChatMessageRepository messages;
     private final ReportAiAnalysisService aiAnalysisService;
     private final ReportAiAnalysisRepository aiAnalyses;
+    private final ModerationConfirmationService confirmations;
 
     public ReportService(
             ReportRepository reports,
@@ -38,7 +45,8 @@ public class ReportService {
             UserRepository users,
             ChatMessageRepository messages,
             ReportAiAnalysisService aiAnalysisService,
-            ReportAiAnalysisRepository aiAnalyses) {
+            ReportAiAnalysisRepository aiAnalyses,
+            ModerationConfirmationService confirmations) {
         this.reports = reports;
         this.rooms = rooms;
         this.companies = companies;
@@ -46,6 +54,7 @@ public class ReportService {
         this.messages = messages;
         this.aiAnalysisService = aiAnalysisService;
         this.aiAnalyses = aiAnalyses;
+        this.confirmations = confirmations;
     }
 
     @Transactional
@@ -56,26 +65,59 @@ public class ReportService {
         NegotiationRoom room = rooms.findById(roomId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        Long reporterId = reporter.getId();
-        Company target;
+        Company target = counterparty(room, reporter.getId());
 
-        if (room.getRequesterCompany().getId().equals(reporterId)) {
-            target = room.getRecipientCompany();
-        } else if (room.getRecipientCompany().getId().equals(reporterId)) {
-            target = room.getRequesterCompany();
-        } else {
-            // 다른 회사가 협의방 번호만 알아내어 신고하는 것을 막는다.
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        Long targetMessageId = request.targetMessageId();
+
+        if (targetMessageId != null
+                && messages.findByIdAndRoom_IdAndSenderCompany_Id(
+                        targetMessageId, room.getId(), target.getId()).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "이 협의방에서 상대 기업이 보낸 메시지를 선택해 주세요.");
+        }
+
+        OllamaEvidence evidence = null;
+        if (aiAnalysisService.usesOllama()) {
+            evidence = aiAnalysisService.evidenceFor(roomId, targetMessageId, target.getId());
+            if (targetMessageId == null && aiAnalysisService.requiresTarget(evidence)) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "대화가 4,000토큰을 넘습니다. 문제 메시지를 선택해 주세요.");
+            }
         }
 
         Report report = reports.save(new Report(
-                room,
-                reporter,
-                target,
-                request.reason(),
-                request.description().trim()));
-        aiAnalysisService.requestAnalysis(report);
+                room, reporter, target, request.reason(),
+                request.description().trim(), targetMessageId));
+        if (evidence == null) {
+            aiAnalysisService.requestAnalysis(report);
+        } else {
+            aiAnalysisService.requestOllamaAnalysis(report, evidence);
+        }
         return report.getId();
+    }
+
+    public record ContextRequirement(boolean requiresTarget) {}
+
+    @Transactional(readOnly = true)
+    public ContextRequirement contextRequirement(String loginId, Long roomId) {
+        Company reporter = companies.findByUser_LoginId(loginId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        NegotiationRoom room = rooms.findById(roomId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Company target = counterparty(room, reporter.getId());
+        return new ContextRequirement(aiAnalysisService.usesOllama()
+                && aiAnalysisService.requiresTarget(
+                        aiAnalysisService.evidenceFor(roomId, null, target.getId())));
+    }
+
+    private Company counterparty(NegotiationRoom room, Long companyId) {
+        if (room.getRequesterCompany().getId().equals(companyId)) {
+            return room.getRecipientCompany();
+        }
+        if (room.getRecipientCompany().getId().equals(companyId)) {
+            return room.getRequesterCompany();
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
     @Transactional(readOnly = true)
@@ -134,6 +176,33 @@ public class ReportService {
         // SUSPENDED일 때 아래 6단계의 계정 상태 및 제재 이력을
         // 같은 트랜잭션에서 저장해야 한다.
         return response(report);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Optional<Decision> confirmIncident(
+            String adminLoginId,
+            Long reportId,
+            Set<ViolationType> confirmedTypes
+    ) {
+        User reviewer = admin(adminLoginId);
+        Report report = lockedReport(reportId);
+
+        if (report.getStatus() != Report.Status.REVIEWING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "검토 중인 신고만 위반을 확정할 수 있습니다.");
+        }
+
+        if (!report.getReviewer().getId().equals(reviewer.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "검토를 시작한 관리자만 위반을 확정할 수 있습니다.");
+        }
+
+        if (confirmedTypes.stream().anyMatch(type -> type.points() <= 0)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "점수를 부과할 수 있는 위반 유형을 선택해 주세요.");
+        }
+
+        return confirmations.recordConfirmedIncident(reportId, confirmedTypes);
     }
 
     private ReportResponse response(Report report) {
