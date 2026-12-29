@@ -3,6 +3,7 @@ dist/
 *.tsbuildinfo
 .env.local
 .env
+/docs/moderation/
 .gradle/
 build/
 
