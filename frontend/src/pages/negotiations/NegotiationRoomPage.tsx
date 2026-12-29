@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
@@ -8,6 +8,7 @@ import { Dialog, DialogActions } from '../../components/ui/Dialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useChatMessages, useChatRoom } from '../../features/chat/chatQueries';
 import { useChatSocket } from '../../features/chat/useChatSocket';
+import { useMyModerationRestrictions } from '../../features/moderation/moderationQueries';
 import {
   useMarkRoomMessagesRead,
   useMarkNotificationRead,
@@ -21,9 +22,17 @@ import { useNegotiationEvents } from '../../features/negotiations/useNegotiation
 import { ChatPanel } from './component/ChatPanel';
 import { TermsConfirmDialog, TermsList } from './component/TermsConfirmDialog';
 import { TermsPanel } from './component/TermsPanel';
-import { submitReport } from '../../features/reports/reportApi';
+import { getReportContextRequirement, submitReport } from '../../features/reports/reportApi';
+import { violationText } from '../../features/reports/reportLabels';
 import { ReportModal } from './component/ReportModal';
+import { ModerationAppealDialog } from './component/ModerationAppealDialog';
 import styles from './NegotiationRoomPage.module.css';
+
+const appealDecisionLabels = {
+  UPHELD: '판정 유지',
+  CHANGED: '판정 변경',
+  OVERTURNED: '판정 취소',
+} as const;
 
 export function NegotiationRoomPage() {
   const navigate = useNavigate();
@@ -32,6 +41,11 @@ export function NegotiationRoomPage() {
   const roomId = Number(id);
   const validId = Number.isSafeInteger(roomId) && roomId > 0;
   const roomQuery = useChatRoom(roomId);
+  const restrictions = useMyModerationRestrictions(roomQuery.data?.myCompanyId);
+  const activeRestriction = (restrictions.data ?? [])
+    .filter((item) => item.active)
+    .sort((a, b) => Date.parse(b.endsAt) - Date.parse(a.endsAt))[0];
+  const tradingRestricted = activeRestriction !== undefined;
   const messagesQuery = useChatMessages(roomId, !!roomQuery.data);
   const unreadQuery = useUnreadNotifications(!!roomQuery.data);
   const markRoomRead = useMarkRoomMessagesRead();
@@ -53,6 +67,21 @@ export function NegotiationRoomPage() {
   const [consentError, setConsentError] = useState('');
   const [confirmingConsent, setConfirmingConsent] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [appealRestrictionId, setAppealRestrictionId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (tradingRestricted) {
+      setConfirmTerms(null);
+      setConfirmingConsent(false);
+    }
+  }, [tradingRestricted]);
+
+  const reportContext = useQuery({
+    queryKey: ['report-context', roomId, messagesQuery.data?.at(-1)?.id],
+    queryFn: () => getReportContextRequirement(roomId),
+    enabled: reportModalOpen,
+    retry: false,
+  });
   const reportMutation = useMutation({
     mutationFn: (request: Parameters<typeof submitReport>[1]) => submitReport(roomId, request),
   });
@@ -238,6 +267,8 @@ export function NegotiationRoomPage() {
   ]);
 
   function submitTerms() {
+    if (tradingRestricted) return;
+
     const parsedQuantity = Number(quantity);
 
     if (
@@ -258,7 +289,7 @@ export function NegotiationRoomPage() {
   }
 
   function confirmProposal() {
-    if (!confirmTerms) return;
+    if (tradingRestricted || !confirmTerms) return;
 
     submitProposal.mutate(
       {
@@ -281,7 +312,7 @@ export function NegotiationRoomPage() {
   }
 
   function consentToTerms() {
-    if (!myLatest || !theirLatest || !consentQuery.data?.termsMatch) return;
+    if (tradingRestricted || !myLatest || !theirLatest || !consentQuery.data?.termsMatch) return;
     setConsentError('');
     giveConsent.mutate(
       { ownProposalId: myLatest.id, otherProposalId: theirLatest.id },
@@ -328,6 +359,8 @@ export function NegotiationRoomPage() {
   const consent = consentQuery.data;
 
   function openConsent() {
+    if (tradingRestricted) return;
+
     setConsentError('');
     setConfirmingConsent(true);
   }
@@ -380,16 +413,89 @@ export function NegotiationRoomPage() {
         </Button>
       </header>
 
+      {activeRestriction && (
+        <section className={`u-box ${styles.restrictionNotice}`} aria-label="이용 제한 안내" role="status">
+          <strong>채팅 및 거래 기능 이용 제한</strong>
+          <p>
+            위반 유형 {violationText[activeRestriction.violationType] ?? activeRestriction.violationType}
+            {' · '}부과 점수 {activeRestriction.points}점
+          </p>
+          <p>
+            제한 종료{' '}
+            {new Date(activeRestriction.endsAt).toLocaleString('ko-KR', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            })}
+          </p>
+        </section>
+      )}
+
+      {!!restrictions.data?.length && (
+        <details className={`u-box ${styles.restrictionNotice}`}>
+          <summary>제재 내역</summary>
+          <ul className={styles.restrictionHistory}>
+            {restrictions.data.map((restriction) => {
+              const { appeal } = restriction;
+              const restrictionStatus = restriction.active
+                ? '제한 중'
+                : restriction.revokedAt ? '제한 해제' : '제한 종료';
+
+              return (
+                <li key={restriction.id}>
+                  <div>
+                    <p>
+                      {violationText[restriction.violationType] ?? restriction.violationType}
+                      {' · '}{restriction.points}점
+                      {' · '}{restrictionStatus}
+                    </p>
+                    {appeal && <p>이의제기 접수 번호 {appeal.id}</p>}
+                    {appeal?.status === 'PENDING' && <p>재심 검토 대기</p>}
+                    {appeal?.status === 'RESOLVED' && (
+                      <>
+                        <p>
+                          <strong>
+                            {appeal.decision ? appealDecisionLabels[appeal.decision] : '재심 처리 완료'}
+                          </strong>
+                        </p>
+                        {appeal.reviewNote && <p className={styles.reviewNote}>{appeal.reviewNote}</p>}
+                        {appeal.reviewedAt && (
+                          <p>
+                            {new Date(appeal.reviewedAt).toLocaleString('ko-KR', {
+                              dateStyle: 'medium',
+                              timeStyle: 'short',
+                            })} 처리
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  {!appeal && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setAppealRestrictionId(restriction.id)}
+                    >
+                      이의제기
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
+
       <div className={styles.room}>
         <ChatPanel
           key={`chat-${roomId}`}
           messages={messagesQuery.data ?? []}
           proposals={proposals}
           consent={consent}
-          proposalAction={theirProposalAction()}
+          proposalAction={tradingRestricted ? undefined : theirProposalAction()}
           myCompanyId={room.myCompanyId}
           otherCompany={counterpartyCompanyName}
           closed={status !== 'ACTIVE' && status !== 'AGREED'}
+          tradingRestricted={tradingRestricted}
           connected={connected}
           connectionError={connectionError}
           messagesError={messagesQuery.isError}
@@ -398,6 +504,7 @@ export function NegotiationRoomPage() {
         <TermsPanel
           key={`terms-${roomId}`}
           status={status}
+          tradingRestricted={tradingRestricted}
           otherCompany={counterpartyCompanyName}
           mine={myLatest}
           theirs={theirLatest}
@@ -421,20 +528,45 @@ export function NegotiationRoomPage() {
         />
       </div>
 
+      {appealRestrictionId !== null && (
+        <ModerationAppealDialog
+          key={appealRestrictionId}
+          restrictionId={appealRestrictionId}
+          onClose={() => setAppealRestrictionId(null)}
+          onSubmitted={(appealId) => {
+            setAppealRestrictionId(null);
+            setToast(`이의제기가 접수됐습니다. 접수 번호 ${appealId}`);
+            void restrictions.refetch();
+          }}
+        />
+      )}
+
       {reportModalOpen && (
         <ReportModal
           targetCompanyName={counterpartyCompanyName}
+          requiresTarget={reportContext.data?.requiresTarget ?? false}
+          checkingContext={reportContext.isFetching}
+          contextError={reportContext.isError}
+          onRetryContext={() => { void reportContext.refetch(); }}
+          targetMessages={(messagesQuery.data ?? []).filter(
+            (message) => message.senderCompanyId !== room.myCompanyId,
+          )}
           pending={reportMutation.isPending}
           onClose={() => setReportModalOpen(false)}
           onSubmit={async (request) => {
-            await reportMutation.mutateAsync(request);
+            try {
+              await reportMutation.mutateAsync(request);
+            } catch (error) {
+              void reportContext.refetch();
+              throw error;
+            }
             setReportModalOpen(false);
             setToast('신고가 접수되었습니다. 운영자가 내용을 검토합니다.');
           }}
         />
       )}
 
-      {confirmTerms && (
+      {!tradingRestricted && confirmTerms && (
         <TermsConfirmDialog
           title="이 조건으로 제안할까요?"
           confirmLabel="제안 보내기"
@@ -450,7 +582,7 @@ export function NegotiationRoomPage() {
         />
       )}
 
-      {confirmingConsent && myLatest && (
+      {!tradingRestricted && confirmingConsent && myLatest && (
         <TermsConfirmDialog
           title="이 조건에 동의할까요?"
           confirmLabel="동의하기"
