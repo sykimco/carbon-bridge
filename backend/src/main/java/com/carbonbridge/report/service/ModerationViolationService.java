@@ -51,6 +51,10 @@ public class ModerationViolationService {
                         .thenComparing(ViolationType::name))
                 .orElseThrow(() -> new IllegalArgumentException("확정된 위반이 필요합니다."));
 
+        if (highestViolation.points() == 0) {
+            return Optional.empty();
+        }
+
         companies.findByIdForModerationUpdate(companyId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "기업을 찾을 수 없습니다."));
@@ -61,7 +65,7 @@ public class ModerationViolationService {
 
         LocalDateTime now = LocalDateTime.now(Clock.systemUTC())
                 .truncatedTo(ChronoUnit.MICROS);
-        long total = points.sumValidPoints(companyId, now.minusDays(90), now);
+        long total = points.sumValidPoints(companyId, ModerationPolicy.pointsCutoff(now), now);
         Decision decision = policy.decide(Math.toIntExact(total), confirmedViolations);
 
         ModerationViolationPoint savedPoint = points.save(new ModerationViolationPoint(

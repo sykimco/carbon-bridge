@@ -15,16 +15,16 @@ class ModerationPolicyTest {
 
     @Test
     void restrictsNegotiationFor24HoursAt40Points() {
-        var decision = policy.decide(35, Set.of(REPEATED_MESSAGES));
+        var decision = policy.decide(30, Set.of(ADVERTISING_SPAM));
 
-        assertEquals(5, decision.incidentPoints());
+        assertEquals(10, decision.incidentPoints());
         assertEquals(NEGOTIATION, decision.restriction());
         assertEquals(Duration.ofHours(24), decision.duration());
     }
 
     @Test
     void onlyAddsHighestPointsForOneIncident() {
-        var decision = policy.decide(0, Set.of(REPEATED_MESSAGES, INSULT));
+        var decision = policy.decide(0, Set.of(ADVERTISING_SPAM, INSULT));
 
         assertEquals(20, decision.incidentPoints());
         assertEquals(NONE, decision.restriction());
@@ -48,9 +48,10 @@ class ModerationPolicyTest {
     }
 
     @Test
-    void initiallyAllowsAutomaticConfirmationOnlyForRepeatedMessages() {
-        assertTrue(policy.isAutomaticConfirmationEnabled(REPEATED_MESSAGES));
-        assertFalse(policy.isAutomaticConfirmationEnabled(TRADE_FRAUD));
-        assertFalse(policy.isAutomaticConfirmationEnabled(INSULT));
+    void repeatedMessagesDoNotAddPointsOrTriggerRestrictions() {
+        var decision = policy.decide(40, Set.of(REPEATED_MESSAGES));
+
+        assertEquals(0, decision.incidentPoints());
+        assertEquals(NONE, decision.restriction());
     }
 }
