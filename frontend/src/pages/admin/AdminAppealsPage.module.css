@@ -1,0 +1,29 @@
+.form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions label {
+  display: flex;
+  gap: 6px;
+}
+
+.reason {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

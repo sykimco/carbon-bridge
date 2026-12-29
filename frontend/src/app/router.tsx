@@ -15,6 +15,7 @@ import { AdminNoticeDetailPage } from '../pages/admin/AdminNoticeDetailPage';
 import { AdminNoticeFormPage } from '../pages/admin/AdminNoticeFormPage';
 import { AdminNoticesPage } from '../pages/admin/AdminNoticesPage';
 import { AdminReportDetailPage } from '../pages/admin/AdminReportDetailPage';
+import { AdminAppealsPage } from '../pages/admin/AdminAppealsPage';
 import { AdminReportsPage } from '../pages/admin/AdminReportsPage';
 import AuthPage from '../pages/auth/AuthPage';
 import { CompanyPage } from '../pages/company/CompanyPage';
@@ -111,6 +112,7 @@ export const router = createBrowserRouter([
               { path: 'notices/:id/edit', element: <AdminNoticeFormPage /> },
               { path: 'reports', element: <AdminReportsPage /> },
               { path: 'reports/:id', element: <AdminReportDetailPage /> },
+              { path: 'moderation/appeals', element: <AdminAppealsPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },
