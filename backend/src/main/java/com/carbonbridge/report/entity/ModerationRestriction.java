@@ -2,11 +2,13 @@ package com.carbonbridge.report.entity;
 
 import com.carbonbridge.report.service.ModerationPolicy.Restriction;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
 //기업 이용제한정보
 @Entity
+@Getter
 @Table(name = "moderation_restrictions")
 public class ModerationRestriction {
 
@@ -43,6 +45,15 @@ public class ModerationRestriction {
         this.violationPoint = violationPoint;
         this.restrictionType = restrictionType;
         this.startsAt = startsAt;
+        this.endsAt = endsAt;
+    }
+
+    public void revoke(LocalDateTime now) {
+        revokedAt = now;
+    }
+
+    public void adjustTo(Restriction type, LocalDateTime endsAt) {
+        restrictionType = type;
         this.endsAt = endsAt;
     }
 }

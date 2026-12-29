@@ -2,10 +2,12 @@ package com.carbonbridge.report.entity;
 
 import com.carbonbridge.report.service.ModerationPolicy.ViolationType;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
 @Entity
+@Getter
 @Table(name = "moderation_violation_points")
 public class ModerationViolationPoint {
 
@@ -50,5 +52,20 @@ public class ModerationViolationPoint {
         this.violationType = violationType;
         this.points = points;
         this.confirmedAt = confirmedAt;
+    }
+
+    public void voidAt(LocalDateTime now) {
+        if (voidedAt == null) {
+            voidedAt = now;
+        }
+    }
+
+    public void correctTo(ViolationType correctedType) {
+        if (voidedAt != null || correctedType.points() <= 0) {
+            throw new IllegalArgumentException("정정할 수 없는 위반 점수입니다.");
+        }
+
+        violationType = correctedType;
+        points = correctedType.points();
     }
 }
