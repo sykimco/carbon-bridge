@@ -79,7 +79,7 @@ public class ReportAiAnalysisService {
 
     public record OllamaAnalysisRequested(Long reportId, OllamaEvidence evidence) {}
 
-    @Async
+    @Async("aiReviewExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void investigate(OllamaAnalysisRequested event) {
         try {
@@ -135,7 +135,7 @@ public class ReportAiAnalysisService {
                 new AiPredictionRequest(reporterId, reportedId, snapshot)));
     }
 
-    @Async
+    @Async("aiReviewExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void analyze(ReportAiAnalysisRequested event) {
         Long reportId = event.reportId();
