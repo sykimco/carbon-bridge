@@ -1,29 +1,28 @@
-.form {
-  display: grid;
-  gap: 12px;
+.list {
   min-width: 0;
-  margin: 0;
+}
+.table tbody .current,
+.table tbody .current:hover {
+  background: var(--color-accent-soft);
+}
+.table button {
   padding: 0;
   border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
 }
-
-.form legend {
-  margin-bottom: 8px;
+.table .violation {
+  color: var(--color-buy);
   font-weight: 600;
 }
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.actions label {
-  display: flex;
-  gap: 6px;
-}
-
-.reason {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+@media (max-width: 680px) {
+  /* 처음 판정과 접수일은 아래 상세에도 있어 목록에서는 뺀다. */
+  .table tr > :nth-child(n + 3) {
+    display: none;
+  }
+  .table tr > :first-child {
+    padding-left: 16px;
+  }
 }

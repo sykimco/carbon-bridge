@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { ReportViolationType } from '../reports/reportApi';
 
-type CorrectedViolationType = Exclude<ReportViolationType, 'REPEATED_MESSAGES'>;
+export type CorrectedViolationType = Exclude<ReportViolationType, 'REPEATED_MESSAGES'>;
 
 export interface AdminAppeal {
   id: number;
@@ -16,6 +16,11 @@ export interface AdminAppeal {
   violationType: ReportViolationType;
   points: number;
   endsAt: string;
+  restrictionType: 'NEGOTIATION' | 'TRADE_AND_CHAT';
+  /** 점수를 부과한 신고. 예전 점수에는 없다. */
+  reportId: number | null;
+  /** reportId가 있을 때만 뜻이 있다. */
+  judgedByAi: boolean;
 }
 
 export type AppealReviewRequest =
@@ -30,10 +35,9 @@ export async function getAdminAppeals(): Promise<AdminAppeal[]> {
 }
 
 export async function reviewAdminAppeal(id: number, request: AppealReviewRequest) {
-  const { data: csrf } = await axios.get<{ token: string; headerName: string }>(
-    '/api/auth/csrf',
-    { withCredentials: true },
-  );
+  const { data: csrf } = await axios.get<{ token: string; headerName: string }>('/api/auth/csrf', {
+    withCredentials: true,
+  });
   const { action, ...body } = request;
 
   await axios.post(`${basePath}/${id}/${action}`, body, {
