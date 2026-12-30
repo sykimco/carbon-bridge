@@ -1,0 +1,39 @@
+.list {
+  margin: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.list > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+}
+.list dt {
+  overflow-wrap: anywhere;
+}
+.list dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.list i {
+  /* 숫자가 들어갈 자리를 빼고 비율대로 그린다. */
+  width: calc((100% - 44px) * var(--ratio));
+  min-width: 6px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-sell);
+}
+.list .failed {
+  background: var(--color-buy);
+}
+@media (max-width: 680px) {
+  .list {
+    padding-inline: 16px;
+  }
+}

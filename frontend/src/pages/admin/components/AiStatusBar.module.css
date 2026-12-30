@@ -1,0 +1,39 @@
+.bar {
+  min-height: 50px;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 28px;
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+}
+.bar strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.bar b {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.ready {
+  color: var(--color-match);
+}
+.down {
+  color: var(--color-buy);
+}
+.off {
+  color: var(--color-muted);
+}
+@media (max-width: 680px) {
+  .bar {
+    padding-inline: 16px;
+    column-gap: 18px;
+  }
+  .bar strong {
+    width: 100%;
+  }
+}

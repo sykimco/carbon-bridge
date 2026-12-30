@@ -19,7 +19,6 @@ export const adminNavigation: NavItem[] = [
   { path: '/admin/companies', label: '기업 관리' },
   { path: '/admin/listings', label: '게시물 관리' },
   { path: '/admin/reports', label: '신고 관리' },
-  { path: '/admin/moderation/appeals', label: '이의제기 관리' },
   { path: '/admin/inquiries', label: '문의 관리' },
   { path: '/admin/notices', label: '공지 관리' },
 ];
