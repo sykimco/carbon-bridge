@@ -43,6 +43,7 @@ public class ModerationViolationService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Optional<Decision> recordConfirmedViolation(
             Long companyId,
+            Long reportId,
             String caseKey,
             Set<ViolationType> confirmedViolations
     ) {
@@ -69,7 +70,7 @@ public class ModerationViolationService {
         Decision decision = policy.decide(Math.toIntExact(total), confirmedViolations);
 
         ModerationViolationPoint savedPoint = points.save(new ModerationViolationPoint(
-        companyId, caseKey, highestViolation, decision.incidentPoints(), now));
+        companyId, reportId, caseKey, highestViolation, decision.incidentPoints(), now));
 
         if (decision.restriction() != Restriction.NONE) {
             restrictions.save(new ModerationRestriction(

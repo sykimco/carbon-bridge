@@ -16,8 +16,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -72,15 +70,6 @@ public class ReportAiAnalysisService {
 
     public boolean usesOllama() {
         return ollamaEnabled;
-    }
-
-    public boolean requiresTarget(OllamaEvidence evidence) {
-        try {
-            return client.context(evidence).requiresTarget();
-        } catch (RuntimeException exception) {
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE, "대화 분석 범위를 확인할 수 없습니다.", exception);
-        }
     }
 
     public void requestOllamaAnalysis(Report report, OllamaEvidence evidence) {

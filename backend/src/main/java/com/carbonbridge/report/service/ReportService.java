@@ -5,12 +5,14 @@ import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.negotiation.entity.NegotiationRoom;
 import com.carbonbridge.negotiation.repository.NegotiationRoomRepository;
-import com.carbonbridge.report.ai.dto.OllamaEvidence;
 import com.carbonbridge.report.dto.CreateReportRequest;
 import com.carbonbridge.report.dto.ReportAiAnalysisResponse;
+import com.carbonbridge.report.dto.ReportPenalty;
 import com.carbonbridge.report.dto.ReportResponse;
 import com.carbonbridge.report.dto.ResolveReportRequest;
 import com.carbonbridge.report.entity.Report;
+import com.carbonbridge.report.entity.ReportAiAnalysis;
+import com.carbonbridge.report.repository.ModerationViolationPointRepository;
 import com.carbonbridge.report.repository.ReportAiAnalysisRepository;
 import com.carbonbridge.report.repository.ReportRepository;
 import com.carbonbridge.report.service.ModerationPolicy.Decision;
@@ -24,8 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class ReportService {
@@ -37,6 +41,7 @@ public class ReportService {
     private final ReportAiAnalysisService aiAnalysisService;
     private final ReportAiAnalysisRepository aiAnalyses;
     private final ModerationConfirmationService confirmations;
+    private final ModerationViolationPointRepository points;
 
     public ReportService(
             ReportRepository reports,
@@ -46,7 +51,8 @@ public class ReportService {
             ChatMessageRepository messages,
             ReportAiAnalysisService aiAnalysisService,
             ReportAiAnalysisRepository aiAnalyses,
-            ModerationConfirmationService confirmations) {
+            ModerationConfirmationService confirmations,
+            ModerationViolationPointRepository points) {
         this.reports = reports;
         this.rooms = rooms;
         this.companies = companies;
@@ -55,6 +61,7 @@ public class ReportService {
         this.aiAnalysisService = aiAnalysisService;
         this.aiAnalyses = aiAnalyses;
         this.confirmations = confirmations;
+        this.points = points;
     }
 
     @Transactional
@@ -76,38 +83,18 @@ public class ReportService {
                     HttpStatus.BAD_REQUEST, "이 협의방에서 상대 기업이 보낸 메시지를 선택해 주세요.");
         }
 
-        OllamaEvidence evidence = null;
-        if (aiAnalysisService.usesOllama()) {
-            evidence = aiAnalysisService.evidenceFor(roomId, targetMessageId, target.getId());
-            if (targetMessageId == null && aiAnalysisService.requiresTarget(evidence)) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT, "대화가 4,000토큰을 넘습니다. 문제 메시지를 선택해 주세요.");
-            }
-        }
-
         Report report = reports.save(new Report(
                 room, reporter, target, request.reason(),
                 request.description().trim(), targetMessageId));
-        if (evidence == null) {
-            aiAnalysisService.requestAnalysis(report);
+        // 조사는 커밋 뒤에 시작한다. AI 서버 상태와 관계없이 신고는 저장된다.
+        if (aiAnalysisService.usesOllama()) {
+            aiAnalysisService.requestOllamaAnalysis(
+                    report,
+                    aiAnalysisService.evidenceFor(roomId, targetMessageId, target.getId()));
         } else {
-            aiAnalysisService.requestOllamaAnalysis(report, evidence);
+            aiAnalysisService.requestAnalysis(report);
         }
         return report.getId();
-    }
-
-    public record ContextRequirement(boolean requiresTarget) {}
-
-    @Transactional(readOnly = true)
-    public ContextRequirement contextRequirement(String loginId, Long roomId) {
-        Company reporter = companies.findByUser_LoginId(loginId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        NegotiationRoom room = rooms.findById(roomId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        Company target = counterparty(room, reporter.getId());
-        return new ContextRequirement(aiAnalysisService.usesOllama()
-                && aiAnalysisService.requiresTarget(
-                        aiAnalysisService.evidenceFor(roomId, null, target.getId())));
     }
 
     private Company counterparty(NegotiationRoom room, Long companyId) {
@@ -122,9 +109,21 @@ public class ReportService {
 
     @Transactional(readOnly = true)
     public List<ReportResponse> list() {
+        Map<Long, ReportAiAnalysisResponse> analysisByReport = aiAnalyses.findAllWithLabelScores()
+                .stream()
+                .collect(Collectors.toMap(
+                        ReportAiAnalysis::getReportId, ReportAiAnalysisResponse::from));
+        Map<Long, List<ReportPenalty>> penaltiesByReport = points.findAllReportPenalties()
+                .stream()
+                .collect(Collectors.groupingBy(ReportPenalty::reportId));
+
         return reports.findAllByOrderByCreatedAtDescIdDesc()
                 .stream()
-                .map(report -> ReportResponse.from(report, List.of(), null))
+                .map(report -> ReportResponse.from(
+                        report,
+                        penaltiesByReport.getOrDefault(report.getId(), List.of()),
+                        List.of(),
+                        analysisByReport.get(report.getId())))
                 .toList();
     }
 
@@ -212,6 +211,7 @@ public class ReportService {
 
         return ReportResponse.from(
                 report,
+                points.findReportPenalties(report.getId()),
                 messages.findByRoom_IdOrderByIdAsc(report.getRoom().getId()),
                 aiAnalysis);
     }

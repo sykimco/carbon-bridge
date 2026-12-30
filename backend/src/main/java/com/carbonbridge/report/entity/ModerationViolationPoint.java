@@ -18,6 +18,10 @@ public class ModerationViolationPoint {
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
+    /** 점수를 부과한 신고 */
+    @Column(name = "report_id")
+    private Long reportId;
+
     @Column(name = "case_key", nullable = false, length = 100)
     private String caseKey;
 
@@ -39,6 +43,7 @@ public class ModerationViolationPoint {
 
     public ModerationViolationPoint(
             Long companyId,
+            Long reportId,
             String caseKey,
             ViolationType violationType,
             int points,
@@ -48,6 +53,7 @@ public class ModerationViolationPoint {
             throw new IllegalArgumentException("위반 점수는 0보다 커야 합니다.");
         }
         this.companyId = companyId;
+        this.reportId = reportId;
         this.caseKey = caseKey;
         this.violationType = violationType;
         this.points = points;

@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Getter
 @Entity
@@ -75,6 +76,9 @@ public class Report {
     @Column(name = "target_message_id")
     private Long targetMessageId;
 
+    @Column(name = "ai_decision_canceled_at")
+    private LocalDateTime aiDecisionCanceledAt;
+
     protected Report() {
     }
 
@@ -99,9 +103,34 @@ public class Report {
         if (status != Status.PENDING) {
             throw new IllegalStateException("검토 대기 신고만 검토를 시작할 수 있습니다.");
         }
+        beginReview(admin, now());
+    }
+
+    /** 검토한 관리자 없이 처리된 신고는 AI 조사 결과로 자동 처리한 것이다. */
+    public boolean isResolvedByAi() {
+        return status == Status.RESOLVED && reviewer == null;
+    }
+
+    /** AI 판정을 지우고, 취소한 관리자가 이어서 검토한다. */
+    public void cancelAiDecision(User admin) {
+        if (!isResolvedByAi()) {
+            throw new IllegalStateException("AI가 처리한 신고만 판정을 취소할 수 있습니다.");
+        }
+        decision = null;
+        resolutionNote = null;
+        resolvedAt = null;
+        aiDecisionCanceledAt = now();
+        beginReview(admin, aiDecisionCanceledAt);
+    }
+
+    private void beginReview(User admin, LocalDateTime startedAt) {
         reviewer = admin;
-        reviewStartedAt = LocalDateTime.now();
+        reviewStartedAt = startedAt;
         status = Status.REVIEWING;
+    }
+
+    private static LocalDateTime now() {
+        return LocalDateTime.now(ZoneOffset.UTC);
     }
 
     //관리자용 처리
@@ -111,7 +140,7 @@ public class Report {
         }
         this.decision = decision;
         this.resolutionNote = note;
-        this.resolvedAt = LocalDateTime.now();
+        this.resolvedAt = now();
         this.status = Status.RESOLVED;
     }
 
@@ -123,7 +152,7 @@ public class Report {
 
     this.decision = decision;
     this.resolutionNote = note;
-    this.resolvedAt = LocalDateTime.now();
+    this.resolvedAt = now();
     this.status = Status.RESOLVED;
 }
 }

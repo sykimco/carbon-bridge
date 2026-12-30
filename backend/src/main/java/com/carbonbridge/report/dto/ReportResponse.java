@@ -19,6 +19,9 @@ public record ReportResponse(
         LocalDateTime reviewStartedAt,
         String resolutionMemo,
         LocalDateTime resolvedAt,
+        boolean resolvedByAi,
+        LocalDateTime aiDecisionCanceledAt,
+        List<ReportPenalty> penalties,
         List<Message> messages,
         ReportAiAnalysisResponse aiAnalysis) {
     public record Message(
@@ -37,6 +40,7 @@ public record ReportResponse(
 
     public static ReportResponse from(
             Report report,
+            List<ReportPenalty> penalties,
             List<ChatMessage> messages,
             ReportAiAnalysisResponse aiAnalysis) {
         return new ReportResponse(
@@ -52,6 +56,9 @@ public record ReportResponse(
                 report.getReviewStartedAt(),
                 report.getResolutionNote(),
                 report.getResolvedAt(),
+                report.isResolvedByAi(),
+                report.getAiDecisionCanceledAt(),
+                penalties,
                 messages.stream().map(Message::from).toList(),
                 aiAnalysis);
     }

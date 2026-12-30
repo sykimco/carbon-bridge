@@ -19,12 +19,6 @@ public class ReportController {
         this.reports = reports;
     }
 
-    @GetMapping("/context-requirement")
-    public ReportService.ContextRequirement contextRequirement(
-            Authentication authentication, @PathVariable Long roomId) {
-        return reports.contextRequirement(authentication.getName(), roomId);
-    }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Long create(

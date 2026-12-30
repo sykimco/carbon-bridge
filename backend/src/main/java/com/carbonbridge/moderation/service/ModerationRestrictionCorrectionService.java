@@ -2,6 +2,7 @@ package com.carbonbridge.moderation.service;
 
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.moderation.entity.ModerationAppeal.ChangeAudit;
+import com.carbonbridge.moderation.repository.ModerationAppealRepository;
 import com.carbonbridge.report.entity.ModerationRestriction;
 import com.carbonbridge.report.entity.ModerationViolationPoint;
 import com.carbonbridge.report.repository.ModerationRestrictionRepository;
@@ -28,29 +29,47 @@ public class ModerationRestrictionCorrectionService {
     private final CompanyRepository companies;
     private final ModerationRestrictionRepository restrictions;
     private final ModerationViolationPointRepository points;
+    private final ModerationAppealRepository appeals;
     private final ModerationPolicy policy = new ModerationPolicy();
 
     public ModerationRestrictionCorrectionService(
             CompanyRepository companies,
             ModerationRestrictionRepository restrictions,
-            ModerationViolationPointRepository points
+            ModerationViolationPointRepository points,
+            ModerationAppealRepository appeals
     ) {
         this.companies = companies;
         this.restrictions = restrictions;
         this.points = points;
+        this.appeals = appeals;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public LocalDateTime overturn(Long restrictionId) {
-        ModerationRestriction restriction = lockCompanyAndLoadRestriction(restrictionId);
-        ModerationViolationPoint canceledPoint = restriction.getViolationPoint();
-        Long companyId = canceledPoint.getCompanyId();
+        return voidPoint(lockCompanyAndLoadRestriction(restrictionId).getViolationPoint());
+    }
 
+    /** 신고 하나로 부과한 점수와 이용 제한을 모두 취소한다. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void overturnReport(Long reportId, Long companyId) {
+        lockCompany(companyId);
+        if (appeals.countByReportId(reportId) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "이의제기가 접수된 판정입니다. 이의제기에서 처리해 주세요.");
+        }
+        points.findByReportId(reportId).stream()
+                .filter(point -> point.getVoidedAt() == null)
+                .forEach(this::voidPoint);
+    }
+
+    private LocalDateTime voidPoint(ModerationViolationPoint canceledPoint) {
+        Long companyId = canceledPoint.getCompanyId();
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
         canceledPoint.voidAt(now);
 
         for (ModerationRestriction active : restrictions.findActiveRestrictions(companyId, now)) {
-            if (active.getId().equals(restrictionId) || losesCumulativeBasis(active, canceledPoint)) {
+            if (active.getViolationPoint().getId().equals(canceledPoint.getId())
+                    || losesCumulativeBasis(active, canceledPoint)) {
                 active.revoke(now);
             }
         }
@@ -98,12 +117,16 @@ public class ModerationRestrictionCorrectionService {
         Long companyId = restrictions.findOwningCompanyId(restrictionId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "제재를 찾을 수 없습니다."));
-        companies.findByIdForModerationUpdate(companyId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "기업을 찾을 수 없습니다."));
+        lockCompany(companyId);
         return restrictions.findById(restrictionId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "제재를 찾을 수 없습니다."));
+    }
+
+    private void lockCompany(Long companyId) {
+        companies.findByIdForModerationUpdate(companyId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "기업을 찾을 수 없습니다."));
     }
 
     private void recalculateChangedRestriction(

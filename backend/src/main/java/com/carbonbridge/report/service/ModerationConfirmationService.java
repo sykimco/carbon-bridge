@@ -82,6 +82,6 @@ public class ModerationConfirmationService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.CONFLICT, "근거를 하나의 사건에 연결할 수 없습니다."));
 
-        return violations.recordConfirmedViolation(companyId, caseKey, confirmedTypes);
+        return violations.recordConfirmedViolation(companyId, reportId, caseKey, confirmedTypes);
     }
 }

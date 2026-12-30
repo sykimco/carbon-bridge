@@ -9,6 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -122,7 +123,7 @@ public class ReportAiAnalysis {
 
         this.outcome = outcome;
         this.modelVersion = modelVersion;
-        this.analyzedAt = LocalDateTime.now();
+        this.analyzedAt = LocalDateTime.now(ZoneOffset.UTC);
         this.labelScores.putAll(scores);
         this.status = Status.READY;
     }
@@ -146,7 +147,7 @@ public class ReportAiAnalysis {
         this.outcome = result;
         this.ollamaResult = new OllamaResult(verdict, List.of(), findings);
         this.modelVersion = model;
-        this.analyzedAt = LocalDateTime.now();
+        this.analyzedAt = LocalDateTime.now(ZoneOffset.UTC);
         this.status = Status.READY;
     }
 

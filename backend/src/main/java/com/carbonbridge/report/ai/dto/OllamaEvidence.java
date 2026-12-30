@@ -12,8 +12,6 @@ public record OllamaEvidence(
 ) {
     public record Message(Long id, Long sender, String content) {}
 
-    public record Context(@JsonProperty("requires_target") boolean requiresTarget) {}
-
     public record Verdict(
             String model,
             String verdict,
