@@ -10,7 +10,6 @@ import {
   useResolveReport,
   useStartReportReview,
 } from "../../../features/reports/reportQueries";
-import { formatDate } from "../../support/supportFormat";
 import { useMutation } from "@tanstack/react-query";
 import {
   confirmReportIncident,
@@ -50,9 +49,15 @@ export function ReportDecisionPanel({ report }: { report: AdminReportDetail }) {
     });
   };
 
-  const findings = (report.aiAnalysis?.ollamaResult?.findings ?? []).filter(
-    (finding) => finding.type !== "REPEATED_MESSAGES",
-  );
+  // 점수를 취소한 사건에는 서버가 점수를 다시 부과하지 않는다.
+  const canConfirm =
+    report.status === "REVIEWING" &&
+    !report.penalties.some((penalty) => penalty.voidedAt);
+  const findings = canConfirm
+    ? (report.aiAnalysis?.ollamaResult?.findings ?? []).filter(
+        (finding) => finding.type !== "REPEATED_MESSAGES",
+      )
+    : [];
   const [confirmedTypes, setConfirmedTypes] = useState<ReportViolationType[]>(
     [],
   );
@@ -223,20 +228,6 @@ export function ReportDecisionPanel({ report }: { report: AdminReportDetail }) {
                   "위반을 확정하지 못했습니다.")
                 : "위반을 확정하지 못했습니다."}
             </p>
-          )}
-        </div>
-      )}
-
-      {report.status === "RESOLVED" && (
-        <div className={styles.result}>
-          <strong>
-            {report.decision
-              ? reportDecisionLabel[report.decision]
-              : "처리 완료"}
-          </strong>
-          <p>{report.resolutionMemo}</p>
-          {report.resolvedAt && (
-            <p className={detail.note}>{formatDate(report.resolvedAt)} 처리</p>
           )}
         </div>
       )}

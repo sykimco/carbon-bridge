@@ -19,15 +19,3 @@
   color: var(--color-accent);
   font-weight: 600;
 }
-.result {
-  margin-top: 8px;
-}
-.result strong {
-  font-size: 18px;
-  font-weight: 700;
-}
-.result p {
-  margin: 4px 0 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}

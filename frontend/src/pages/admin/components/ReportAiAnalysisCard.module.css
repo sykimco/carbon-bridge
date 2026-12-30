@@ -1,40 +1,16 @@
-.result {
-  margin: 14px 0 6px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
+.verdict {
+  margin: 8px 0 12px;
 }
-.result span {
+.verdict strong {
   display: block;
-  color: var(--color-muted);
-}
-.result strong {
-  display: block;
-  color: var(--color-buy);
   font-size: 20px;
   font-weight: 700;
   line-height: 1.4;
 }
-.ring {
-  width: 112px;
-  height: 112px;
-  flex-shrink: 0;
+.verdict span {
+  color: var(--color-muted);
 }
-.ring circle {
-  fill: none;
-  stroke: var(--color-border-subtle);
-  stroke-width: 10;
-}
-.ring .score {
-  stroke: var(--color-buy);
-  stroke-linecap: round;
-}
-.ring text {
-  fill: var(--color-text);
-  font-size: 21px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-.message {
-  margin: 6px 0 0;
+.facts {
+  margin-bottom: -10px;
+  border-top: 1px solid var(--color-border-subtle);
 }

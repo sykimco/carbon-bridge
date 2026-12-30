@@ -7,6 +7,9 @@
 .wideTitle tr > :first-child {
   width: 49%;
 }
+.evenTitle tr > * {
+  width: 20%;
+}
 .table tr > :last-child {
   text-align: right;
 }
