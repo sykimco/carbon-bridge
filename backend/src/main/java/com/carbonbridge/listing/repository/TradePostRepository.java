@@ -14,6 +14,8 @@ import java.util.Optional;
 public interface TradePostRepository extends JpaRepository<TradePost, Long> {
         long countByCompany_IdAndDeletedAtIsNull(Long companyId);
 
+
+        @EntityGraph(attributePaths = "company")
         List<TradePost> findByStatusAndVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
                         String status, String visibility);
 
