@@ -28,7 +28,20 @@ export interface ConfirmReportIncidentResult {
 
 export interface AdminReportDetail extends AdminReport {
   messages: ReportChatMessage[];
-  aiAnalysis: ReportAiAnalysis | null;
+}
+
+/** 신고를 처리하며 부과한 점수와 이용 제한 */
+export interface ReportPenalty {
+  violationType: ReportViolationType;
+  points: number;
+  restrictionType: "NEGOTIATION" | "TRADE_AND_CHAT" | null;
+  voidedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface AiStatus {
+  state: "OFF" | "READY" | "DOWN";
+  automaticResolution: boolean;
 }
 
 export interface ResolveReportRequest {
@@ -49,6 +62,11 @@ export interface AdminReport {
   reviewStartedAt: string | null;
   resolutionMemo: string | null;
   resolvedAt: string | null;
+  resolvedByAi: boolean;
+  /** 관리자가 AI 판정을 취소하고 다시 검토한 시각 */
+  aiDecisionCanceledAt: string | null;
+  penalties: ReportPenalty[];
+  aiAnalysis: ReportAiAnalysis | null;
 }
 
 export interface ReportChatMessage {
@@ -69,14 +87,6 @@ export interface ReportAiAnalysis {
   } | null;
   modelVersion: string | null;
   analyzedAt: string | null;
-}
-
-export async function getReportContextRequirement(roomId: number) {
-  const { data } = await axios.get<{ requiresTarget: boolean }>(
-    `/api/negotiations/${roomId}/reports/context-requirement`,
-    { withCredentials: true },
-  );
-  return data;
 }
 
 async function csrfHeaders() {
@@ -111,6 +121,22 @@ export async function getAdminReport(id: number): Promise<AdminReportDetail> {
   const { data } = await axios.get<AdminReportDetail>(
     `/api/admin/reports/${id}`,
     { withCredentials: true },
+  );
+  return data;
+}
+
+export async function getAiStatus(): Promise<AiStatus> {
+  const { data } = await axios.get<AiStatus>("/api/admin/reports/ai-status", {
+    withCredentials: true,
+  });
+  return data;
+}
+
+export async function cancelAiDecision(id: number): Promise<AdminReportDetail> {
+  const { data } = await axios.post<AdminReportDetail>(
+    `/api/admin/reports/${id}/cancel-ai-decision`,
+    {},
+    { withCredentials: true, headers: await csrfHeaders() },
   );
   return data;
 }
