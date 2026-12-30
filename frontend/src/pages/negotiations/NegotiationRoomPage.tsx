@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
@@ -22,7 +22,7 @@ import { useNegotiationEvents } from '../../features/negotiations/useNegotiation
 import { ChatPanel } from './component/ChatPanel';
 import { TermsConfirmDialog, TermsList } from './component/TermsConfirmDialog';
 import { TermsPanel } from './component/TermsPanel';
-import { getReportContextRequirement, submitReport } from '../../features/reports/reportApi';
+import { submitReport } from '../../features/reports/reportApi';
 import { violationText } from '../../features/reports/reportLabels';
 import { ReportModal } from './component/ReportModal';
 import { ModerationAppealDialog } from './component/ModerationAppealDialog';
@@ -76,12 +76,6 @@ export function NegotiationRoomPage() {
     }
   }, [tradingRestricted]);
 
-  const reportContext = useQuery({
-    queryKey: ['report-context', roomId, messagesQuery.data?.at(-1)?.id],
-    queryFn: () => getReportContextRequirement(roomId),
-    enabled: reportModalOpen,
-    retry: false,
-  });
   const reportMutation = useMutation({
     mutationFn: (request: Parameters<typeof submitReport>[1]) => submitReport(roomId, request),
   });
@@ -544,22 +538,13 @@ export function NegotiationRoomPage() {
       {reportModalOpen && (
         <ReportModal
           targetCompanyName={counterpartyCompanyName}
-          requiresTarget={reportContext.data?.requiresTarget ?? false}
-          checkingContext={reportContext.isFetching}
-          contextError={reportContext.isError}
-          onRetryContext={() => { void reportContext.refetch(); }}
           targetMessages={(messagesQuery.data ?? []).filter(
             (message) => message.senderCompanyId !== room.myCompanyId,
           )}
           pending={reportMutation.isPending}
           onClose={() => setReportModalOpen(false)}
           onSubmit={async (request) => {
-            try {
-              await reportMutation.mutateAsync(request);
-            } catch (error) {
-              void reportContext.refetch();
-              throw error;
-            }
+            await reportMutation.mutateAsync(request);
             setReportModalOpen(false);
             setToast('신고가 접수되었습니다. 운영자가 내용을 검토합니다.');
           }}

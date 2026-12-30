@@ -72,6 +72,10 @@
   color: var(--color-text);
   font: inherit;
 }
+.description small {
+  color: var(--color-muted);
+  font-size: 13px;
+}
 .description textarea {
   resize: vertical;
 }

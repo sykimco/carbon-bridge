@@ -16,20 +16,13 @@ interface ReportModalProps {
   pending: boolean;
   onClose: () => void;
   onSubmit: (request: CreateReportRequest) => Promise<void>;
+  /** 상대가 보낸 메시지. 오래된 순서다. */
   targetMessages: ChatMessage[];
-  requiresTarget: boolean;
-  checkingContext: boolean;
-  contextError: boolean;
-  onRetryContext: () => void;
 }
 
 export function ReportModal({
   targetCompanyName,
   targetMessages,
-  requiresTarget,
-  checkingContext,
-  contextError,
-  onRetryContext,
   pending,
   onClose,
   onSubmit,
@@ -38,20 +31,18 @@ export function ReportModal({
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [targetMessageId, setTargetMessageId] = useState("");
-  const blocked = pending || checkingContext || contextError
-    || (requiresTarget && !targetMessageId);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const content = description.trim();
-    if (!content || blocked) return;
+    if (!content || pending) return;
 
     setError("");
     try {
       await onSubmit({
         reason,
         description: content,
-        ...(requiresTarget && targetMessageId
+        ...(targetMessageId
           ? { targetMessageId: Number(targetMessageId) }
           : {}),
       });
@@ -89,30 +80,26 @@ export function ReportModal({
               </label>
             ))}
           </fieldset>
-          {checkingContext && <p role="status">대화 범위를 확인 중입니다.</p>}
-          {contextError && (
-            <p role="alert">
-              대화 범위를 확인할 수 없습니다.{" "}
-              <button type="button" onClick={onRetryContext}>다시 확인</button>
-            </p>
-          )}
-          {requiresTarget && (
+          {targetMessages.length > 0 && (
             <label className={styles.description}>
-              <span>대화가 길어요. 문제가 된 메시지를 선택해 주세요.</span>
+              <span>문제가 된 메시지 (선택)</span>
               <select
                 value={targetMessageId}
                 onChange={(event) => setTargetMessageId(event.target.value)}
                 disabled={pending}
-                required
+                aria-describedby="report-target-help"
               >
-                <option value="">상대 메시지 선택</option>
-                {targetMessages.map((message) => (
+                <option value="">선택 안 함</option>
+                {[...targetMessages].reverse().map((message) => (
                   <option key={message.id} value={message.id}>
                     {new Date(message.createdAt).toLocaleString("ko-KR")} ·{" "}
                     {message.content.slice(0, 100)}
                   </option>
                 ))}
               </select>
+              <small id="report-target-help">
+                고르면 더 정확하게 확인할 수 있어요.
+              </small>
             </label>
           )}
           <label className={styles.description}>
@@ -136,7 +123,7 @@ export function ReportModal({
             <button type="button" onClick={onClose} disabled={pending}>
               취소
             </button>
-            <button type="submit" disabled={!description.trim() || blocked}>
+            <button type="submit" disabled={!description.trim() || pending}>
               {pending ? "접수 중..." : "신고하기"}
             </button>
           </div>
