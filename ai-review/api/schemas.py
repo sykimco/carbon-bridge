@@ -28,16 +28,9 @@ class EvidenceMessage(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
 
 
-class ContextRequest(BaseModel):
+class InvestigationRequest(BaseModel):
     messages: list[EvidenceMessage]
     target_message_id: int | None = None
-
-
-class ContextResponse(BaseModel):
-    requires_target: bool
-
-
-class InvestigationRequest(ContextRequest):
     reported_id: int
 
 

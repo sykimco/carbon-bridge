@@ -1,16 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from .config import CHAT_TOKEN_BUDGET, OLLAMA_ENABLED, OLLAMA_MODEL
+from .config import OLLAMA_ENABLED, OLLAMA_MODEL
 from .ollama_review import (
     check_ollama_model,
     investigate,
-    render,
     select_context,
     token_count,
 )
 from .schemas import (
-    ContextRequest,
-    ContextResponse,
     HealthResponse,
     InvestigationRequest,
     InvestigationResponse,
@@ -50,13 +47,6 @@ def health() -> HealthResponse:
     return HealthResponse(
         status="ready",
         model_version=f"{DATA_VERSION}/{EXPERIMENT_ID}",
-    )
-
-
-@router.post("/ollama/context", dependencies=[Depends(require_ai_review_key)])
-def ollama_context(request: ContextRequest) -> ContextResponse:
-    return ContextResponse(
-        requires_target=token_count(render(request.messages)) > CHAT_TOKEN_BUDGET,
     )
 
 

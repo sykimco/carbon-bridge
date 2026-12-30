@@ -11,7 +11,6 @@ from .config import (
     QWEN3_TOKENIZER_PATH,
 )
 from .schemas import (
-    ContextRequest,
     EvidenceMessage,
     InvestigationRequest,
     InvestigationVerdict,
@@ -52,12 +51,26 @@ def check_ollama_model() -> None:
     if result.get("done") is not True:
         raise RuntimeError("Ollama 모델 로딩이 완료되지 않았습니다.")
 
-def select_context(request: ContextRequest) -> list[EvidenceMessage] | None:
+def target_index(request: InvestigationRequest) -> int | None:
+    """신고자가 고른 메시지의 위치. 고르지 않았으면 피신고자의 마지막 메시지를 쓴다."""
+    for index in range(len(request.messages) - 1, -1, -1):
+        message = request.messages[index]
+        if request.target_message_id is None:
+            if message.sender == request.reported_id:
+                return index
+        elif message.id == request.target_message_id:
+            return index
+    # 피신고자의 발언이 없으면 investigate가 판단 불가로 끝낸다.
+    if request.target_message_id is None and request.messages:
+        return len(request.messages) - 1
+    return None
+
+
+def select_context(request: InvestigationRequest) -> list[EvidenceMessage] | None:
     messages = request.messages
     if token_count(render(messages)) <= CHAT_TOKEN_BUDGET:
         return messages
-    target = next((i for i, message in enumerate(messages)
-                   if message.id == request.target_message_id), None)
+    target = target_index(request)
     if target is None:
         return None
 
@@ -108,7 +121,7 @@ def investigate(
             )},
             {"role": "user", "content": (
                 f"피신고자 ID: {request.reported_id}\n"
-                f"신고 대상 메시지 ID: {request.target_message_id}\n"
+                f"신고 대상 메시지 ID: {request.target_message_id or '선택 안 함'}\n"
                 f"대화 범위: {'전체' if len(selected) == len(request.messages) else '발췌'}\n"
                 f"{render(selected)}"
             )},
