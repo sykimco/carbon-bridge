@@ -17,6 +17,10 @@ Carbon Bridge는 MySQL 8.4와 Flyway를 사용합니다. [Flyway 마이그레이
 
 `reports.target_message_id`는 신고 대상 채팅 메시지의 선택적 외래 키입니다. `report_ai_analyses.ollama_result`는 Ollama의 판정과 검증된 근거 메시지 ID를 저장합니다.
 
+`moderation_violation_points.report_id`는 점수를 부과한 신고입니다. 이의제기에서 원래 신고와 근거 메시지를 찾을 때 씁니다. 이 컬럼이 생기기 전에 부과한 점수는 비어 있습니다.
+
+`reports.ai_decision_canceled_at`은 관리자가 AI 판정을 취소한 시각입니다. 취소하면 신고는 `REVIEWING`으로 돌아가고 부과한 점수와 이용 제한도 함께 취소됩니다.
+
 `moderation_appeals.restriction_id`는 제재를 참조하는 외래 키이며, 고유 제약으로 제재당 이의제기 한 건만 저장합니다. 재심을 마치면 재심 결정, 사유, 처리 관리자, 처리 시각을 함께 저장합니다.
 
 판정 취소 시 위반 점수 기록에 `voided_at`을 남기고, 취소된 점수로 제한 기준을 충족했던 활성 제재를 최초 결정 시점의 유효 점수로 다시 계산합니다. 해제된 제재는 `revoked_at`에 기록합니다.

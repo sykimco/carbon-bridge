@@ -24,7 +24,6 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 | 알림 | `GET /api/notifications/unread`, `POST /api/notifications/{notificationId}/read`, `POST /api/notifications/read-all` |
 | 공지·문의 | `GET /api/notices`, `GET /api/notices/{id}`, `GET`·`POST /api/inquiries`, `GET /api/inquiries/{id}` |
 | 상대 기업 신고 | `POST /api/negotiations/{roomId}/reports` |
-| 신고 대화 범위 확인 | `GET /api/negotiations/{roomId}/reports/context-requirement` |
 | 기업 인증 신청 | `POST /api/companies/me/verification` (`multipart/form-data`, `document`에 PDF 1개, 최대 10MB) |
 | 기업 인증 처리 | `PATCH /api/admin/companies/{id}/verification`, `GET /api/admin/companies/{id}/verification/document` |
 | 할당 명단 검색 | `GET /api/admin/allocation-companies?name=` |
@@ -33,6 +32,7 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 | 관리자 공지·문의 | `POST /api/admin/notices`, `PUT`·`DELETE /api/admin/notices/{id}`, `GET /api/admin/inquiries`, `POST /api/admin/inquiries/{id}/replies` |
 | 관리자 신고 검토 | `GET /api/admin/reports`, `GET /api/admin/reports/{id}`, `POST /api/admin/reports/{id}/review`, `POST /api/admin/reports/{id}/resolution` |
 | 관리자 위반 확정 | `POST /api/admin/reports/{id}/confirm-incident` |
+| AI 상태와 판정 취소 | `GET /api/admin/reports/ai-status`, `POST /api/admin/reports/{id}/cancel-ai-decision` |
 | 기업 이의제기 접수 | `POST /api/companies/me/moderation/restrictions/{restrictionId}/appeals` |
 | 관리자 이의제기 재심 | `GET /api/admin/moderation/appeals`, `POST /api/admin/moderation/appeals/{id}/uphold`, `POST /api/admin/moderation/appeals/{id}/overturn`, `POST /api/admin/moderation/appeals/{id}/change` |
 
@@ -67,7 +67,7 @@ Spring Boot REST API의 기본 경로는 `/api`입니다. 브라우저는 세션
 
 신고 분석은 Spring Boot가 별도 FastAPI 서비스의 `POST /predict`를 호출합니다. 모델 준비 확인과 요청 형식은 [AI 연동 문서](../../ai-review/README.md#9-carbon-bridge-연동)에 있습니다.
 
-Ollama 모드에서는 협의방 당사자가 대화 범위 API에서 `{"requiresTarget": true}`를 받으면 신고 요청에 같은 방에서 상대 기업이 보낸 메시지의 `targetMessageId`를 추가합니다. 대화가 4,000토큰 이하면 전체를 분석하고, 초과하면 신고 대상 메시지 주변을 사용합니다. 신고 접수 시에도 대상과 범위를 재검증합니다. 누락된 대상이 필요한 경우 `409`, 선택한 메시지가 잘못된 경우 `400`을 반환합니다. 모든 신고 유형이 동일한 조사를 거치며, 위반 유형별 근거 ID는 관리자 신고 상세의 `aiAnalysis.ollamaResult.findings`에 반환합니다.
+신고 요청의 `targetMessageId`는 선택 값이며, 같은 방에서 상대 기업이 보낸 메시지여야 합니다. 신고는 AI 서버를 호출하지 않고 저장하고, 조사는 커밋 뒤에 시작합니다. Ollama 조사는 대화가 4,000토큰 이하면 전체를 보고, 초과하면 선택한 메시지 주변을 봅니다. 선택하지 않았으면 상대 기업의 마지막 메시지 주변을 봅니다. 선택한 메시지가 잘못된 경우 `400`을 반환합니다. 모든 신고 유형이 동일한 조사를 거치며, 위반 유형별 근거 ID는 관리자 신고 상세의 `aiAnalysis.ollamaResult.findings`에 반환합니다.
 
 검토를 시작한 관리자는 `confirm-incident`에 같은 사건에서 확정한 유형을 `{"confirmedTypes":["ADVERTISING_SPAM"]}` 형식으로 보냅니다. 최초 확정은 정책 결과와 `200`, 이미 점수를 부과한 사건은 `204`를 반환합니다. 검토 상태나 근거가 확정 조건을 충족하지 않으면 `409`를 반환합니다.
 
