@@ -1,0 +1,320 @@
+17:25:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   22.41%    486.8MiB / 1GiB     47.54%    645MB / 873MB     0B / 254kB      33
+12508de61c8b   carbon-bridge-db-bench-1        9.20%     836.7MiB / 2GiB     40.85%    4.04GB / 16.9GB   136MB / 576MB   49
+17:25:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O          BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   17.51%    487.4MiB / 1GiB     47.59%    770MB / 1.04GB   0B / 266kB      33
+12508de61c8b   carbon-bridge-db-bench-1        10.71%    836.6MiB / 2GiB     40.85%    4.04GB / 17GB    136MB / 576MB   49
+17:26:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   18.43%    487.3MiB / 1GiB     47.59%    897MB / 1.21GB    0B / 279kB      33
+12508de61c8b   carbon-bridge-db-bench-1        13.50%    837.1MiB / 2GiB     40.88%    4.05GB / 17.2GB   136MB / 576MB   49
+17:26:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   18.06%    487.5MiB / 1GiB     47.61%    1.02GB / 1.38GB   0B / 291kB      33
+12508de61c8b   carbon-bridge-db-bench-1        13.65%    837.1MiB / 2GiB     40.87%    4.05GB / 17.3GB   136MB / 576MB   49
+17:27:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   19.15%    487.6MiB / 1GiB     47.61%    1.14GB / 1.55GB   0B / 303kB      33
+12508de61c8b   carbon-bridge-db-bench-1        14.15%    837.5MiB / 2GiB     40.90%    4.05GB / 17.4GB   136MB / 576MB   49
+17:27:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   18.48%    488.3MiB / 1GiB     47.69%    1.26GB / 1.71GB   0B / 315kB      33
+12508de61c8b   carbon-bridge-db-bench-1        11.93%    836.9MiB / 2GiB     40.86%    4.06GB / 17.5GB   136MB / 576MB   49
+17:28:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   16.19%    488.4MiB / 1GiB     47.70%    1.4GB / 1.9GB     0B / 328kB      33
+12508de61c8b   carbon-bridge-db-bench-1        10.71%    837.2MiB / 2GiB     40.88%    4.06GB / 17.7GB   136MB / 576MB   49
+17:28:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.21%     487.1MiB / 1GiB     47.57%    1.5GB / 2.03GB    0B / 340kB      33
+12508de61c8b   carbon-bridge-db-bench-1        0.79%     836.4MiB / 2GiB     40.84%    4.07GB / 17.8GB   136MB / 576MB   49
+17:29:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.22%     486.9MiB / 1GiB     47.55%    1.5GB / 2.03GB    0B / 352kB      33
+12508de61c8b   carbon-bridge-db-bench-1        0.81%     836.3MiB / 2GiB     40.83%    4.07GB / 17.8GB   136MB / 576MB   49
+17:29:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   28.21%    488.8MiB / 1GiB     47.73%    1.51GB / 2.05GB   0B / 365kB      33
+12508de61c8b   carbon-bridge-db-bench-1        15.86%    836.9MiB / 2GiB     40.86%    4.07GB / 17.8GB   136MB / 576MB   49
+17:30:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   19.56%    491.3MiB / 1GiB     47.98%    1.64GB / 2.22GB   0B / 377kB      33
+12508de61c8b   carbon-bridge-db-bench-1        13.09%    836.4MiB / 2GiB     40.84%    4.07GB / 17.9GB   136MB / 576MB   49
+17:30:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O          BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   17.40%    491.3MiB / 1GiB     47.98%    1.78GB / 2.4GB   0B / 389kB      33
+12508de61c8b   carbon-bridge-db-bench-1        13.42%    837MiB / 2GiB       40.87%    4.07GB / 18GB    136MB / 576MB   49
+17:31:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   19.73%    491.6MiB / 1GiB     48.01%    1.91GB / 2.59GB   0B / 401kB      33
+12508de61c8b   carbon-bridge-db-bench-1        10.09%    836.4MiB / 2GiB     40.84%    4.08GB / 18.2GB   136MB / 576MB   49
+17:31:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   18.34%    490.9MiB / 1GiB     47.94%    2.05GB / 2.77GB   0B / 414kB      33
+12508de61c8b   carbon-bridge-db-bench-1        13.66%    836.7MiB / 2GiB     40.85%    4.08GB / 18.3GB   136MB / 576MB   49
+17:32:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   17.39%    491.1MiB / 1GiB     47.96%    2.18GB / 2.95GB   0B / 426kB      33
+12508de61c8b   carbon-bridge-db-bench-1        8.84%     836.7MiB / 2GiB     40.86%    4.09GB / 18.4GB   136MB / 576MB   49
+17:32:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   10.32%    490.9MiB / 1GiB     47.94%    2.3GB / 3.11GB    0B / 438kB      33
+12508de61c8b   carbon-bridge-db-bench-1        10.09%    837.1MiB / 2GiB     40.87%    4.09GB / 18.5GB   136MB / 576MB   49
+17:33:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   14.62%    491.2MiB / 1GiB     47.97%    2.41GB / 3.27GB   0B / 451kB      33
+12508de61c8b   carbon-bridge-db-bench-1        8.61%     836.5MiB / 2GiB     40.85%    4.1GB / 18.7GB    136MB / 576MB   49
+17:33:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   19.14%    491.1MiB / 1GiB     47.96%    2.54GB / 3.44GB   0B / 463kB      33
+12508de61c8b   carbon-bridge-db-bench-1        9.13%     837.3MiB / 2GiB     40.89%    4.1GB / 18.8GB    136MB / 576MB   49
+17:34:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   11.93%    491.4MiB / 1GiB     47.99%    2.67GB / 3.61GB   0B / 475kB      33
+12508de61c8b   carbon-bridge-db-bench-1        8.50%     836.3MiB / 2GiB     40.83%    4.1GB / 18.9GB    136MB / 576MB   49
+17:34:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.11%     491.1MiB / 1GiB     47.96%    2.77GB / 3.75GB   0B / 487kB      34
+12508de61c8b   carbon-bridge-db-bench-1        0.49%     836.2MiB / 2GiB     40.83%    4.11GB / 19GB     136MB / 576MB   49
+17:35:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.22%     491MiB / 1GiB       47.95%    2.77GB / 3.75GB   0B / 500kB      34
+12508de61c8b   carbon-bridge-db-bench-1        0.66%     836.6MiB / 2GiB     40.85%    4.11GB / 19GB     136MB / 576MB   49
+17:35:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   94.97%    490.4MiB / 1GiB     47.89%    2.77GB / 3.75GB   0B / 508kB      33
+12508de61c8b   carbon-bridge-db-bench-1        9.86%     837MiB / 2GiB       40.87%    4.11GB / 19GB     136MB / 576MB   49
+17:36:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   20.78%    497.2MiB / 1GiB     48.55%    2.89GB / 3.91GB   0B / 520kB      33
+12508de61c8b   carbon-bridge-db-bench-1        13.01%    836.8MiB / 2GiB     40.86%    4.11GB / 19.1GB   136MB / 576MB   49
+17:36:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   23.66%    499.5MiB / 1GiB     48.78%    3.01GB / 4.07GB   0B / 532kB      33
+12508de61c8b   carbon-bridge-db-bench-1        15.84%    836.5MiB / 2GiB     40.84%    4.12GB / 19.2GB   136MB / 576MB   49
+17:37:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   16.86%    498.9MiB / 1GiB     48.72%    3.14GB / 4.24GB   0B / 545kB      33
+12508de61c8b   carbon-bridge-db-bench-1        17.25%    836.6MiB / 2GiB     40.85%    4.12GB / 19.4GB   136MB / 576MB   49
+17:37:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   16.12%    499.6MiB / 1GiB     48.79%    3.28GB / 4.43GB   0B / 557kB      33
+12508de61c8b   carbon-bridge-db-bench-1        11.02%    836.8MiB / 2GiB     40.86%    4.13GB / 19.5GB   136MB / 576MB   49
+17:38:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   21.19%    499.8MiB / 1GiB     48.81%    3.4GB / 4.6GB     0B / 569kB      33
+12508de61c8b   carbon-bridge-db-bench-1        12.01%    837.7MiB / 2GiB     40.90%    4.13GB / 19.6GB   136MB / 576MB   49
+17:38:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   19.06%    500MiB / 1GiB       48.83%    3.55GB / 4.8GB    0B / 582kB      33
+12508de61c8b   carbon-bridge-db-bench-1        12.80%    836.5MiB / 2GiB     40.84%    4.13GB / 19.8GB   136MB / 576MB   49
+17:39:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   17.54%    500MiB / 1GiB       48.82%    3.67GB / 4.96GB   0B / 594kB      33
+12508de61c8b   carbon-bridge-db-bench-1        12.73%    836.9MiB / 2GiB     40.86%    4.14GB / 19.9GB   136MB / 576MB   49
+17:39:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O          BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   13.39%    499.9MiB / 1GiB     48.82%    3.8GB / 5.15GB   0B / 606kB      33
+12508de61c8b   carbon-bridge-db-bench-1        12.17%    837.2MiB / 2GiB     40.88%    4.14GB / 20GB    136MB / 576MB   49
+17:40:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   17.03%    499.3MiB / 1GiB     48.76%    3.94GB / 5.33GB   0B / 618kB      33
+12508de61c8b   carbon-bridge-db-bench-1        11.51%    837.1MiB / 2GiB     40.88%    4.15GB / 20.2GB   136MB / 576MB   49
+17:40:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   24.21%    499.6MiB / 1GiB     48.79%    4.07GB / 5.5GB    0B / 631kB      33
+12508de61c8b   carbon-bridge-db-bench-1        4.65%     837.1MiB / 2GiB     40.87%    4.15GB / 20.3GB   136MB / 576MB   49
+17:41:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.26%     498.9MiB / 1GiB     48.72%    4.07GB / 5.51GB   0B / 643kB      33
+12508de61c8b   carbon-bridge-db-bench-1        0.76%     836MiB / 2GiB       40.82%    4.15GB / 20.3GB   136MB / 576MB   49
+17:41:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   44.39%    499.2MiB / 1GiB     48.75%    4.07GB / 5.51GB   0B / 655kB      33
+12508de61c8b   carbon-bridge-db-bench-1        1.21%     836.8MiB / 2GiB     40.86%    4.15GB / 20.3GB   136MB / 576MB   49
+17:42:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   34.10%    506.4MiB / 1GiB     49.46%    4.31GB / 5.83GB   0B / 668kB      33
+12508de61c8b   carbon-bridge-db-bench-1        16.96%    837MiB / 2GiB       40.87%    4.16GB / 20.5GB   136MB / 576MB   49
+17:42:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   31.20%    507.1MiB / 1GiB     49.52%    4.57GB / 6.19GB   0B / 680kB      33
+12508de61c8b   carbon-bridge-db-bench-1        18.57%    835.9MiB / 2GiB     40.81%    4.17GB / 20.8GB   136MB / 576MB   49
+17:43:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   35.54%    507.5MiB / 1GiB     49.56%    4.83GB / 6.53GB   0B / 692kB      35
+12508de61c8b   carbon-bridge-db-bench-1        21.95%    836.7MiB / 2GiB     40.85%    4.18GB / 21GB     136MB / 576MB   49
+17:43:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   44.70%    507.2MiB / 1GiB     49.53%    5.09GB / 6.88GB   0B / 705kB      33
+12508de61c8b   carbon-bridge-db-bench-1        18.86%    836.8MiB / 2GiB     40.86%    4.18GB / 21.3GB   136MB / 576MB   49
+17:44:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   32.55%    507MiB / 1GiB       49.51%    5.34GB / 7.22GB   0B / 717kB      33
+12508de61c8b   carbon-bridge-db-bench-1        19.42%    837.6MiB / 2GiB     40.90%    4.19GB / 21.5GB   136MB / 576MB   49
+17:44:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   29.67%    507.7MiB / 1GiB     49.58%    5.57GB / 7.53GB   0B / 729kB      33
+12508de61c8b   carbon-bridge-db-bench-1        15.38%    836.9MiB / 2GiB     40.86%    4.2GB / 21.8GB    136MB / 576MB   49
+17:45:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   33.73%    507.5MiB / 1GiB     49.56%    5.84GB / 7.89GB   0B / 741kB      33
+12508de61c8b   carbon-bridge-db-bench-1        17.13%    836.7MiB / 2GiB     40.85%    4.21GB / 22GB     136MB / 576MB   49
+17:45:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   29.64%    507.6MiB / 1GiB     49.57%    6.08GB / 8.22GB   0B / 754kB      33
+12508de61c8b   carbon-bridge-db-bench-1        15.65%    836.4MiB / 2GiB     40.84%    4.22GB / 22.3GB   136MB / 576MB   49
+17:46:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   32.31%    507.6MiB / 1GiB     49.57%    6.33GB / 8.56GB   0B / 766kB      33
+12508de61c8b   carbon-bridge-db-bench-1        17.63%    837.2MiB / 2GiB     40.88%    4.23GB / 22.5GB   136MB / 576MB   49
+17:46:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   32.96%    507.3MiB / 1GiB     49.54%    6.59GB / 8.91GB   0B / 778kB      33
+12508de61c8b   carbon-bridge-db-bench-1        17.54%    837.2MiB / 2GiB     40.88%    4.23GB / 22.8GB   136MB / 576MB   49
+17:47:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.40%     505.8MiB / 1GiB     49.39%    6.61GB / 8.94GB   0B / 791kB      33
+12508de61c8b   carbon-bridge-db-bench-1        1.17%     836.2MiB / 2GiB     40.83%    4.23GB / 22.8GB   136MB / 576MB   49
+17:47:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.78%     505.7MiB / 1GiB     49.38%    6.61GB / 8.94GB   0B / 799kB      33
+12508de61c8b   carbon-bridge-db-bench-1        1.39%     836.9MiB / 2GiB     40.86%    4.23GB / 22.8GB   136MB / 576MB   49
+17:48:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   28.94%    512.6MiB / 1GiB     50.06%    6.84GB / 9.25GB   0B / 811kB      33
+12508de61c8b   carbon-bridge-db-bench-1        23.11%    836.6MiB / 2GiB     40.85%    4.24GB / 23GB     136MB / 576MB   49
+17:48:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   36.32%    513MiB / 1GiB       50.10%    7.08GB / 9.57GB   0B / 823kB      33
+12508de61c8b   carbon-bridge-db-bench-1        22.72%    836.7MiB / 2GiB     40.85%    4.25GB / 23.3GB   136MB / 576MB   49
+17:49:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   28.32%    512.8MiB / 1GiB     50.08%    7.34GB / 9.92GB   0B / 836kB      33
+12508de61c8b   carbon-bridge-db-bench-1        20.73%    837MiB / 2GiB       40.87%    4.26GB / 23.5GB   136MB / 576MB   49
+17:49:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   32.60%    512.9MiB / 1GiB     50.09%    7.59GB / 10.3GB   0B / 848kB      33
+12508de61c8b   carbon-bridge-db-bench-1        20.19%    836.8MiB / 2GiB     40.86%    4.27GB / 23.8GB   136MB / 576MB   49
+17:50:18
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   31.72%    512.9MiB / 1GiB     50.08%    7.86GB / 10.6GB   0B / 860kB      33
+12508de61c8b   carbon-bridge-db-bench-1        22.21%    837MiB / 2GiB       40.87%    4.27GB / 24GB     136MB / 576MB   49
+17:50:48
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   29.55%    512.9MiB / 1GiB     50.09%    8.12GB / 11GB     0B / 872kB      33
+12508de61c8b   carbon-bridge-db-bench-1        18.94%    837.5MiB / 2GiB     40.89%    4.28GB / 24.3GB   136MB / 576MB   49
+17:51:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   23.95%    513MiB / 1GiB       50.10%    8.37GB / 11.3GB   0B / 885kB      33
+12508de61c8b   carbon-bridge-db-bench-1        19.13%    837MiB / 2GiB       40.87%    4.29GB / 24.5GB   136MB / 576MB   49
+17:51:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   29.13%    512.6MiB / 1GiB     50.06%    8.62GB / 11.7GB   0B / 897kB      33
+12508de61c8b   carbon-bridge-db-bench-1        18.22%    836.5MiB / 2GiB     40.84%    4.3GB / 24.8GB    136MB / 576MB   49
+17:52:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   29.65%    512.7MiB / 1GiB     50.07%    8.88GB / 12GB   0B / 909kB      33
+12508de61c8b   carbon-bridge-db-bench-1        17.07%    836.8MiB / 2GiB     40.86%    4.31GB / 25GB   136MB / 576MB   49
+17:52:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   31.22%    512.9MiB / 1GiB     50.09%    9.14GB / 12.4GB   0B / 922kB      33
+12508de61c8b   carbon-bridge-db-bench-1        15.34%    836.6MiB / 2GiB     40.85%    4.32GB / 25.3GB   136MB / 576MB   49
+17:53:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.27%     510.9MiB / 1GiB     49.89%    9.19GB / 12.4GB   0B / 934kB      33
+12508de61c8b   carbon-bridge-db-bench-1        0.70%     836.9MiB / 2GiB     40.87%    4.32GB / 25.3GB   136MB / 576MB   49
+17:53:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.20%     510.7MiB / 1GiB     49.87%    9.19GB / 12.4GB   0B / 942kB      33
+12508de61c8b   carbon-bridge-db-bench-1        1.27%     836.4MiB / 2GiB     40.84%    4.32GB / 25.3GB   136MB / 576MB   49
+17:54:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   33.00%    517.4MiB / 1GiB     50.53%    9.36GB / 12.7GB   0B / 954kB      33
+12508de61c8b   carbon-bridge-db-bench-1        20.45%    837.2MiB / 2GiB     40.88%    4.32GB / 25.5GB   136MB / 576MB   49
+17:54:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   32.89%    518.6MiB / 1GiB     50.64%    9.63GB / 13GB     0B / 967kB      33
+12508de61c8b   carbon-bridge-db-bench-1        17.24%    836.8MiB / 2GiB     40.86%    4.33GB / 25.8GB   136MB / 576MB   49
+17:55:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   25.32%    518.4MiB / 1GiB     50.62%    9.89GB / 13.4GB   0B / 979kB      33
+12508de61c8b   carbon-bridge-db-bench-1        15.35%    837.1MiB / 2GiB     40.87%    4.34GB / 26GB     136MB / 576MB   49
+17:55:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   37.15%    518.3MiB / 1GiB     50.61%    10.1GB / 13.7GB   0B / 991kB      33
+12508de61c8b   carbon-bridge-db-bench-1        17.16%    837.2MiB / 2GiB     40.88%    4.35GB / 26.3GB   136MB / 576MB   49
+17:56:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   26.83%    517.9MiB / 1GiB     50.57%    10.4GB / 14.1GB   0B / 1MB        33
+12508de61c8b   carbon-bridge-db-bench-1        18.89%    837.5MiB / 2GiB     40.89%    4.36GB / 26.5GB   136MB / 576MB   49
+17:56:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   37.39%    518.4MiB / 1GiB     50.62%    10.7GB / 14.4GB   0B / 1.02MB     33
+12508de61c8b   carbon-bridge-db-bench-1        20.94%    836.7MiB / 2GiB     40.85%    4.36GB / 26.8GB   136MB / 576MB   49
+17:57:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   34.20%    517.6MiB / 1GiB     50.55%    10.9GB / 14.7GB   0B / 1.03MB     33
+12508de61c8b   carbon-bridge-db-bench-1        23.84%    836.7MiB / 2GiB     40.86%    4.37GB / 27GB     136MB / 576MB   49
+17:57:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   38.40%    517.5MiB / 1GiB     50.53%    11.2GB / 15.1GB   0B / 1.04MB     33
+12508de61c8b   carbon-bridge-db-bench-1        15.17%    837.5MiB / 2GiB     40.89%    4.38GB / 27.3GB   136MB / 576MB   49
+17:58:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   33.08%    517.6MiB / 1GiB     50.55%    11.4GB / 15.4GB   0B / 1.05MB     33
+12508de61c8b   carbon-bridge-db-bench-1        16.81%    837.7MiB / 2GiB     40.90%    4.39GB / 27.5GB   136MB / 576MB   49
+17:58:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   28.09%    517.9MiB / 1GiB     50.57%    11.7GB / 15.8GB   0B / 1.06MB     33
+12508de61c8b   carbon-bridge-db-bench-1        19.23%    837.2MiB / 2GiB     40.88%    4.4GB / 27.8GB    136MB / 576MB   49
+17:59:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.18%     517.1MiB / 1GiB     50.50%    11.7GB / 15.9GB   0B / 1.08MB     33
+12508de61c8b   carbon-bridge-db-bench-1        0.28%     836.9MiB / 2GiB     40.86%    4.4GB / 27.9GB    136MB / 576MB   49
+17:59:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.18%     516.2MiB / 1GiB     50.41%    11.7GB / 15.9GB   0B / 1.09MB     33
+12508de61c8b   carbon-bridge-db-bench-1        1.31%     837.1MiB / 2GiB     40.87%    4.4GB / 27.9GB    136MB / 576MB   49
+18:00:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.12%     515.9MiB / 1GiB     50.38%    11.7GB / 15.9GB   0B / 1.1MB      33
+12508de61c8b   carbon-bridge-db-bench-1        1.22%     836.5MiB / 2GiB     40.84%    4.4GB / 27.9GB    136MB / 576MB   49
+18:00:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.16%     515.7MiB / 1GiB     50.36%    11.7GB / 15.9GB   0B / 1.11MB     33
+12508de61c8b   carbon-bridge-db-bench-1        1.19%     836.6MiB / 2GiB     40.85%    4.4GB / 27.9GB    136MB / 576MB   49
+18:01:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.22%     515.6MiB / 1GiB     50.35%    11.7GB / 15.9GB   0B / 1.12MB     33
+12508de61c8b   carbon-bridge-db-bench-1        1.09%     836.4MiB / 2GiB     40.84%    4.4GB / 27.9GB    136MB / 576MB   49
+18:01:47
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.21%     515.3MiB / 1GiB     50.33%    11.7GB / 15.9GB   0B / 1.13MB     33
+12508de61c8b   carbon-bridge-db-bench-1        1.24%     836.2MiB / 2GiB     40.83%    4.4GB / 27.9GB    136MB / 576MB   49
+18:02:17
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.23%     515MiB / 1GiB       50.29%    11.7GB / 15.9GB   0B / 1.14MB     33
+12508de61c8b   carbon-bridge-db-bench-1        1.05%     835.4MiB / 2GiB     40.79%    4.4GB / 27.9GB    151MB / 576MB   49
+18:02:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.23%     515MiB / 1GiB       50.29%    11.7GB / 15.9GB   0B / 1.15MB     33
+12508de61c8b   carbon-bridge-db-bench-1        0.86%     835.8MiB / 2GiB     40.81%    4.4GB / 27.9GB    151MB / 576MB   49
+18:03:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.12%     515.2MiB / 1GiB     50.32%    11.7GB / 15.9GB   0B / 1.16MB     33
+12508de61c8b   carbon-bridge-db-bench-1        4.38%     835.9MiB / 2GiB     40.82%    4.4GB / 27.9GB    151MB / 576MB   49
+18:03:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.14%     515MiB / 1GiB       50.29%    11.7GB / 15.9GB   0B / 1.17MB     33
+12508de61c8b   carbon-bridge-db-bench-1        4.17%     835.8MiB / 2GiB     40.81%    4.4GB / 27.9GB    151MB / 576MB   49
+18:04:16
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O       PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.10%     515.2MiB / 1GiB     50.32%    11.7GB / 15.9GB   0B / 1.18MB     33
+12508de61c8b   carbon-bridge-db-bench-1        4.24%     833.2MiB / 2GiB     40.68%    4.4GB / 27.9GB    156MB / 576MB   49
+18:04:46
+CONTAINER ID   NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O        PIDS
+0493aa93dfee   carbon-bridge-backend-bench-1   0.17%     516.1MiB / 1GiB     50.40%    11.7GB / 15.9GB   152kB / 1.19MB   33
+12508de61c8b   carbon-bridge-db-bench-1        3.90%     833.1MiB / 2GiB     40.68%    4.4GB / 27.9GB    156MB / 576MB    49
