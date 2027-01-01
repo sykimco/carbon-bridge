@@ -1,0 +1,222 @@
+
+         /\      Grafana   /?얄?  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ?얄? 
+  /          \   |   (  |  (??  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: load-tests/load.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 300 max VUs, 5m30s max duration (incl. graceful stop):
+              * api_load: 100.00 iterations/s for 5m0s (maxVUs: 300, gracefulStop: 30s)
+
+
+Run        [ 100% ] setup()
+api_load   [   0% ]
+
+Run        [ 100% ] setup()
+api_load   [   0% ]
+
+Run        [ 100% ] setup()
+api_load   [   0% ]
+
+running (0m04.0s), 003/300 VUs, 95 complete and 0 interrupted iterations
+api_load   [   0% ] 003/300 VUs  0m01.0s/5m0s  100.00 iters/s
+
+running (0m05.0s), 004/300 VUs, 194 complete and 0 interrupted iterations
+api_load   [   1% ] 004/300 VUs  0m02.0s/5m0s  100.00 iters/s
+
+running (0m06.0s), 005/300 VUs, 293 complete and 0 interrupted iterations
+api_load   [   1% ] 005/300 VUs  0m03.0s/5m0s  100.00 iters/s
+
+running (0m07.0s), 002/300 VUs, 396 complete and 0 interrupted iterations
+api_load   [   1% ] 002/300 VUs  0m04.0s/5m0s  100.00 iters/s
+
+running (0m08.0s), 004/300 VUs, 494 complete and 0 interrupted iterations
+api_load   [   2% ] 004/300 VUs  0m05.0s/5m0s  100.00 iters/s
+
+running (0m09.0s), 004/300 VUs, 594 complete and 0 interrupted iterations
+api_load   [   2% ] 004/300 VUs  0m06.0s/5m0s  100.00 iters/s
+
+running (0m10.0s), 002/300 VUs, 696 complete and 0 interrupted iterations
+api_load   [   2% ] 002/300 VUs  0m07.0s/5m0s  100.00 iters/s
+
+running (0m11.0s), 002/300 VUs, 796 complete and 0 interrupted iterations
+api_load   [   3% ] 002/300 VUs  0m08.0s/5m0s  100.00 iters/s
+
+running (0m12.0s), 002/300 VUs, 896 complete and 0 interrupted iterations
+api_load   [   3% ] 002/300 VUs  0m09.0s/5m0s  100.00 iters/s
+
+running (0m13.0s), 002/300 VUs, 996 complete and 0 interrupted iterations
+api_load   [   3% ] 002/300 VUs  0m10.0s/5m0s  100.00 iters/s
+
+running (0m14.0s), 001/300 VUs, 1097 complete and 0 interrupted iterations
+api_load   [   4% ] 001/300 VUs  0m11.0s/5m0s  100.00 iters/s
+
+running (0m15.0s), 013/300 VUs, 1185 complete and 0 interrupted iterations
+api_load   [   4% ] 013/300 VUs  0m12.0s/5m0s  100.00 iters/s
+
+running (0m16.0s), 028/300 VUs, 1270 complete and 0 interrupted iterations
+api_load   [   4% ] 028/300 VUs  0m13.0s/5m0s  100.00 iters/s
+
+running (0m17.0s), 058/300 VUs, 1340 complete and 0 interrupted iterations
+api_load   [   5% ] 058/300 VUs  0m14.0s/5m0s  100.00 iters/s
+
+running (0m18.0s), 104/300 VUs, 1394 complete and 0 interrupted iterations
+api_load   [   5% ] 104/300 VUs  0m15.0s/5m0s  100.00 iters/s
+
+running (0m19.0s), 140/300 VUs, 1458 complete and 0 interrupted iterations
+api_load   [   5% ] 140/300 VUs  0m16.0s/5m0s  100.00 iters/s
+
+running (0m20.0s), 194/300 VUs, 1504 complete and 0 interrupted iterations
+api_load   [   6% ] 194/300 VUs  0m17.0s/5m0s  100.00 iters/s
+
+running (0m21.0s), 224/300 VUs, 1574 complete and 0 interrupted iterations
+api_load   [   6% ] 224/300 VUs  0m18.0s/5m0s  100.00 iters/s
+
+running (0m22.0s), 244/300 VUs, 1654 complete and 0 interrupted iterations
+api_load   [   6% ] 244/300 VUs  0m19.0s/5m0s  100.00 iters/s
+
+running (0m23.0s), 283/300 VUs, 1715 complete and 0 interrupted iterations
+api_load   [   7% ] 283/300 VUs  0m20.0s/5m0s  100.00 iters/s
+
+running (0m24.0s), 300/300 VUs, 1753 complete and 0 interrupted iterations
+api_load   [   7% ] 300/300 VUs  0m21.0s/5m0s  100.00 iters/s
+
+running (0m25.0s), 300/300 VUs, 1843 complete and 0 interrupted iterations
+api_load   [   7% ] 300/300 VUs  0m22.0s/5m0s  100.00 iters/s
+
+running (0m26.0s), 299/300 VUs, 1908 complete and 0 interrupted iterations
+api_load   [   8% ] 299/300 VUs  0m23.0s/5m0s  100.00 iters/s
+
+running (0m27.0s), 300/300 VUs, 1977 complete and 0 interrupted iterations
+api_load   [   8% ] 300/300 VUs  0m24.0s/5m0s  100.00 iters/s
+
+running (0m28.0s), 288/300 VUs, 2012 complete and 0 interrupted iterations
+api_load   [   8% ] 288/300 VUs  0m25.0s/5m0s  100.00 iters/s
+
+running (0m29.0s), 259/300 VUs, 2096 complete and 0 interrupted iterations
+api_load   [   9% ] 259/300 VUs  0m26.0s/5m0s  100.00 iters/s
+
+running (0m30.0s), 300/300 VUs, 2148 complete and 0 interrupted iterations
+api_load   [   9% ] 300/300 VUs  0m27.0s/5m0s  100.00 iters/s
+
+running (0m31.0s), 300/300 VUs, 2180 complete and 0 interrupted iterations
+api_load   [   9% ] 300/300 VUs  0m28.0s/5m0s  100.00 iters/s
+
+running (0m32.0s), 269/300 VUs, 2289 complete and 0 interrupted iterations
+api_load   [  10% ] 269/300 VUs  0m29.0s/5m0s  100.00 iters/s
+
+
+  ??THRESHOLDS 
+
+    dropped_iterations
+    ??'count==0' count=340
+
+    http_req_duration{name:listing}
+    ??'p(95)<=500' p(95)=4.83s
+
+    http_req_duration{name:market}
+    ??'p(95)<=500' p(95)=5.85s
+
+    http_req_duration{name:me}
+    ??'p(95)<=500' p(95)=4.87s
+
+    http_req_duration{name:my_listings}
+    ??'p(95)<=500' p(95)=4.88s
+
+    http_req_duration{name:negotiations}
+    ??'p(95)<=500' p(95)=4.91s
+
+    http_req_duration{name:notifications}
+    ??'p(95)<=500' p(95)=4.88s
+
+    http_req_duration{name:restrictions}
+    ??'p(95)<=500' p(95)=5s
+
+    http_req_duration{phase:measure}
+    ??'p(95)<=500' p(95)=4.98s
+    ??'p(95)<=2000' p(95)=4.98s
+
+    http_req_failed{phase:measure}
+    ??'rate<0.01' rate=0.00%
+    ??'rate<0.05' rate=0.00%
+
+
+  ??TOTAL RESULTS 
+
+    checks_total.......: 2289    71.5829/s
+    checks_succeeded...: 100.00% 2289 out of 2289
+    checks_failed......: 0.00%   0 out of 2289
+
+    ???묐떟 ?곹깭 200
+
+    HTTP
+    http_req_blocked...............: med=0s       p(95)=520.7쨉s  p(99)=611.6쨉s max=1.81ms  count=2390
+    http_req_connecting............: med=0s       p(95)=518.07쨉s p(99)=582.7쨉s max=1.22ms  count=2390
+    http_req_duration..............: med=111.65ms p(95)=4.97s    p(99)=5.99s   max=10.4s   count=2390
+      { expected_response:true }...: med=111.65ms p(95)=4.97s    p(99)=5.99s   max=10.4s   count=2390
+      { name:listing }.............: med=4.57ms   p(95)=4.83s    p(99)=6.85s   max=7.29s   count=248 
+      { name:market }..............: med=365.95ms p(95)=5.85s    p(99)=6.29s   max=10.4s   count=312 
+      { name:me }..................: med=3.35ms   p(95)=4.87s    p(99)=5.53s   max=7.89s   count=125 
+      { name:my_listings }.........: med=834.15ms p(95)=4.88s    p(99)=5.1s    max=5.34s   count=92  
+      { name:negotiations }........: med=14.54ms  p(95)=4.91s    p(99)=5.61s   max=8.57s   count=1054
+      { name:notifications }.......: med=8.12ms   p(95)=4.88s    p(99)=5.22s   max=7.14s   count=330 
+      { name:restrictions }........: med=625.72ms p(95)=5s       p(99)=6.4s    max=8.11s   count=128 
+      { phase:measure }............: med=123.71ms p(95)=4.98s    p(99)=6s      max=10.4s   count=2289
+    http_req_failed................: 0.00%  0 out of 2390
+      { phase:measure }............: 0.00%  0 out of 2289
+    http_req_receiving.............: med=0s       p(95)=5.54ms   p(99)=16.53ms max=54.82ms count=2390
+    http_req_sending...............: med=0s       p(95)=0s       p(99)=36.16쨉s max=1.26ms  count=2390
+    http_req_tls_handshaking.......: med=0s       p(95)=0s       p(99)=0s      max=0s      count=2390
+    http_req_waiting...............: med=108.35ms p(95)=4.97s    p(99)=5.98s   max=10.39s  count=2390
+    http_reqs......................: 2390   74.741429/s
+
+    EXECUTION
+    dropped_iterations.............: 340    10.632672/s
+    iteration_duration.............: med=123.71ms p(95)=4.98s    p(99)=6s      max=10.4s   count=2289
+    iterations.....................: 2289   71.5829/s
+    vus............................: 269    min=0         max=300
+    vus_max........................: 300    min=300       max=300
+
+    NETWORK
+    data_received..................: 232 MB 7.3 MB/s
+    data_sent......................: 380 kB 12 kB/s
+
+
+  ??SCENARIO: api_load 
+
+    checks_total.......: 2289    71.5829/s
+    checks_succeeded...: 100.00% 2289 out of 2289
+    checks_failed......: 0.00%   0 out of 2289
+
+    ???묐떟 ?곹깭 200
+
+    HTTP
+    http_req_blocked...........: med=0s       p(95)=520.95쨉s p(99)=611.65쨉s max=1.81ms  count=2289
+    http_req_connecting........: med=0s       p(95)=518.59쨉s p(99)=582.73쨉s max=1.22ms  count=2289
+    http_req_duration..........: med=123.71ms p(95)=4.98s    p(99)=6s       max=10.4s   count=2289
+    http_req_failed............: 0.00%  0 out of 2289
+    http_req_receiving.........: med=0s       p(95)=5.8ms    p(99)=16.73ms  max=54.82ms count=2289
+    http_req_sending...........: med=0s       p(95)=0s       p(99)=0s       max=1.06ms  count=2289
+    http_req_tls_handshaking...: med=0s       p(95)=0s       p(99)=0s       max=0s      count=2289
+    http_req_waiting...........: med=120.63ms p(95)=4.98s    p(99)=5.98s    max=10.39s  count=2289
+    http_reqs..................: 2289   71.5829/s
+
+    EXECUTION
+    dropped_iterations.........: 340    10.632672/s
+    iteration_duration.........: med=123.71ms p(95)=4.98s    p(99)=6s       max=10.4s   count=2289
+    iterations.................: 2289   71.5829/s
+
+    NETWORK
+    data_received..............: 231 MB 7.2 MB/s
+    data_sent..................: 360 kB 11 kB/s
+
+
+
+
+running (0m32.0s), 000/300 VUs, 2289 complete and 269 interrupted iterations
+api_load ??[  10% ] 260/300 VUs  0m29.0s/5m0s  100.00 iters/s

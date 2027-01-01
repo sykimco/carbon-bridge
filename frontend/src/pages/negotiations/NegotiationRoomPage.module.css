@@ -53,3 +53,31 @@
     padding: 0 10px;
   }
 }
+.restrictionNotice {
+  padding: 12px 16px;
+}
+
+.restrictionNotice p {
+  margin: 4px 0 0;
+}
+
+.restrictionHistory {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.restrictionHistory li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reviewNote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

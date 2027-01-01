@@ -1,67 +1,42 @@
-import { ScoreRing } from '../../../assets/svg/admin/ScoreRing';
-import type { ReportAiAnalysis, ReportAiLabel } from '../../../features/reports/reportApi';
+import type { ReactNode } from "react";
 
-import detail from '../AdminDetail.module.css';
-import styles from './ReportAiAnalysisCard.module.css';
+import {
+  aiVerdict,
+  evidenceMessageIds,
+} from "../../../features/reports/reportAi";
+import type { AdminReport } from "../../../features/reports/reportApi";
+import { formatUtcDate } from "../../../shared/utcTime";
 
-const statusText = {
-  PENDING: '분석 중입니다.',
-  READY: '분석이 끝났습니다.',
-  FAILED: '분석하지 못했습니다.',
-  SKIPPED: '신고당한 기업이 보낸 메시지가 없어 분석하지 않았습니다.',
-} satisfies Record<ReportAiAnalysis['status'], string>;
+import { Facts } from "./AdminDetail";
 
-const outcomeText = {
-  DETECTED: '위반이 의심됩니다.',
-  NONE: '위반으로 보이는 내용이 없습니다.',
-  UNCERTAIN: '판단을 보류했습니다.',
-} satisfies Record<NonNullable<ReportAiAnalysis['outcome']>, string>;
+import detail from "../AdminDetail.module.css";
+import styles from "./ReportAiAnalysisCard.module.css";
 
-const labelText: Record<ReportAiLabel, string> = {
-  FRAUD: '사기 의심',
-  SPAM: '스팸',
-  ABUSE: '욕설·협박·괴롭힘',
-  IMPERSONATION: '사칭 의심',
-};
-
-const percent = new Intl.NumberFormat('ko-KR', { style: 'percent', maximumFractionDigits: 1 });
-
-export function ReportAiAnalysisCard({ analysis }: { analysis: ReportAiAnalysis | null }) {
-  const scores = Object.entries(analysis?.labelScores ?? {}) as [ReportAiLabel, number][];
-  scores.sort((first, second) => second[1] - first[1]);
-  const [top, ...others] = scores;
+export function ReportAiAnalysisCard({ report }: { report: AdminReport }) {
+  const { label, violation } = aiVerdict(report);
+  const evidenceCount = evidenceMessageIds(report).size;
+  const { analyzedAt, modelVersion } = report.aiAnalysis ?? {};
+  const rows: [string, ReactNode][] = [];
+  if (analyzedAt) rows.push(["조사 완료", formatUtcDate(analyzedAt, true)]);
+  if (modelVersion) rows.push(["모델", modelVersion]);
 
   return (
-    <section className={`u-box ${detail.card} ${detail.panel}`} aria-label="AI 분석">
-      <h2>AI 분석</h2>
-      {top ? (
-        <div className={styles.result}>
-          <ScoreRing
-            score={Number(top[1])}
-            scoreLabel={percent.format(Number(top[1]))}
-            className={styles.ring}
-            scoreClassName={styles.score}
-          />
-          <div>
-            <span>예상 유형</span>
-            <strong>{labelText[top[0]]}</strong>
-            {others.map(([label, score]) => (
-              <span key={label}>
-                {labelText[label]} {percent.format(Number(score))}
-              </span>
-            ))}
-          </div>
+    <section
+      className={`u-box ${detail.card} ${detail.panel}`}
+      aria-label="AI 판단"
+    >
+      <h2>AI 판단</h2>
+      <div className={styles.verdict} role="status">
+        <strong className={violation ? detail.danger : undefined}>
+          {label}
+        </strong>
+        {evidenceCount > 0 && <span>근거 메시지 {evidenceCount}개</span>}
+      </div>
+      {rows.length > 0 && (
+        <div className={styles.facts}>
+          <Facts rows={rows} />
         </div>
-      ) : (
-        <p className={styles.message} role="status">
-          {!analysis
-            ? '분석 결과가 없습니다.'
-            : analysis.outcome
-              ? outcomeText[analysis.outcome]
-              : statusText[analysis.status]}
-        </p>
       )}
-      <p className={detail.note}>참고용입니다. 결정은 관리자가 합니다.</p>
     </section>
   );
 }

@@ -19,6 +19,7 @@ spring:
 ai:
   review:
     enabled: ${AI_REVIEW_ENABLED:false}
+    ollama-enabled: ${AI_REVIEW_OLLAMA_ENABLED:false}
     base-url: ${AI_REVIEW_URL:http://127.0.0.1:8000}
     api-key: ${AI_REVIEW_API_KEY:}
 
@@ -40,3 +41,7 @@ business:
   verification:
     base-url: https://api.odcloud.kr/api/nts-businessman/v1
     service-key: ${NTS_BUSINESS_API_KEY:}
+
+moderation:
+  auto-resolution:
+    enabled: ${MODERATION_AUTO_RESOLUTION_ENABLED:false}

@@ -12,6 +12,8 @@ export interface AdminListTab<T> {
 
 interface AdminListProps<T> {
   title: string;
+  /** 제목 줄에 탭 같은 것이 더 있을 때 넘긴다. 없으면 title만 보여준다. */
+  heading?: ReactNode;
   items: T[];
   tabs: readonly AdminListTab<T>[];
   query: string;
@@ -24,6 +26,7 @@ interface AdminListProps<T> {
 /** 관리자 목록 화면의 제목, 탭, 검색. 표는 화면마다 다르므로 children으로 받는다. */
 export function AdminList<T>({
   title,
+  heading,
   items,
   tabs,
   query,
@@ -40,7 +43,7 @@ export function AdminList<T>({
 
   return (
     <div className="u-page">
-      <h1 className="u-page-title">{title}</h1>
+      {heading ?? <h1 className="u-page-title">{title}</h1>}
       <section className={styles.card} aria-label={`${title} 목록`}>
         <div className="u-list-bar">
           <div className="u-tabs" role="group" aria-label="상태">

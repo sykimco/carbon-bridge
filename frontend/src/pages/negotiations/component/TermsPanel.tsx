@@ -11,6 +11,7 @@ import styles from './TermsPanel.module.css';
 
 interface TermsPanelProps {
   status: ChatRoom['status'];
+  tradingRestricted: boolean;
   otherCompany: string;
   mine?: Proposal;
   theirs?: Proposal;
@@ -34,6 +35,7 @@ function statusLabel(status: ChatRoom['status'], consent?: ConsentState) {
 
 export function TermsPanel({
   status,
+  tradingRestricted,
   otherCompany,
   mine,
   theirs,
@@ -48,7 +50,7 @@ export function TermsPanel({
   error,
 }: TermsPanelProps) {
   const [expanded, setExpanded] = useState(false);
-  const editable = status === 'ACTIVE';
+  const editable = status === 'ACTIVE' && !tradingRestricted;
   const equals = (proposal?: Proposal) =>
     !!proposal &&
     proposal.quantity === Number(quantity) &&

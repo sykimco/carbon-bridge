@@ -135,6 +135,8 @@ docker compose exec -T backend printenv AI_REVIEW_ENABLED
 
 설정을 켠 뒤 피신고자 발언이 있는 협의방에서 새 신고를 접수하고, 관리자 **신고 관리 → 신고 상세**에서 결과를 확인합니다. 분석을 켜기 전에 접수된 신고는 자동으로 분석되지 않습니다. 추론 오류는 `docker compose --profile ai logs backend ai-review`로 확인할 수 있습니다. 로컬 `.env`, 학습 원본, 모델 파일과 평가 산출물은 로컬에서 관리합니다.
 
+Ollama 신고 조사를 확인하려면 호스트에서 `ollama pull qwen3:4b`를 실행하고 Ollama를 켭니다. `.env`에서 `AI_REVIEW_ENABLED=true`, `AI_REVIEW_OLLAMA_ENABLED=true`와 AI 리뷰 API 키를 설정한 뒤 같은 Compose 명령으로 백엔드와 AI 리뷰를 다시 빌드합니다. Docker 안의 AI 리뷰는 기본적으로 `http://host.docker.internal:11434`에 연결하며, 필요한 경우 `OLLAMA_URL`로 변경합니다. 이 모드에서는 모든 신고를 조사하고, 판정과 유형별 근거 메시지 ID를 관리자 화면에 기록합니다.
+
 #### 모델을 포함한 이미지 사용
 
 모델을 준비한 PC에서 패키지 이미지를 빌드하고 실행합니다.

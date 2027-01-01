@@ -1,0 +1,23 @@
+# AI 신고 실험에서만 compose.yaml 위에 겹쳐 쓴다.
+services:
+  backend-bench:
+    cpus: 2
+    mem_limit: 1g
+    environment:
+      AI_REVIEW_ENABLED: "true"
+      AI_REVIEW_OLLAMA_ENABLED: "true"
+      AI_REVIEW_URL: http://ai-review-bench:8000
+      AI_REVIEW_API_KEY: load-test-only
+    depends_on:
+      ai-review-bench:
+        condition: service_started
+
+  ai-review-bench:
+    build:
+      context: ./ai-review
+      target: runtime
+    profiles: ["bench"]
+    environment:
+      AI_REVIEW_API_KEY: load-test-only
+      AI_REVIEW_OLLAMA_ENABLED: "true"
+      OLLAMA_URL: http://host.docker.internal:11434

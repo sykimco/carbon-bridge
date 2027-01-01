@@ -1,0 +1,25 @@
+.count {
+  margin-left: 4px;
+  color: var(--color-accent);
+}
+.table {
+  border-top: 0;
+  border-bottom: 0;
+}
+.table tr > :first-child {
+  width: 40%;
+}
+.table tr > :last-child {
+  text-align: right;
+}
+.violation {
+  color: var(--color-buy);
+}
+@media (max-width: 680px) {
+  .table tr > :first-child {
+    padding-left: 16px;
+  }
+  .table tr > :last-child {
+    padding-right: 16px;
+  }
+}

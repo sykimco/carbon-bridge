@@ -4,6 +4,7 @@ import { StatSummary } from '../../components/ui/StatSummary';
 import { useAdminCompanies } from '../../features/admin/adminCompanyQueries';
 import { useAdminListings } from '../../features/admin/adminListingQueries';
 import { useAdminInquiries } from '../../features/inquiries/inquiryQueries';
+import { reportGroup } from '../../features/reports/reportAi';
 import { reportReasonLabel } from '../../features/reports/reportLabels';
 import { useAdminReports } from '../../features/reports/reportQueries';
 import { formatDate } from '../support/supportFormat';
@@ -25,8 +26,8 @@ export function AdminDashboardPage() {
   const listings = useAdminListings();
 
   const waitingCompanies = companies.data?.filter((item) => item.verificationStatus === 'PENDING');
-  const openReports = reports.data?.filter((item) => item.status !== 'RESOLVED');
-  const waitingReports = openReports?.filter((item) => item.status === 'PENDING');
+  // AI가 조사 중이거나 처리한 신고는 관리자가 할 일이 아니다.
+  const waitingReports = reports.data?.filter((item) => reportGroup(item) === 'CHECK');
   const waitingInquiries = inquiries.data?.filter((item) => item.status === 'PENDING');
   const openListings = listings.data?.filter((item) => listingState(item) === '모집 중');
 
@@ -38,7 +39,7 @@ export function AdminDashboardPage() {
       createdAt: item.verificationRequestedAt ?? item.createdAt,
       to: `/admin/companies?status=PENDING&id=${item.id}`,
     })),
-    ...(openReports ?? []).map((item) => ({
+    ...(waitingReports ?? []).map((item) => ({
       kind: item.status === 'REVIEWING' ? '신고 (검토 중)' : '신고',
       text: reportReasonLabel[item.reason],
       company: item.targetCompanyName,
@@ -77,10 +78,10 @@ export function AdminDashboardPage() {
             to: '/admin/companies?status=PENDING',
           },
           {
-            label: '검토 대기 신고',
+            label: '확인 필요 신고',
             value: count(waitingReports, '건'),
             meta: `전체 ${count(reports.data, '건')}`,
-            to: '/admin/reports',
+            to: '/admin/reports/list?status=CHECK',
           },
           {
             label: '답변 대기 문의',

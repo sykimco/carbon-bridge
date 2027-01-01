@@ -1,0 +1,33 @@
+.card header {
+  min-height: 54px;
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.card header a {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.card header a:hover {
+  text-decoration: underline;
+}
+.empty {
+  margin: 0;
+  padding: 56px 24px;
+  color: var(--color-muted);
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .card header {
+    padding-inline: 16px;
+  }
+}

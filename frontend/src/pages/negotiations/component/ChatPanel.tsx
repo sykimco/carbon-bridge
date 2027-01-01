@@ -19,6 +19,7 @@ interface ChatPanelProps {
   myCompanyId: number;
   otherCompany: string;
   closed: boolean;
+  tradingRestricted: boolean;
   connected: boolean;
   connectionError: boolean;
   messagesError: boolean;
@@ -90,6 +91,7 @@ export function ChatPanel({
   myCompanyId,
   otherCompany,
   closed,
+  tradingRestricted,
   connected,
   connectionError,
   messagesError,
@@ -103,6 +105,7 @@ export function ChatPanel({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (tradingRestricted) return;
     const sent = onSend(text);
     setSendError(!sent);
     if (sent) setText('');
@@ -170,11 +173,11 @@ export function ChatPanel({
             value={text}
             maxLength={MAX_LENGTH}
             onChange={(event) => setText(event.target.value)}
-            placeholder={connected ? '메시지 입력' : '채팅 연결 중...'}
-            disabled={!connected}
+            placeholder={tradingRestricted ? '채팅 이용 제한 중' : connected ? '메시지 입력' : '채팅 연결 중...'}
+            disabled={!connected || tradingRestricted}
             aria-label="메시지"
           />
-          <button type="submit" disabled={!connected || !text.trim()}>
+          <button type="submit" disabled={!connected || tradingRestricted || !text.trim()}>
             보내기
           </button>
         </form>

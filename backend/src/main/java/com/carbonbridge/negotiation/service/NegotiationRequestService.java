@@ -1,5 +1,7 @@
 package com.carbonbridge.negotiation.service;
 
+import com.carbonbridge.moderation.service.ModerationAccessService;
+
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.notification.NotificationPublisher;
 import com.carbonbridge.company.repository.CompanyRepository;
@@ -13,7 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.Optional;
 
 @Service
@@ -23,15 +24,19 @@ public class NegotiationRequestService {
         private final NegotiationRoomRepository rooms;
         private final NotificationPublisher notifications;
 
+        private final ModerationAccessService moderation;
+
         public NegotiationRequestService(
                         CompanyRepository companies,
                         TradePostRepository posts,
                         NegotiationRoomRepository rooms,
-                        NotificationPublisher notifications) {
+                        NotificationPublisher notifications,
+                        ModerationAccessService moderation) {
                 this.companies = companies;
                 this.posts = posts;
                 this.rooms = rooms;
                 this.notifications = notifications;
+                this.moderation = moderation;
         }
 
         @Transactional
@@ -62,6 +67,7 @@ public class NegotiationRequestService {
                                         HttpStatus.CONFLICT, "이미 협의를 요청한 매물입니다.");
                 }
 
+                moderation.requireTradingAllowed(requester.getId());
                 try {
                         NegotiationRoom room = rooms.saveAndFlush(
                                         new NegotiationRoom(post, requester, recipient));

@@ -1,6 +1,7 @@
 package com.carbonbridge.report.entity;
 
 import jakarta.persistence.*;
+import com.carbonbridge.report.service.ModerationPolicy.ViolationType;
 import lombok.Getter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.MapKeyJdbcTypeCode;
@@ -8,7 +9,9 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -53,6 +56,27 @@ public class ReportAiAnalysis {
 
     @Column(name = "analyzed_at")
     private LocalDateTime analyzedAt;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "ollama_result")
+    private OllamaResult ollamaResult;
+
+    public record OllamaResult(String verdict, List<Long> evidenceMessageIds, List<OllamaFinding> findings) {
+        public OllamaResult {
+            evidenceMessageIds = evidenceMessageIds == null ? List.of() : List.copyOf(evidenceMessageIds);
+            findings = findings == null ? List.of() : List.copyOf(findings);
+        }
+    }
+
+    public record OllamaFinding(ViolationType type, List<Long> evidenceMessageIds) {
+        public OllamaFinding {
+            Objects.requireNonNull(type);
+            evidenceMessageIds = List.copyOf(evidenceMessageIds);
+            if (evidenceMessageIds.isEmpty()) {
+                throw new IllegalArgumentException("위반 정황에는 근거 메시지가 필요합니다.");
+            }
+        }
+    }
 
     @ElementCollection
     @CollectionTable(name = "report_ai_analysis_labels", joinColumns = @JoinColumn(name = "report_id"))
@@ -99,7 +123,7 @@ public class ReportAiAnalysis {
 
         this.outcome = outcome;
         this.modelVersion = modelVersion;
-        this.analyzedAt = LocalDateTime.now();
+        this.analyzedAt = LocalDateTime.now(ZoneOffset.UTC);
         this.labelScores.putAll(scores);
         this.status = Status.READY;
     }
@@ -107,6 +131,24 @@ public class ReportAiAnalysis {
     public void markFailed() {
         requirePending();
         this.status = Status.FAILED;
+    }
+
+    public void completeOllama(String model, String verdict, List<OllamaFinding> findings) {
+        requirePending();
+        Outcome result = switch (verdict) {
+            case "DETECTED" -> Outcome.DETECTED;
+            case "NONE" -> Outcome.NONE;
+            case "UNCERTAIN" -> Outcome.UNCERTAIN;
+            default -> throw new IllegalArgumentException("알 수 없는 Ollama 판정입니다.");
+        };
+        if ((result == Outcome.DETECTED) != !findings.isEmpty()) {
+            throw new IllegalArgumentException("조사 판정과 위반 정황이 일치하지 않습니다.");
+        }
+        this.outcome = result;
+        this.ollamaResult = new OllamaResult(verdict, List.of(), findings);
+        this.modelVersion = model;
+        this.analyzedAt = LocalDateTime.now(ZoneOffset.UTC);
+        this.status = Status.READY;
     }
 
     public void markSkipped() {

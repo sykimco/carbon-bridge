@@ -1,5 +1,7 @@
 package com.carbonbridge.negotiation.service;
 
+import com.carbonbridge.moderation.service.ModerationAccessService;
+
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.negotiation.dto.NegotiationSummaryResponse;
@@ -27,17 +29,21 @@ public class NegotiationManagementService {
     private final NotificationService notifications;
     private final NotificationPublisher notificationPublisher;
 
+    private final ModerationAccessService moderation;
+
     public NegotiationManagementService(
             CompanyRepository companies,
             NegotiationRoomRepository rooms,
             NegotiationProposalRepository proposals,
             NotificationService notifications,
-            NotificationPublisher notificationPublisher) {
+            NotificationPublisher notificationPublisher,
+            ModerationAccessService moderation) {
         this.companies = companies;
         this.rooms = rooms;
         this.proposals = proposals;
         this.notifications = notifications;
         this.notificationPublisher = notificationPublisher;
+        this.moderation = moderation;
     }
 
     @Transactional(readOnly = true)
@@ -81,6 +87,7 @@ public class NegotiationManagementService {
                     HttpStatus.CONFLICT, "더 이상 협의할 수 없는 매물입니다.");
         }
 
+        moderation.requireTradingAllowed(me.getId());
         room.accept();
         notificationPublisher.negotiationAccepted(room);
     }

@@ -10,6 +10,7 @@ public record ReportAiAnalysisResponse(
         ReportAiAnalysis.Status status,
         ReportAiAnalysis.Outcome outcome,
         Map<ReportAiAnalysis.Label, BigDecimal> labelScores,
+        ReportAiAnalysis.OllamaResult ollamaResult,
         String modelVersion,
         LocalDateTime analyzedAt) {
     public static ReportAiAnalysisResponse from(ReportAiAnalysis analysis) {
@@ -17,6 +18,7 @@ public record ReportAiAnalysisResponse(
                 analysis.getStatus(),
                 analysis.getOutcome(),
                 analysis.getLabelScores(),
+                analysis.getOllamaResult(),
                 analysis.getModelVersion(),
                 analysis.getAnalyzedAt());
     }

@@ -1,5 +1,7 @@
 package com.carbonbridge.listing.service;
 
+import com.carbonbridge.moderation.service.ModerationAccessService;
+
 import com.carbonbridge.company.entity.Company;
 import com.carbonbridge.company.repository.CompanyRepository;
 import com.carbonbridge.listing.dto.CreateListingRequest;
@@ -22,13 +24,17 @@ public class ListingService {
     private final TradePostRepository posts;
     private final ListingRemover remover;
 
+    private final ModerationAccessService moderation;
+
     public ListingService(
             CompanyRepository companies,
             TradePostRepository posts,
-            ListingRemover remover) {
+            ListingRemover remover,
+            ModerationAccessService moderation) {
         this.companies = companies;
         this.posts = posts;
         this.remover = remover;
+        this.moderation = moderation;
     }
 
     @Transactional
@@ -42,6 +48,7 @@ public class ListingService {
                     HttpStatus.BAD_REQUEST, "매도 가능 수량 확인이 필요합니다.");
         }
 
+        moderation.requireTradingAllowed(company.getId());
         TradePost post = new TradePost(
                 company,
                 request.side(),
@@ -130,6 +137,7 @@ public class ListingService {
                     HttpStatus.BAD_REQUEST, "매도 가능 수량 확인이 필요합니다.");
         }
 
+        moderation.requireTradingAllowed(me.getId());
         post.update(
                 request.side(),
                 request.title().trim(),

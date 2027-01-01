@@ -7,6 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
+RUN python -c "from urllib.request import urlretrieve; urlretrieve('https://huggingface.co/Qwen/Qwen3-4B/resolve/1cfa9a7208912126459214e8b04321603b3df60c/tokenizer.json', '/app/qwen3-tokenizer.json')"
 
 COPY api/ ./api/
 COPY src/ ./src/
